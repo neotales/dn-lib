@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <TargetFramework>$(Fx)</TargetFramework>
+    <!--
+      The assembly is Neotales.Ansi and the namespace is Neotales, which is what
+      the source of the escape sequence helpers already exposed. RootNamespace is
+      what keeps the folder and namespace rule (IDE0130) satisfied without
+      renaming a published namespace in a move.
+    -->
+    <RootNamespace>Neotales</RootNamespace>
+    <Description>ANSI escape sequences, colour depth detection and width aware rendering, with no dependency on a console library.
+It writes escape sequences and reads a terminal's reported colour depth, and it enables virtual terminal processing on the Windows console.
+It does not own a terminal, buffer a screen, keep a scrollback or replace the console.</Description>
+    <PackageTags>std ansi ansi-escape-sequences terminal console color depth dotnet</PackageTags>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <!--
+      Package specific. The Windows console interop calls unmanaged functions
+      through function pointers and the struct layouts are explicit, so this
+      project needs unsafe blocks. Core needs them for the same reason.
+    -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup Label="Shared sources">
+    <!--
+      The Win32 console bindings are shared source files in cmn/src. They are
+      compiled into this package through explicit links; cmn is not a runtime library.
+    -->
+    <Compile Include="$(MSBuildThisFileDirectory)../../../cmn/src/ffi/win32/Libs.cs" Link="FFI/Win32/Libs.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)../../../cmn/src/ffi/win32/kernel32/GetConsoleMode.cs" Link="FFI/Win32/Kernel32/GetConsoleMode.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)../../../cmn/src/ffi/win32/kernel32/GetStdHandle.cs" Link="FFI/Win32/Kernel32/GetStdHandle.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../Colors.Primitives/src/Neotales.Colors.Primitives.csproj" />
+  </ItemGroup>
+
+</Project>

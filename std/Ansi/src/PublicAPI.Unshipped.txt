@@ -1,0 +1,148 @@
+#nullable enable
+Neotales.Ansi
+Neotales.AnsiCodes
+Neotales.AnsiDecorations
+Neotales.AnsiDecorations.Bold = 1 -> Neotales.AnsiDecorations
+Neotales.AnsiDecorations.Dim = 2 -> Neotales.AnsiDecorations
+Neotales.AnsiDecorations.Hidden = 32 -> Neotales.AnsiDecorations
+Neotales.AnsiDecorations.Inverse = 16 -> Neotales.AnsiDecorations
+Neotales.AnsiDecorations.Italic = 4 -> Neotales.AnsiDecorations
+Neotales.AnsiDecorations.None = 0 -> Neotales.AnsiDecorations
+Neotales.AnsiDecorations.RapidBlink = 128 -> Neotales.AnsiDecorations
+Neotales.AnsiDecorations.SlowBlink = 64 -> Neotales.AnsiDecorations
+Neotales.AnsiDecorations.Strikethrough = 256 -> Neotales.AnsiDecorations
+Neotales.AnsiDecorations.Underline = 8 -> Neotales.AnsiDecorations
+Neotales.AnsiDetector
+Neotales.AnsiMode
+Neotales.AnsiMode.Auto = -1 -> Neotales.AnsiMode
+Neotales.AnsiMode.EightBit = 4 -> Neotales.AnsiMode
+Neotales.AnsiMode.FourBit = 2 -> Neotales.AnsiMode
+Neotales.AnsiMode.None = 0 -> Neotales.AnsiMode
+Neotales.AnsiMode.ThreeBit = 1 -> Neotales.AnsiMode
+Neotales.AnsiMode.TwentyFourBit = 8 -> Neotales.AnsiMode
+Neotales.AnsiSettings
+Neotales.AnsiSettings.AnsiSettings() -> void
+Neotales.AnsiSettings.Links.get -> bool
+Neotales.AnsiSettings.Links.set -> void
+Neotales.AnsiSettings.Mode.get -> Neotales.AnsiMode
+Neotales.AnsiSettings.Mode.set -> void
+const Neotales.AnsiCodes.BgBlack = "40" -> string!
+const Neotales.AnsiCodes.BgBlue = "44" -> string!
+const Neotales.AnsiCodes.BgBrightBlack = "100" -> string!
+const Neotales.AnsiCodes.BgBrightBlue = "104" -> string!
+const Neotales.AnsiCodes.BgBrightCyan = "106" -> string!
+const Neotales.AnsiCodes.BgBrightGreen = "102" -> string!
+const Neotales.AnsiCodes.BgBrightMagenta = "105" -> string!
+const Neotales.AnsiCodes.BgBrightRed = "101" -> string!
+const Neotales.AnsiCodes.BgBrightWhite = "107" -> string!
+const Neotales.AnsiCodes.BgBrightYellow = "103" -> string!
+const Neotales.AnsiCodes.BgCyan = "46" -> string!
+const Neotales.AnsiCodes.BgGreen = "42" -> string!
+const Neotales.AnsiCodes.BgMagenta = "45" -> string!
+const Neotales.AnsiCodes.BgRed = "41" -> string!
+const Neotales.AnsiCodes.BgWhite = "47" -> string!
+const Neotales.AnsiCodes.BgYellow = "43" -> string!
+const Neotales.AnsiCodes.Black = "30" -> string!
+const Neotales.AnsiCodes.Blink = "5" -> string!
+const Neotales.AnsiCodes.Blue = "34" -> string!
+const Neotales.AnsiCodes.Bold = "1" -> string!
+const Neotales.AnsiCodes.BrightBlack = "90" -> string!
+const Neotales.AnsiCodes.BrightBlue = "94" -> string!
+const Neotales.AnsiCodes.BrightCyan = "96" -> string!
+const Neotales.AnsiCodes.BrightGreen = "92" -> string!
+const Neotales.AnsiCodes.BrightMagenta = "95" -> string!
+const Neotales.AnsiCodes.BrightRed = "91" -> string!
+const Neotales.AnsiCodes.BrightWhite = "97" -> string!
+const Neotales.AnsiCodes.BrightYellow = "93" -> string!
+const Neotales.AnsiCodes.Cyan = "36" -> string!
+const Neotales.AnsiCodes.DefaultBackground = "49" -> string!
+const Neotales.AnsiCodes.DefaultForeground = "39" -> string!
+const Neotales.AnsiCodes.Dim = "2" -> string!
+const Neotales.AnsiCodes.Green = "32" -> string!
+const Neotales.AnsiCodes.Hidden = "8" -> string!
+const Neotales.AnsiCodes.Inverse = "7" -> string!
+const Neotales.AnsiCodes.Italic = "3" -> string!
+const Neotales.AnsiCodes.Magenta = "35" -> string!
+const Neotales.AnsiCodes.Red = "31" -> string!
+const Neotales.AnsiCodes.Reset = "0" -> string!
+const Neotales.AnsiCodes.ResetBlink = "25" -> string!
+const Neotales.AnsiCodes.ResetBoldDim = "22" -> string!
+const Neotales.AnsiCodes.ResetHidden = "28" -> string!
+const Neotales.AnsiCodes.ResetInverse = "27" -> string!
+const Neotales.AnsiCodes.ResetItalic = "23" -> string!
+const Neotales.AnsiCodes.ResetStrikethrough = "29" -> string!
+const Neotales.AnsiCodes.ResetUnderline = "24" -> string!
+const Neotales.AnsiCodes.Strikethrough = "9" -> string!
+const Neotales.AnsiCodes.Underline = "4" -> string!
+const Neotales.AnsiCodes.White = "37" -> string!
+const Neotales.AnsiCodes.Yellow = "33" -> string!
+static Neotales.Ansi.Apply(string! text, params System.Func<string!, string!>![]! codeFuncs) -> string!
+static Neotales.Ansi.Apply(string! text, params string![]! codes) -> string!
+static Neotales.Ansi.BgBlack(string! text) -> string!
+static Neotales.Ansi.BgBlue(string! text) -> string!
+static Neotales.Ansi.BgBrightBlack(string! text) -> string!
+static Neotales.Ansi.BgBrightBlue(string! text) -> string!
+static Neotales.Ansi.BgBrightCyan(string! text) -> string!
+static Neotales.Ansi.BgBrightGreen(string! text) -> string!
+static Neotales.Ansi.BgBrightMagenta(string! text) -> string!
+static Neotales.Ansi.BgBrightRed(string! text) -> string!
+static Neotales.Ansi.BgBrightWhite(string! text) -> string!
+static Neotales.Ansi.BgBrightYellow(string! text) -> string!
+static Neotales.Ansi.BgCyan(string! text) -> string!
+static Neotales.Ansi.BgGreen(string! text) -> string!
+static Neotales.Ansi.BgMagenta(string! text) -> string!
+static Neotales.Ansi.BgRed(string! text) -> string!
+static Neotales.Ansi.BgRgb(Neotales.Colors.Rgb rgb, string! text) -> string!
+static Neotales.Ansi.BgRgb(uint rgb, string! text) -> string!
+static Neotales.Ansi.BgRgb8(uint rgb, string! text) -> string!
+static Neotales.Ansi.BgWhite(string! text) -> string!
+static Neotales.Ansi.BgYellow(string! text) -> string!
+static Neotales.Ansi.Black(string! text) -> string!
+static Neotales.Ansi.Blink(string! text) -> string!
+static Neotales.Ansi.Blue(string! text) -> string!
+static Neotales.Ansi.Bold(string! text) -> string!
+static Neotales.Ansi.BrightBlack(string! text) -> string!
+static Neotales.Ansi.BrightBlue(string! text) -> string!
+static Neotales.Ansi.BrightCyan(string! text) -> string!
+static Neotales.Ansi.BrightGreen(string! text) -> string!
+static Neotales.Ansi.BrightMagenta(string! text) -> string!
+static Neotales.Ansi.BrightRed(string! text) -> string!
+static Neotales.Ansi.BrightWhite(string! text) -> string!
+static Neotales.Ansi.BrightYellow(string! text) -> string!
+static Neotales.Ansi.Cyan(string! text) -> string!
+static Neotales.Ansi.DegradeBgColor(Neotales.Colors.Rgb color24bit, Neotales.Colors.Rgb color8bit, int color) -> System.Func<string!, string!>!
+static Neotales.Ansi.DegradeColor(Neotales.Colors.Rgb color24bit, Neotales.Colors.Rgb color8bit, int color) -> System.Func<string!, string!>!
+static Neotales.Ansi.Dim(string! text) -> string!
+static Neotales.Ansi.Emoji(string! emojii) -> string!
+static Neotales.Ansi.Green(string! text) -> string!
+static Neotales.Ansi.Hidden(string! text) -> string!
+static Neotales.Ansi.Inverse(string! text) -> string!
+static Neotales.Ansi.Italic(string! text) -> string!
+static Neotales.Ansi.Link(string! text) -> string!
+static Neotales.Ansi.Magenta(string! text) -> string!
+static Neotales.Ansi.Red(string! text) -> string!
+static Neotales.Ansi.Reset() -> string!
+static Neotales.Ansi.Reset(string! text) -> string!
+static Neotales.Ansi.Rgb(Neotales.Colors.Rgb rgb, string! text) -> string!
+static Neotales.Ansi.Rgb(uint rgb, string! text) -> string!
+static Neotales.Ansi.Rgb8(uint rgb, string! text) -> string!
+static Neotales.Ansi.Strikethrough(string! text) -> string!
+static Neotales.Ansi.Underline(string! text) -> string!
+static Neotales.Ansi.White(string! text) -> string!
+static Neotales.Ansi.Yellow(string! text) -> string!
+static Neotales.AnsiCodes.BgRgb(Neotales.Colors.Rgb color) -> string!
+static Neotales.AnsiCodes.BgRgb(byte r, byte g, byte b) -> string!
+static Neotales.AnsiCodes.BgRgb8(Neotales.Colors.Rgb color) -> string!
+static Neotales.AnsiCodes.BgRgb8(byte r, byte g, byte b) -> string!
+static Neotales.AnsiCodes.BgRgb8(uint colorIndex) -> string!
+static Neotales.AnsiCodes.Rgb(Neotales.Colors.Rgb color) -> string!
+static Neotales.AnsiCodes.Rgb(byte r, byte g, byte b) -> string!
+static Neotales.AnsiCodes.Rgb8(Neotales.Colors.Rgb color) -> string!
+static Neotales.AnsiCodes.Rgb8(byte r, byte g, byte b) -> string!
+static Neotales.AnsiCodes.Rgb8(uint colorIndex) -> string!
+static Neotales.AnsiDetector.Detect() -> Neotales.AnsiSettings!
+static Neotales.AnsiDetector.DetectMode() -> Neotales.AnsiMode
+static Neotales.AnsiDetector.EnableVirtualTerminalProcessing(bool stdError = false) -> bool
+static Neotales.AnsiDetector.IsTermVariableAnsiCompatible(params string![]! tests) -> bool
+static Neotales.AnsiSettings.Current.get -> Neotales.AnsiSettings!
+static Neotales.AnsiSettings.Current.set -> void

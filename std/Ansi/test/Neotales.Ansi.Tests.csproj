@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsTestProject>true</IsTestProject>
+    <TargetFramework>$(Fx)</TargetFramework>
+    <!--
+      The test runner generates its entry point into $(RootNamespace). The .NET
+      default here would be Neotales.Ansi.Tests, and that generated namespace
+      would then be found as Neotales.Ansi, which shadows the Ansi static class
+      the tests are testing. Neotales.Tests is the namespace the test sources
+      already use, so the generated code lands in it too.
+    -->
+    <RootNamespace>Neotales.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Analyzer exceptions">
+    <!--
+      Test project specific, and both rules are about the tests rather than the
+      code under test. CA1707 objects to the underscores in a test method name;
+      Method_Scenario_Expectation is what makes a failure readable. IDE0005 is
+      reported on build only when GenerateDocumentationFile is on, and a test
+      assembly ships no XML documentation.
+    -->
+    <NoWarn>$(NoWarn);CA1707;IDE0005</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../src/Neotales.Ansi.csproj" />
+  </ItemGroup>
+
+</Project>
