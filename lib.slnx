@@ -9,4 +9,6 @@
   <Project Path="std/Ansi/test/Neotales.Ansi.Tests.csproj" />
   <Project Path="std/DotEnv/src/Neotales.DotEnv.csproj" />
   <Project Path="std/DotEnv/test/Neotales.DotEnv.Tests.csproj" />
+  <Project Path="std/Secrets/src/Neotales.Secrets.csproj" />
+  <Project Path="std/Secrets/test/Neotales.Secrets.Tests.csproj" />
 </Solution>
