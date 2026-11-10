@@ -1,0 +1,110 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "name": "nested_variables",
+      "template": "hello {{ .env.NAME }} on {{ .os }}/{{ .arch }}",
+      "data": {
+        "env": { "NAME": "neoenv" },
+        "os": "linux",
+        "arch": "x86_64"
+      },
+      "output": "hello neoenv on linux/x86_64"
+    },
+    {
+      "name": "trim_markers_and_comments",
+      "template": "hello \n {{- .env.NAME -}} \t {{/* ignored */}}!",
+      "data": { "env": { "NAME": "neoenv" } },
+      "output": "helloneoenv!"
+    },
+    {
+      "name": "safe_helpers_and_pipeline",
+      "template": "{{ .value | trim | lower | upper | quote }}|{{ default \"fallback\" .empty }}|{{ contains \"Neo\" .value }}",
+      "data": { "value": " NeoEnv ", "empty": "" },
+      "output": "\"NEOENV\"|fallback|true"
+    },
+    {
+      "name": "if_else_truthy",
+      "template": "{{ if .enabled }}enabled{{ else }}disabled{{ end }}",
+      "data": { "enabled": true },
+      "output": "enabled"
+    },
+    {
+      "name": "if_else_falsey",
+      "template": "{{ if .enabled }}enabled{{ else }}disabled{{ end }}",
+      "data": { "enabled": false },
+      "output": "disabled"
+    },
+    {
+      "name": "range_and_with_scope",
+      "template": "{{ range .services }}{{ with .meta }}{{ .name }}={{ .port }};{{ end }}{{ else }}empty{{ end }}",
+      "data": {
+        "services": [
+          { "meta": { "name": "api", "port": "8080" } },
+          { "meta": { "name": "web", "port": "3000" } }
+        ]
+      },
+      "output": "api=8080;web=3000;"
+    },
+    {
+      "name": "empty_range_and_with_retain_outer_dot",
+      "template": "{{ with .config }}bad{{ else }}{{ .name }}{{ end }}:{{ range .items }}bad{{ else }}{{ .name }}{{ end }}",
+      "data": { "name": "neoenv", "config": "", "items": [] },
+      "output": "neoenv:neoenv"
+    },
+    {
+      "name": "variables_and_root_scope",
+      "template": "{{ $prefix := .prefix }}{{ range .items }}{{ $prefix }}{{ . }}={{ $.suffix }};{{ end }}",
+      "data": { "prefix": "item-", "suffix": "ok", "items": ["a", "b"] },
+      "output": "item-a=ok;item-b=ok;"
+    },
+    {
+      "name": "quoted_and_raw_string_escapes",
+      "template": "{{ contains \"neo\\n\" .value }}|{{ contains `raw text` .value }}|{{ contains \"\\u006f\" .value }}",
+      "data": { "value": "neo\nraw text" },
+      "output": "true|true|true"
+    },
+    {
+      "name": "named_nested_templates",
+      "template": "{{ define \"line\" }}{{ .name }}{{ end }}{{ define \"list\" }}{{ range . }}{{ template \"line\" . }};{{ end }}{{ end }}{{ template \"list\" .items }}",
+      "data": { "items": [{ "name": "api" }, { "name": "web" }] },
+      "output": "api;web;"
+    },
+    {
+      "name": "ordinal_map_range",
+      "template": "{{ range .labels }}{{ . }};{{ end }}",
+      "data": {
+        "labels": { "z": "last", "a": "first", "m": "middle" }
+      },
+      "output": "first;middle;last;"
+    },
+    {
+      "name": "missing_value",
+      "template": "{{ .env.MISSING }}",
+      "data": { "env": {} },
+      "error": "missing template value: .env.MISSING",
+      "diagnostic": "missing_value"
+    },
+    {
+      "name": "unsupported_helper",
+      "template": "{{ unknown \"value\" }}",
+      "data": {},
+      "error": "unsupported safe Sprig helper: unknown",
+      "diagnostic": "unsupported_function"
+    },
+    {
+      "name": "helper_wrong_arity",
+      "template": "{{ trim .value \"extra\" }}",
+      "data": { "value": "neo" },
+      "error": "safe Sprig helper trim expects 1 arguments, received 2",
+      "diagnostic": "unsupported_function"
+    },
+    {
+      "name": "unterminated_action",
+      "template": "{{ .env.NAME",
+      "data": { "env": { "NAME": "neoenv" } },
+      "error": "unterminated template action",
+      "diagnostic": "parse_error"
+    }
+  ]
+}

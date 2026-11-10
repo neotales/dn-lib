@@ -1,0 +1,73 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsTestProject>true</IsTestProject>
+    <TargetFramework>$(Fx)</TargetFramework>
+    <RootNamespace>Neotales.GoTemplate.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Analyzer exceptions">
+    <!--
+      Test project specific, and every rule here is about the tests rather than
+      the code under test.
+
+        CA1707          the underscores in a test method name;
+                        Method_Scenario_Expectation is what makes a failure readable.
+        IDE0005         reported on build only when GenerateDocumentationFile is on,
+                        and a test assembly ships no XML documentation.
+        CA1707, CA1861  a test builds the argument list and the expected output on
+                        every call, which is the point of the test rather than a
+                        cost.
+        CA1852, CA1862  a test class stays open and a local stays mutable so a
+                        failure points at the line that caused it.
+        CA2007          the tests await directly rather than through
+                        ConfigureAwait, because a test method has no caller to
+                        return to.
+    -->
+    <NoWarn>$(NoWarn);CA1707;CA1852;CA1861;CA1862;CA2007;IDE0005</NoWarn>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <!--
+      The repository builds in globalization-invariant mode, which is right for
+      a library: a package that formats or compares differently depending on the
+      machine it runs on is a package whose output is not reproducible. It is
+      wrong for this test project, because
+      ValuesRenderInOrdinalMapOrderRegardlessOfCurrentCulture switches to a
+      culture whose collation differs from ordinal in order to prove that a map
+      renders in ordinal order, and in invariant mode that culture cannot be
+      constructed at all, so the test would be asserting nothing.
+
+      Invariant mode is therefore off for the test host only. The library under
+      test is still built in invariant mode; what changes is whether this
+      process can name a culture.
+    -->
+    <InvariantGlobalization>false</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../src/Neotales.GoTemplate.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Label="Conformance corpus">
+    <!--
+      The corpus is a file this repository owns, not a path into another tree, and
+      it is embedded rather than copied to the output directory so a test cannot
+      pass because a file happened to be sitting next to the assembly. The
+      LogicalName is the name the test looks the stream up by, and the test fails
+      when the stream is missing rather than skipping.
+    -->
+    <EmbeddedResource Include="../../conformance/text-template-v1.json" LogicalName="Neotales.GoTemplate.Tests.conformance.text-template.v1.json" />
+
+    <!--
+      The expectation of the corpus shape is embedded for the same reason and read
+      the same way. It is the value the corpus is held to, so it has to travel
+      with the test that reads it: a guard that silently fell back to an empty
+      expectation would compare the corpus against nothing and pass for any
+      corpus, including one with cases deleted from it. The loader fails when
+      either resource is missing rather than running with neither.
+    -->
+    <EmbeddedResource Include="../../conformance/text-template-v1.expected-cases.json" LogicalName="Neotales.GoTemplate.Tests.conformance.text-template-v1.expected-cases.json" />
+  </ItemGroup>
+
+</Project>

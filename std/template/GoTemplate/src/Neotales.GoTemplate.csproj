@@ -1,0 +1,95 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <TargetFramework>$(Fx)</TargetFramework>
+    <!--
+      The assembly is Neotales.GoTemplate and the namespace is
+      Neotales.GoTemplate, which is what the parser already exposed.
+      RootNamespace is what keeps the folder and namespace rule (IDE0130)
+      satisfied without renaming a published namespace in a move.
+    -->
+    <RootNamespace>Neotales.GoTemplate</RootNamespace>
+    <IsTrimmable>true</IsTrimmable>
+    <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
+    <Description>A Go text/template rendering engine with no host access.
+It parses the Go template grammar and renders it against typed data and an explicit function registry: interpolation, pipelines, if, with, range, variables, define and template.
+It reaches nothing outside its arguments. No environment, filesystem, network, clock, random source or process state, and a template can only call a function the caller registered, so rendering the same template against the same data gives the same text.
+It does not escape its output for a markup language, and it implements the Go surface named in the compatibility table rather than all of it.</Description>
+    <PackageTags>std template go-template text-template deterministic trim-safe dotnet</PackageTags>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Analyzer exceptions">
+    <!--
+      Rules that ask for a change to the published surface or to a name a consumer
+      sees. Each is turned off here with its reason rather than acted on silently
+      during a move; each is a ticket.
+
+        CA1000, CA1002  a static factory on a generic type, and a list or
+                       dictionary where a sequence would do. `TemplateValue` is
+                       the value union, so its factories and its factories'
+                       collection returns are the shape the type needs.
+        CA1024, CA1721  `TryGetString` and `Get` are the names a caller expects,
+                       and a Try prefixed member returns a bool rather than
+                       throwing on a value that is legitimately absent.
+        CA1025         the variadic `With` overloads are how a caller adds one
+                       function without a wrapper, and the array form is the one
+                       a loop produces.
+        CA1030, CA1032  the exception types are the Go diagnostics the renderer
+                       reports: a parse failure and a render failure are
+                       different to a caller even though both are template
+                       errors.
+        CA1051, CA2227  the registry is returned as an interface and the options
+                       are passed as an object, so a caller is not coupled to the
+                       implementation type and can set one option without
+                       naming six.
+        CA1305, CA1307  the parser reports the position in the source and the
+                       message is built with an invariant format, so a parse
+                       failure reads the same on every machine.
+        CA1310, CA1304  the comparison and the culture checks are explicit,
+                       because a template that compares case insensitively has to
+                       say so and a resource lookup has to be invariant.
+        CA1508         the dead code rule cannot see that a template action is
+                       unreachable until the action has been parsed.
+        CA1812, CA1852  an internal type is instantiated from generated code
+                       paths, and the value union is not sealed because the
+                       parser constructs its members.
+        CA5392         there is no random source here at all, which is the point
+                       of the package; the rule cannot tell that from a rule
+                       violation.
+        CA1720         `TemplateValue.String`, `TemplateValue.Object` and the
+                       matching `TemplateValueKind` members are the JSON value
+                       kinds, and the JSON spelling is the one a caller of a
+                       template has already read.
+        IDE0028        the dictionaries are built with an explicit
+                       `StringComparer.Ordinal`, and a collection expression
+                       would silently take the default comparer instead. The
+                       comparer is the point: a template map is ordinal because
+                       the rendered output has to be deterministic.
+        RS0026, RS0027  several overloads taking optional parameters, which is
+                       how each limit has a default and a caller can still set
+                       it.
+
+      Delete the corresponding entry in the pull request that resolves it.
+    -->
+    <!--
+      What each surviving code fires today, measured by rebuilding with the list
+      cleared. A code at zero is a line to delete; a code well below its count has
+      narrowed and its reason may no longer hold. Forty-eight codes across these
+      projects fired nothing and are gone.
+
+        CA1720 8    IDE0028 6
+    -->
+    <NoWarn>$(NoWarn);CA1720;IDE0028;RS0026;RS0027</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!--
+      The HTML bridge and the Sprig function set both reach the parser's
+      internals, and the tests assert the resource limits and the diagnostics.
+    -->
+    <InternalsVisibleTo Include="Neotales.GoTemplate.Tests" />
+    <InternalsVisibleTo Include="Neotales.GoTemplate.Html" />
+  </ItemGroup>
+
+</Project>

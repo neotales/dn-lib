@@ -1,0 +1,128 @@
+#nullable enable
+Neotales.GoTemplate.Template
+Neotales.GoTemplate.Template.Render(Neotales.GoTemplate.TemplateValue! root, Neotales.GoTemplate.TemplateRenderOptions? options = null) -> string!
+Neotales.GoTemplate.Template.Source.get -> string!
+Neotales.GoTemplate.TemplateDiagnostic
+Neotales.GoTemplate.TemplateDiagnostic.<Clone>$() -> Neotales.GoTemplate.TemplateDiagnostic!
+Neotales.GoTemplate.TemplateDiagnostic.Code.get -> Neotales.GoTemplate.TemplateDiagnosticCode
+Neotales.GoTemplate.TemplateDiagnostic.Code.init -> void
+Neotales.GoTemplate.TemplateDiagnostic.Deconstruct(out Neotales.GoTemplate.TemplateDiagnosticCode Code, out string! Message, out Neotales.GoTemplate.TemplateSourceSpan? Span) -> void
+Neotales.GoTemplate.TemplateDiagnostic.Equals(Neotales.GoTemplate.TemplateDiagnostic? other) -> bool
+Neotales.GoTemplate.TemplateDiagnostic.Message.get -> string!
+Neotales.GoTemplate.TemplateDiagnostic.Message.init -> void
+Neotales.GoTemplate.TemplateDiagnostic.SourceName.get -> string?
+Neotales.GoTemplate.TemplateDiagnostic.SourceName.init -> void
+Neotales.GoTemplate.TemplateDiagnostic.Span.get -> Neotales.GoTemplate.TemplateSourceSpan?
+Neotales.GoTemplate.TemplateDiagnostic.Span.init -> void
+Neotales.GoTemplate.TemplateDiagnostic.TemplateDiagnostic(Neotales.GoTemplate.TemplateDiagnosticCode Code, string! Message, Neotales.GoTemplate.TemplateSourceSpan? Span) -> void
+Neotales.GoTemplate.TemplateDiagnosticCode
+Neotales.GoTemplate.TemplateDiagnosticCode.HtmlAmbiguousContext = 8 -> Neotales.GoTemplate.TemplateDiagnosticCode
+Neotales.GoTemplate.TemplateDiagnosticCode.HtmlUnsupportedContext = 7 -> Neotales.GoTemplate.TemplateDiagnosticCode
+Neotales.GoTemplate.TemplateDiagnosticCode.MissingTemplate = 4 -> Neotales.GoTemplate.TemplateDiagnosticCode
+Neotales.GoTemplate.TemplateDiagnosticCode.MissingValue = 2 -> Neotales.GoTemplate.TemplateDiagnosticCode
+Neotales.GoTemplate.TemplateDiagnosticCode.MissingVariable = 3 -> Neotales.GoTemplate.TemplateDiagnosticCode
+Neotales.GoTemplate.TemplateDiagnosticCode.ParseError = 1 -> Neotales.GoTemplate.TemplateDiagnosticCode
+Neotales.GoTemplate.TemplateDiagnosticCode.ResourceLimitExceeded = 6 -> Neotales.GoTemplate.TemplateDiagnosticCode
+Neotales.GoTemplate.TemplateDiagnosticCode.Unknown = 0 -> Neotales.GoTemplate.TemplateDiagnosticCode
+Neotales.GoTemplate.TemplateDiagnosticCode.UnsupportedFunction = 5 -> Neotales.GoTemplate.TemplateDiagnosticCode
+Neotales.GoTemplate.TemplateException
+Neotales.GoTemplate.TemplateException.Diagnostic.get -> Neotales.GoTemplate.TemplateDiagnostic!
+Neotales.GoTemplate.TemplateException.TemplateException(Neotales.GoTemplate.TemplateDiagnostic! diagnostic) -> void
+Neotales.GoTemplate.TemplateFunction
+Neotales.GoTemplate.TemplateFunctionInvocation
+Neotales.GoTemplate.TemplateFunctionInvocation.Arguments.get -> System.Collections.Generic.IReadOnlyList<Neotales.GoTemplate.TemplateValue!>!
+Neotales.GoTemplate.TemplateFunctionInvocation.RenderArgument(int index) -> string!
+Neotales.GoTemplate.TemplateFunctionRegistry
+Neotales.GoTemplate.TemplateFunctionRegistry.Names.get -> System.Collections.Generic.IReadOnlyCollection<string!>!
+Neotales.GoTemplate.TemplateFunctionRegistry.With(string! name, Neotales.GoTemplate.TemplateFunction! function) -> Neotales.GoTemplate.TemplateFunctionRegistry!
+Neotales.GoTemplate.TemplateFunctionRegistry.WithRange(System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<string!, Neotales.GoTemplate.TemplateFunction!>>! registrations) -> Neotales.GoTemplate.TemplateFunctionRegistry!
+Neotales.GoTemplate.TemplateMissingValueBehavior
+Neotales.GoTemplate.TemplateMissingValueBehavior.Error = 0 -> Neotales.GoTemplate.TemplateMissingValueBehavior
+Neotales.GoTemplate.TemplateMissingValueBehavior.Null = 1 -> Neotales.GoTemplate.TemplateMissingValueBehavior
+Neotales.GoTemplate.TemplateObjectMethod
+Neotales.GoTemplate.TemplateParseException
+Neotales.GoTemplate.TemplateParseException.TemplateParseException(Neotales.GoTemplate.TemplateDiagnostic! diagnostic) -> void
+Neotales.GoTemplate.TemplateParseOptions
+Neotales.GoTemplate.TemplateParseOptions.MaximumNestingDepth.get -> int
+Neotales.GoTemplate.TemplateParseOptions.MaximumNestingDepth.init -> void
+Neotales.GoTemplate.TemplateParseOptions.MaximumSourceLength.get -> int
+Neotales.GoTemplate.TemplateParseOptions.MaximumSourceLength.init -> void
+Neotales.GoTemplate.TemplateParseOptions.Name.get -> string?
+Neotales.GoTemplate.TemplateParseOptions.Name.init -> void
+Neotales.GoTemplate.TemplateParseOptions.TemplateParseOptions() -> void
+Neotales.GoTemplate.TemplateRenderException
+Neotales.GoTemplate.TemplateRenderException.TemplateRenderException(Neotales.GoTemplate.TemplateDiagnostic! diagnostic) -> void
+Neotales.GoTemplate.TemplateRenderOptions
+Neotales.GoTemplate.TemplateRenderOptions.CancellationToken.get -> System.Threading.CancellationToken
+Neotales.GoTemplate.TemplateRenderOptions.CancellationToken.init -> void
+Neotales.GoTemplate.TemplateRenderOptions.Functions.get -> Neotales.GoTemplate.TemplateFunctionRegistry!
+Neotales.GoTemplate.TemplateRenderOptions.Functions.init -> void
+Neotales.GoTemplate.TemplateRenderOptions.MaximumFunctionCalls.get -> int
+Neotales.GoTemplate.TemplateRenderOptions.MaximumFunctionCalls.init -> void
+Neotales.GoTemplate.TemplateRenderOptions.MaximumIterations.get -> int
+Neotales.GoTemplate.TemplateRenderOptions.MaximumIterations.init -> void
+Neotales.GoTemplate.TemplateRenderOptions.MaximumNestingDepth.get -> int
+Neotales.GoTemplate.TemplateRenderOptions.MaximumNestingDepth.init -> void
+Neotales.GoTemplate.TemplateRenderOptions.MaximumNodeEvaluations.get -> int
+Neotales.GoTemplate.TemplateRenderOptions.MaximumNodeEvaluations.init -> void
+Neotales.GoTemplate.TemplateRenderOptions.MaximumOutputLength.get -> int
+Neotales.GoTemplate.TemplateRenderOptions.MaximumOutputLength.init -> void
+Neotales.GoTemplate.TemplateRenderOptions.MissingValueBehavior.get -> Neotales.GoTemplate.TemplateMissingValueBehavior
+Neotales.GoTemplate.TemplateRenderOptions.MissingValueBehavior.init -> void
+Neotales.GoTemplate.TemplateRenderOptions.TemplateRenderOptions() -> void
+Neotales.GoTemplate.TemplateSourceSpan
+Neotales.GoTemplate.TemplateSourceSpan.Deconstruct(out int Start, out int Length) -> void
+Neotales.GoTemplate.TemplateSourceSpan.End.get -> int
+Neotales.GoTemplate.TemplateSourceSpan.Equals(Neotales.GoTemplate.TemplateSourceSpan other) -> bool
+Neotales.GoTemplate.TemplateSourceSpan.Length.get -> int
+Neotales.GoTemplate.TemplateSourceSpan.Length.init -> void
+Neotales.GoTemplate.TemplateSourceSpan.Start.get -> int
+Neotales.GoTemplate.TemplateSourceSpan.Start.init -> void
+Neotales.GoTemplate.TemplateSourceSpan.TemplateSourceSpan() -> void
+Neotales.GoTemplate.TemplateSourceSpan.TemplateSourceSpan(int Start, int Length) -> void
+Neotales.GoTemplate.TemplateValue
+Neotales.GoTemplate.TemplateValue.IsNull.get -> bool
+Neotales.GoTemplate.TemplateValue.Render() -> string!
+Neotales.GoTemplate.TemplateValue.TryGetBoolean(out bool value) -> bool
+Neotales.GoTemplate.TemplateValue.TryGetList(out System.Collections.Generic.IReadOnlyList<Neotales.GoTemplate.TemplateValue!>? values) -> bool
+Neotales.GoTemplate.TemplateValue.TryGetMap(out System.Collections.Generic.IReadOnlyDictionary<string!, Neotales.GoTemplate.TemplateValue!>? values) -> bool
+Neotales.GoTemplate.TemplateValue.TryGetNumber(out decimal value) -> bool
+Neotales.GoTemplate.TemplateValue.TryGetObject(out System.Collections.Generic.IReadOnlyDictionary<string!, Neotales.GoTemplate.TemplateValue!>? properties) -> bool
+Neotales.GoTemplate.TemplateValue.TryGetString(out string? value) -> bool
+Neotales.GoTemplate.TemplateValue.TryRemoveMapValue(string! key) -> bool
+Neotales.GoTemplate.TemplateValue.TrySetMapValue(string! key, Neotales.GoTemplate.TemplateValue! value) -> bool
+Neotales.GoTemplate.TemplateValueKind
+Neotales.GoTemplate.TemplateValueKind.Boolean = 2 -> Neotales.GoTemplate.TemplateValueKind
+Neotales.GoTemplate.TemplateValueKind.List = 5 -> Neotales.GoTemplate.TemplateValueKind
+Neotales.GoTemplate.TemplateValueKind.Map = 6 -> Neotales.GoTemplate.TemplateValueKind
+Neotales.GoTemplate.TemplateValueKind.Null = 0 -> Neotales.GoTemplate.TemplateValueKind
+Neotales.GoTemplate.TemplateValueKind.Number = 3 -> Neotales.GoTemplate.TemplateValueKind
+Neotales.GoTemplate.TemplateValueKind.Object = 4 -> Neotales.GoTemplate.TemplateValueKind
+Neotales.GoTemplate.TemplateValueKind.String = 1 -> Neotales.GoTemplate.TemplateValueKind
+abstract Neotales.GoTemplate.TemplateValue.Kind.get -> Neotales.GoTemplate.TemplateValueKind
+override Neotales.GoTemplate.TemplateDiagnostic.Equals(object? obj) -> bool
+override Neotales.GoTemplate.TemplateDiagnostic.GetHashCode() -> int
+override Neotales.GoTemplate.TemplateDiagnostic.ToString() -> string!
+override Neotales.GoTemplate.TemplateSourceSpan.GetHashCode() -> int
+static Neotales.GoTemplate.Template.Parse(string! source, Neotales.GoTemplate.TemplateParseOptions? options = null) -> Neotales.GoTemplate.Template!
+static Neotales.GoTemplate.TemplateDiagnostic.operator !=(Neotales.GoTemplate.TemplateDiagnostic? left, Neotales.GoTemplate.TemplateDiagnostic? right) -> bool
+static Neotales.GoTemplate.TemplateDiagnostic.operator ==(Neotales.GoTemplate.TemplateDiagnostic? left, Neotales.GoTemplate.TemplateDiagnostic? right) -> bool
+static Neotales.GoTemplate.TemplateFunctionRegistry.Empty.get -> Neotales.GoTemplate.TemplateFunctionRegistry!
+static Neotales.GoTemplate.TemplateSourceSpan.operator !=(Neotales.GoTemplate.TemplateSourceSpan left, Neotales.GoTemplate.TemplateSourceSpan right) -> bool
+static Neotales.GoTemplate.TemplateSourceSpan.operator ==(Neotales.GoTemplate.TemplateSourceSpan left, Neotales.GoTemplate.TemplateSourceSpan right) -> bool
+static Neotales.GoTemplate.TemplateValue.Boolean(bool value) -> Neotales.GoTemplate.TemplateValue!
+static Neotales.GoTemplate.TemplateValue.FromJsonElement(System.Text.Json.JsonElement element) -> Neotales.GoTemplate.TemplateValue!
+static Neotales.GoTemplate.TemplateValue.List(System.Collections.Generic.IEnumerable<Neotales.GoTemplate.TemplateValue!>! values) -> Neotales.GoTemplate.TemplateValue!
+static Neotales.GoTemplate.TemplateValue.ListBooleans(System.Collections.Generic.IEnumerable<bool>! values) -> Neotales.GoTemplate.TemplateValue!
+static Neotales.GoTemplate.TemplateValue.ListStrings(System.Collections.Generic.IEnumerable<string!>! values) -> Neotales.GoTemplate.TemplateValue!
+static Neotales.GoTemplate.TemplateValue.Map(System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<string!, Neotales.GoTemplate.TemplateValue!>>! values) -> Neotales.GoTemplate.TemplateValue!
+static Neotales.GoTemplate.TemplateValue.MapBooleans(System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<string!, bool>>! values) -> Neotales.GoTemplate.TemplateValue!
+static Neotales.GoTemplate.TemplateValue.MapStrings(System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<string!, string!>>! values) -> Neotales.GoTemplate.TemplateValue!
+static Neotales.GoTemplate.TemplateValue.Null.get -> Neotales.GoTemplate.TemplateValue!
+static Neotales.GoTemplate.TemplateValue.Number(decimal value) -> Neotales.GoTemplate.TemplateValue!
+static Neotales.GoTemplate.TemplateValue.Object(string! renderedValue, System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<string!, Neotales.GoTemplate.TemplateValue!>>! properties, System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<string!, Neotales.GoTemplate.TemplateObjectMethod!>>? methods = null) -> Neotales.GoTemplate.TemplateValue!
+static Neotales.GoTemplate.TemplateValue.String(string! value) -> Neotales.GoTemplate.TemplateValue!
+virtual Neotales.GoTemplate.TemplateFunction.Invoke(Neotales.GoTemplate.TemplateFunctionInvocation! invocation) -> Neotales.GoTemplate.TemplateValue!
+virtual Neotales.GoTemplate.TemplateObjectMethod.Invoke(System.Collections.Generic.IReadOnlyList<Neotales.GoTemplate.TemplateValue!>! arguments) -> Neotales.GoTemplate.TemplateValue!
+~override Neotales.GoTemplate.TemplateSourceSpan.Equals(object obj) -> bool
+~override Neotales.GoTemplate.TemplateSourceSpan.ToString() -> string

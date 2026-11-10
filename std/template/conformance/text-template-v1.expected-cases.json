@@ -1,0 +1,21 @@
+{
+  "corpus": "text-template-v1.json",
+  "count": 15,
+  "cases": [
+    { "case": "empty_range_and_with_retain_outer_dot", "expectation": "rendered" },
+    { "case": "helper_wrong_arity", "expectation": "deviation" },
+    { "case": "if_else_falsey", "expectation": "rendered" },
+    { "case": "if_else_truthy", "expectation": "rendered" },
+    { "case": "missing_value", "expectation": "refused" },
+    { "case": "named_nested_templates", "expectation": "rendered" },
+    { "case": "nested_variables", "expectation": "rendered" },
+    { "case": "ordinal_map_range", "expectation": "rendered" },
+    { "case": "quoted_and_raw_string_escapes", "expectation": "rendered" },
+    { "case": "range_and_with_scope", "expectation": "rendered" },
+    { "case": "safe_helpers_and_pipeline", "expectation": "rendered" },
+    { "case": "trim_markers_and_comments", "expectation": "rendered" },
+    { "case": "unsupported_helper", "expectation": "refused" },
+    { "case": "unterminated_action", "expectation": "refused" },
+    { "case": "variables_and_root_scope", "expectation": "rendered" }
+  ]
+}
