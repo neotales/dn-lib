@@ -1,0 +1,173 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "name": "html_text_element_breakout",
+      "context": "html_text",
+      "intent": "A value cannot create an element in text context.",
+      "template": "<p>{{ .value }}</p>",
+      "data": { "value": "<img src=x onerror=alert(1)>" },
+      "output": "<p>&lt;img src=x onerror=alert(1)&gt;</p>"
+    },
+    {
+      "name": "quoted_attribute_breakout",
+      "context": "quoted_attribute",
+      "intent": "A value cannot terminate a quoted attribute.",
+      "template": "<a title=\"{{ .value }}\">ok</a>",
+      "data": { "value": "\" onmouseover=\"alert(1)" },
+      "output": "<a title=\"&#34; onmouseover=&#34;alert(1)\">ok</a>"
+    },
+    {
+      "name": "unquoted_attribute_breakout",
+      "context": "unquoted_attribute",
+      "intent": "Whitespace and delimiters cannot create an attribute.",
+      "template": "<div data-id={{ .value }}>ok</div>",
+      "data": { "value": "x onmouseover=alert(1)" },
+      "output": "<div data-id=x&#32;onmouseover&#61;alert(1)>ok</div>"
+    },
+    {
+      "name": "url_unsafe_scheme",
+      "context": "url_attribute",
+      "intent": "Executable URL schemes become Go's unsafe sentinel.",
+      "template": "<a href=\"{{ .url }}\">ok</a>",
+      "data": { "url": "javascript:alert(1)" },
+      "output": "<a href=\"#ZgotmplZ\">ok</a>"
+    },
+    {
+      "name": "url_relative_query",
+      "context": "url_attribute",
+      "intent": "Relative URLs remain functional while attribute delimiters escape.",
+      "template": "<a href=\"{{ .url }}\">ok</a>",
+      "data": { "url": "/search?q=neo&lang=en" },
+      "output": "<a href=\"/search?q=neo&amp;lang=en\">ok</a>"
+    },
+    {
+      "name": "url_unsafe_scheme_with_whitespace_before_equals",
+      "context": "url_attribute",
+      "intent": "Whitespace before an attribute equals sign preserves URL filtering.",
+      "template": "<a href = \"{{ .url }}\">ok</a>",
+      "data": { "url": "javascript:alert(1)" },
+      "output": "<a href = \"#ZgotmplZ\">ok</a>"
+    },
+    {
+      "name": "conditional_text_context",
+      "context": "html_text",
+      "intent": "Each branch remains text-escaped.",
+      "template": "<p>{{ if .enabled }}{{ .value }}{{ else }}none{{ end }}</p>",
+      "data": { "enabled": true, "value": "<b>bad</b>" },
+      "output": "<p>&lt;b&gt;bad&lt;/b&gt;</p>"
+    },
+    {
+      "name": "named_template_text_context",
+      "context": "html_text",
+      "intent": "A named template preserves its bound text context.",
+      "template": "{{ define \"line\" }}{{ . }}{{ end }}<p>{{ template \"line\" .value }}</p>",
+      "data": { "value": "<b>bad</b>" },
+      "output": "<p>&lt;b&gt;bad&lt;/b&gt;</p>"
+    },
+    {
+      "name": "xlink_url_unsafe_scheme",
+      "context": "url_attribute",
+      "intent": "Namespace-like xlink URL attributes receive URL filtering.",
+      "template": "<svg><a xlink:href=\"{{ .url }}\">ok</a></svg>",
+      "data": { "url": "javascript:alert(1)" },
+      "output": "<svg><a xlink:href=\"#ZgotmplZ\">ok</a></svg>"
+    },
+    {
+      "name": "event_handler_rejected",
+      "context": "event_handler",
+      "intent": "V1 does not evaluate dynamic JavaScript handlers.",
+      "template": "<a onclick=\"{{ .value }}\">ok</a>",
+      "data": { "value": "alert(1)" },
+      "error": "unsupported_context"
+    },
+    {
+      "name": "srcdoc_rejected",
+      "context": "compound_attribute",
+      "intent": "srcdoc decodes attribute entities as HTML and is outside V1.",
+      "template": "<iframe srcdoc=\"{{ .value }}\"></iframe>",
+      "data": { "value": "<script>alert(1)</script>" },
+      "error": "unsupported_context"
+    },
+    {
+      "name": "srcset_rejected",
+      "context": "compound_attribute",
+      "intent": "srcset has a multi-URL grammar outside V1.",
+      "template": "<img srcset=\"{{ .value }}\">",
+      "data": { "value": "javascript:alert(1) 1x" },
+      "error": "unsupported_context"
+    },
+    {
+      "name": "object_data_rejected",
+      "context": "compound_attribute",
+      "intent": "object data is not an approved V1 URL attribute.",
+      "template": "<object data=\"{{ .value }}\"></object>",
+      "data": { "value": "javascript:alert(1)" },
+      "error": "unsupported_context"
+    },
+    {
+      "name": "meta_refresh_content_rejected",
+      "context": "compound_attribute",
+      "intent": "meta content can carry refresh URL syntax outside V1.",
+      "template": "<meta http-equiv=\"refresh\" content=\"{{ .value }}\">",
+      "data": { "value": "0;url=javascript:alert(1)" },
+      "error": "unsupported_context"
+    },
+    {
+      "name": "xmlns_rejected",
+      "context": "namespace",
+      "intent": "Namespace declarations are outside V1 except static markup and xlink:href URLs.",
+      "template": "<svg xmlns=\"{{ .value }}\"></svg>",
+      "data": { "value": "http://www.w3.org/2000/svg" },
+      "error": "unsupported_context"
+    },
+    {
+      "name": "script_rejected",
+      "context": "javascript",
+      "intent": "V1 does not evaluate dynamic script content.",
+      "template": "<script>let value = '{{ .value }}';</script>",
+      "data": { "value": "</script><script>alert(1)</script>" },
+      "error": "unsupported_context"
+    },
+    {
+      "name": "style_rejected",
+      "context": "css",
+      "intent": "V1 does not evaluate dynamic CSS.",
+      "template": "<div style=\"color: {{ .value }}\">ok</div>",
+      "data": { "value": "red; background:url(javascript:alert(1))" },
+      "error": "unsupported_context"
+    },
+    {
+      "name": "comment_rejected",
+      "context": "comment",
+      "intent": "V1 does not evaluate dynamic HTML comments.",
+      "template": "<!-- {{ .value }} -->",
+      "data": { "value": "--><script>alert(1)</script>" },
+      "error": "unsupported_context"
+    },
+    {
+      "name": "script_suffix_is_not_a_raw_text_close",
+      "context": "javascript",
+      "intent": "A script end-tag name must end at an HTML raw-text boundary.",
+      "template": "<script>// </scriptx>\n{{ .value }}",
+      "data": { "value": "safe" },
+      "error": "unsupported_context"
+    },
+    {
+      "name": "style_equals_is_not_a_raw_text_close",
+      "context": "css",
+      "intent": "A style end-tag name followed by equals is still CSS raw text.",
+      "template": "<style>/* </style=> */\n{{ .value }}",
+      "data": { "value": "safe" },
+      "error": "unsupported_context"
+    },
+    {
+      "name": "unterminated_action",
+      "context": "malformed",
+      "intent": "Malformed actions fail before any response is rendered.",
+      "template": "<p>{{ .value",
+      "data": { "value": "safe" },
+      "error": "parse_error"
+    }
+  ]
+}

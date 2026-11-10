@@ -1,0 +1,10 @@
+#nullable enable
+Neotales.GoTemplate.Html.HtmlTemplate
+Neotales.GoTemplate.Html.HtmlTemplate.Render(Neotales.GoTemplate.TemplateValue! root, Neotales.GoTemplate.TemplateRenderOptions? options = null) -> string!
+Neotales.GoTemplate.Html.HtmlTemplate.Source.get -> string!
+Neotales.GoTemplate.Html.HtmlTemplateDiagnosticCode
+Neotales.GoTemplate.Html.HtmlTemplateDiagnosticCode.AmbiguousContext = 1 -> Neotales.GoTemplate.Html.HtmlTemplateDiagnosticCode
+Neotales.GoTemplate.Html.HtmlTemplateDiagnosticCode.UnsupportedContext = 0 -> Neotales.GoTemplate.Html.HtmlTemplateDiagnosticCode
+Neotales.GoTemplate.Html.HtmlTemplateException
+Neotales.GoTemplate.Html.HtmlTemplateException.Code.get -> Neotales.GoTemplate.Html.HtmlTemplateDiagnosticCode
+static Neotales.GoTemplate.Html.HtmlTemplate.Parse(string! source, Neotales.GoTemplate.TemplateParseOptions? options = null) -> Neotales.GoTemplate.Html.HtmlTemplate!

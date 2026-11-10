@@ -1,0 +1,27 @@
+{
+  "corpus": "html-template-v1.json",
+  "count": 21,
+  "cases": [
+    { "case": "comment_rejected", "expectation": "refused" },
+    { "case": "conditional_text_context", "expectation": "rendered" },
+    { "case": "event_handler_rejected", "expectation": "refused" },
+    { "case": "html_text_element_breakout", "expectation": "rendered" },
+    { "case": "meta_refresh_content_rejected", "expectation": "refused" },
+    { "case": "named_template_text_context", "expectation": "rendered" },
+    { "case": "object_data_rejected", "expectation": "refused" },
+    { "case": "quoted_attribute_breakout", "expectation": "rendered" },
+    { "case": "script_rejected", "expectation": "refused" },
+    { "case": "script_suffix_is_not_a_raw_text_close", "expectation": "refused" },
+    { "case": "srcdoc_rejected", "expectation": "refused" },
+    { "case": "srcset_rejected", "expectation": "refused" },
+    { "case": "style_equals_is_not_a_raw_text_close", "expectation": "refused" },
+    { "case": "style_rejected", "expectation": "refused" },
+    { "case": "unquoted_attribute_breakout", "expectation": "rendered" },
+    { "case": "unterminated_action", "expectation": "refused" },
+    { "case": "url_relative_query", "expectation": "rendered" },
+    { "case": "url_unsafe_scheme", "expectation": "rendered" },
+    { "case": "url_unsafe_scheme_with_whitespace_before_equals", "expectation": "rendered" },
+    { "case": "xlink_url_unsafe_scheme", "expectation": "rendered" },
+    { "case": "xmlns_rejected", "expectation": "refused" }
+  ]
+}

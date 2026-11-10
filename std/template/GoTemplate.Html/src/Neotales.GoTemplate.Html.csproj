@@ -1,0 +1,83 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <TargetFramework>$(Fx)</TargetFramework>
+    <!--
+      The assembly is Neotales.GoTemplate.Html and the namespace is
+      Neotales.GoTemplate.Html, one folder below the engine it renders.
+      RootNamespace is what keeps the folder and namespace rule (IDE0130)
+      satisfied without renaming a published namespace in a move.
+    -->
+    <RootNamespace>Neotales.GoTemplate.Html</RootNamespace>
+    <IsTrimmable>true</IsTrimmable>
+    <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
+    <Description>Context-aware HTML rendering on top of the Go template engine.
+It refuses a template that puts an action in a context where the value cannot be escaped safely, and escapes the value for the context it accepted.
+It is a separate package from the engine on purpose: plain text output and HTML-safe output are different contracts, and one type that did both would be used for the wrong one.
+It does not sanitise markup a caller wrote, and it has no trusted-content bypass: every value and every function result is escaped for the context it lands in.</Description>
+    <PackageTags>std template go-template html escape context trim-safe dotnet</PackageTags>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Analyzer exceptions">
+    <!--
+      Rules that ask for a change to the published surface or to a name a consumer
+      sees. Each is turned off here with its reason rather than acted on silently
+      during a move; each is a ticket.
+
+        CA1000, CA1002  a static factory on a generic type, and a list or
+                       dictionary where a sequence would do.
+        CA1031         the analyzer reports every problem it found by throwing
+                       once with all of them, because a caller fixing a template
+                       wants the whole list rather than the first item four
+                       times.
+        CA1062         the public entry points validate their own arguments so a
+                       rejection names the template rather than an inner detail.
+        CA1307, CA1310  the context names are ordinal constants and the
+                       comparisons that pick a context are explicit, because the
+                       set of accepted contexts is the package's contract and
+                       must not depend on a machine's culture.
+        CA1852         the analyzer is internal and not sealed, because the
+                       engine's internals reach it through the friend assembly
+                       rather than through a public type.
+        CA5392         there is no random source here at all, which is the point
+                       of the package; the rule cannot tell that from a rule
+                       violation.
+        RS0026, RS0027  the parse and render overloads take optional parameters,
+                       so a caller renders a template without naming the
+                       options.
+
+      Delete the corresponding entry in the pull request that resolves it.
+    -->
+    <!--
+      What each surviving code fires today, measured by rebuilding with the list
+      cleared. A code at zero is a line to delete; a code well below its count has
+      narrowed and its reason may no longer hold. Forty-eight codes across these
+        RS0026 and RS0027 are self-protection for the API analyzer: they fire
+        when a public member gains an optional parameter, and correctly do
+        not fire today. Everything else this project once carried is gone.
+      projects fired nothing and are gone.
+
+        RS0026 0    RS0027 0
+    -->
+    <NoWarn>$(NoWarn);RS0026;RS0027</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!--
+      The analyzer reaches the engine's parse tree and its diagnostics, which is
+      what lets a rejection name the source span the engine already computed.
+    -->
+    <InternalsVisibleTo Include="Neotales.GoTemplate.Html.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!--
+      The same group, so a project reference: the two packages release together
+      and there is no released version of the engine to point a package
+      reference at.
+    -->
+    <ProjectReference Include="../../GoTemplate/src/Neotales.GoTemplate.csproj" />
+  </ItemGroup>
+
+</Project>

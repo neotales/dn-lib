@@ -15,4 +15,6 @@
   <Project Path="std/Secrets.Keyring/test/Neotales.Secrets.Keyring.Tests.csproj" />
   <Project Path="std/template/GoTemplate/src/Neotales.GoTemplate.csproj" />
   <Project Path="std/template/GoTemplate/test/Neotales.GoTemplate.Tests.csproj" />
+  <Project Path="std/template/GoTemplate.Html/src/Neotales.GoTemplate.Html.csproj" />
+  <Project Path="std/template/GoTemplate.Html/test/Neotales.GoTemplate.Html.Tests.csproj" />
 </Solution>
