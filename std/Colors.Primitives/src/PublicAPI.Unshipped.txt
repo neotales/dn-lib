@@ -1,0 +1,251 @@
+#nullable enable
+Neotales.Colors.AdobeRgb
+Neotales.Colors.AdobeRgb.AdobeRgb() -> void
+Neotales.Colors.AdobeRgb.AdobeRgb(double red, double green, double blue) -> void
+Neotales.Colors.AdobeRgb.B.get -> double
+Neotales.Colors.AdobeRgb.Deconstruct(out double red, out double green, out double blue) -> void
+Neotales.Colors.AdobeRgb.Equals(Neotales.Colors.AdobeRgb other) -> bool
+Neotales.Colors.AdobeRgb.G.get -> double
+Neotales.Colors.AdobeRgb.R.get -> double
+Neotales.Colors.AdobeRgb.ToRgb() -> Neotales.Colors.Rgb
+Neotales.Colors.Alpha
+Neotales.Colors.Alpha.A.get -> double
+Neotales.Colors.Alpha.Alpha() -> void
+Neotales.Colors.Alpha.Alpha(double a) -> void
+Neotales.Colors.Alpha.Equals(Neotales.Colors.Alpha other) -> bool
+Neotales.Colors.Argb
+Neotales.Colors.Argb.A.get -> byte
+Neotales.Colors.Argb.Argb() -> void
+Neotales.Colors.Argb.Argb(byte a, byte r, byte g, byte b) -> void
+Neotales.Colors.Argb.Argb(long value) -> void
+Neotales.Colors.Argb.B.get -> byte
+Neotales.Colors.Argb.Deconstruct(out byte a, out byte r, out byte g, out byte b) -> void
+Neotales.Colors.Argb.Equals(Neotales.Colors.Argb other) -> bool
+Neotales.Colors.Argb.Equals(Neotales.Colors.IArgb? other) -> bool
+Neotales.Colors.Argb.G.get -> byte
+Neotales.Colors.Argb.R.get -> byte
+Neotales.Colors.Color
+Neotales.Colors.Color.A.get -> Neotales.Colors.Alpha
+Neotales.Colors.Color.B.get -> byte
+Neotales.Colors.Color.Color() -> void
+Neotales.Colors.Color.Color(Neotales.Colors.Rgb rgb) -> void
+Neotales.Colors.Color.Color(Neotales.Colors.Rgba rgba) -> void
+Neotales.Colors.Color.Color(System.Drawing.Color color) -> void
+Neotales.Colors.Color.Color(byte r, byte g, byte b) -> void
+Neotales.Colors.Color.Color(byte r, byte g, byte b, byte a) -> void
+Neotales.Colors.Color.Deconstruct(out byte r, out byte g, out byte b) -> void
+Neotales.Colors.Color.Deconstruct(out byte r, out byte g, out byte b, out int a) -> void
+Neotales.Colors.Color.Equals(Neotales.Colors.Color other) -> bool
+Neotales.Colors.Color.G.get -> byte
+Neotales.Colors.Color.R.get -> byte
+Neotales.Colors.ColorExtensions
+Neotales.Colors.ColorSpaceConversions
+Neotales.Colors.DisplayP3
+Neotales.Colors.DisplayP3.B.get -> double
+Neotales.Colors.DisplayP3.Deconstruct(out double red, out double green, out double blue) -> void
+Neotales.Colors.DisplayP3.DisplayP3() -> void
+Neotales.Colors.DisplayP3.DisplayP3(double red, double green, double blue) -> void
+Neotales.Colors.DisplayP3.Equals(Neotales.Colors.DisplayP3 other) -> bool
+Neotales.Colors.DisplayP3.G.get -> double
+Neotales.Colors.DisplayP3.R.get -> double
+Neotales.Colors.DisplayP3.ToRgb() -> Neotales.Colors.Rgb
+Neotales.Colors.Hex
+Neotales.Colors.Hex.B.get -> byte
+Neotales.Colors.Hex.Deconstruct(out byte r, out byte g, out byte b) -> void
+Neotales.Colors.Hex.G.get -> byte
+Neotales.Colors.Hex.Hex() -> void
+Neotales.Colors.Hex.Hex(System.ReadOnlySpan<char> value) -> void
+Neotales.Colors.Hex.Hex(byte r, byte g, byte b) -> void
+Neotales.Colors.Hex.Hex(string! value) -> void
+Neotales.Colors.Hex.Hex(uint value) -> void
+Neotales.Colors.Hex.R.get -> byte
+Neotales.Colors.Hexa
+Neotales.Colors.Hexa.A.get -> byte
+Neotales.Colors.Hexa.B.get -> byte
+Neotales.Colors.Hexa.Deconstruct(out byte r, out byte g, out byte b) -> void
+Neotales.Colors.Hexa.Deconstruct(out byte r, out byte g, out byte b, out byte a) -> void
+Neotales.Colors.Hexa.Equals(Neotales.Colors.Hexa other) -> bool
+Neotales.Colors.Hexa.Equals(Neotales.Colors.IRgb? other) -> bool
+Neotales.Colors.Hexa.G.get -> byte
+Neotales.Colors.Hexa.Hexa() -> void
+Neotales.Colors.Hexa.Hexa(System.ReadOnlySpan<char> value) -> void
+Neotales.Colors.Hexa.Hexa(byte r, byte g, byte b, Neotales.Colors.Alpha alpha) -> void
+Neotales.Colors.Hexa.Hexa(byte r, byte g, byte b, byte a) -> void
+Neotales.Colors.Hexa.Hexa(string! value) -> void
+Neotales.Colors.Hexa.Hexa(uint value) -> void
+Neotales.Colors.Hexa.R.get -> byte
+Neotales.Colors.Hsl
+Neotales.Colors.Hsl.Deconstruct(out double hue, out double saturation, out double lightness) -> void
+Neotales.Colors.Hsl.Equals(Neotales.Colors.Hsl other) -> bool
+Neotales.Colors.Hsl.Hsl() -> void
+Neotales.Colors.Hsl.Hsl(double hue, double saturation, double lightness) -> void
+Neotales.Colors.Hsl.Hue.get -> double
+Neotales.Colors.Hsl.Lightness.get -> double
+Neotales.Colors.Hsl.Saturation.get -> double
+Neotales.Colors.Hsl.ToRgb() -> Neotales.Colors.Rgb
+Neotales.Colors.Hwb
+Neotales.Colors.Hwb.Blackness.get -> double
+Neotales.Colors.Hwb.Deconstruct(out double hue, out double whiteness, out double blackness) -> void
+Neotales.Colors.Hwb.Equals(Neotales.Colors.Hwb other) -> bool
+Neotales.Colors.Hwb.Hue.get -> double
+Neotales.Colors.Hwb.Hwb() -> void
+Neotales.Colors.Hwb.Hwb(double hue, double whiteness, double blackness) -> void
+Neotales.Colors.Hwb.ToRgb() -> Neotales.Colors.Rgb
+Neotales.Colors.Hwb.Whiteness.get -> double
+Neotales.Colors.IArgb
+Neotales.Colors.IArgb.A.get -> byte
+Neotales.Colors.IArgb.B.get -> byte
+Neotales.Colors.IArgb.Deconstruct(out byte a, out byte r, out byte g, out byte b) -> void
+Neotales.Colors.IArgb.G.get -> byte
+Neotales.Colors.IArgb.R.get -> byte
+Neotales.Colors.IRgb
+Neotales.Colors.IRgb.B.get -> byte
+Neotales.Colors.IRgb.Deconstruct(out byte r, out byte g, out byte b) -> void
+Neotales.Colors.IRgb.G.get -> byte
+Neotales.Colors.IRgb.R.get -> byte
+Neotales.Colors.IRgba
+Neotales.Colors.IRgba.A.get -> Neotales.Colors.Alpha
+Neotales.Colors.IRgba.B.get -> byte
+Neotales.Colors.IRgba.Deconstruct(out byte r, out byte g, out byte b, out Neotales.Colors.Alpha a) -> void
+Neotales.Colors.IRgba.G.get -> byte
+Neotales.Colors.IRgba.R.get -> byte
+Neotales.Colors.Lab
+Neotales.Colors.Lab.A.get -> double
+Neotales.Colors.Lab.B.get -> double
+Neotales.Colors.Lab.Deconstruct(out double lightness, out double a, out double b) -> void
+Neotales.Colors.Lab.Equals(Neotales.Colors.Lab other) -> bool
+Neotales.Colors.Lab.Lab() -> void
+Neotales.Colors.Lab.Lab(double lightness, double a, double b) -> void
+Neotales.Colors.Lab.Lightness.get -> double
+Neotales.Colors.Lch
+Neotales.Colors.Lch.Chroma.get -> double
+Neotales.Colors.Lch.Deconstruct(out double lightness, out double chroma, out double hue) -> void
+Neotales.Colors.Lch.Equals(Neotales.Colors.Lch other) -> bool
+Neotales.Colors.Lch.Hue.get -> double
+Neotales.Colors.Lch.Lch() -> void
+Neotales.Colors.Lch.Lch(double lightness, double chroma, double hue) -> void
+Neotales.Colors.Lch.Lightness.get -> double
+Neotales.Colors.Oklch
+Neotales.Colors.Oklch.Chroma.get -> double
+Neotales.Colors.Oklch.Deconstruct(out double lightness, out double chroma, out double hue) -> void
+Neotales.Colors.Oklch.Equals(Neotales.Colors.Oklch other) -> bool
+Neotales.Colors.Oklch.Hue.get -> double
+Neotales.Colors.Oklch.Lightness.get -> double
+Neotales.Colors.Oklch.Oklch() -> void
+Neotales.Colors.Oklch.Oklch(double lightness, double chroma, double hue) -> void
+Neotales.Colors.Oklch.ToRgb() -> Neotales.Colors.Rgb
+Neotales.Colors.Rec2020
+Neotales.Colors.Rec2020.B.get -> double
+Neotales.Colors.Rec2020.Deconstruct(out double red, out double green, out double blue) -> void
+Neotales.Colors.Rec2020.Equals(Neotales.Colors.Rec2020 other) -> bool
+Neotales.Colors.Rec2020.G.get -> double
+Neotales.Colors.Rec2020.R.get -> double
+Neotales.Colors.Rec2020.Rec2020() -> void
+Neotales.Colors.Rec2020.Rec2020(double red, double green, double blue) -> void
+Neotales.Colors.Rec2020.ToRgb() -> Neotales.Colors.Rgb
+Neotales.Colors.Rgb
+Neotales.Colors.Rgb.B.get -> byte
+Neotales.Colors.Rgb.Deconstruct(out byte r, out byte g, out byte b) -> void
+Neotales.Colors.Rgb.Equals(Neotales.Colors.Rgb other) -> bool
+Neotales.Colors.Rgb.G.get -> byte
+Neotales.Colors.Rgb.R.get -> byte
+Neotales.Colors.Rgb.Rgb() -> void
+Neotales.Colors.Rgb.Rgb(byte r, byte g, byte b) -> void
+Neotales.Colors.Rgb.Rgb(uint value) -> void
+Neotales.Colors.Rgba
+Neotales.Colors.Rgba.A.get -> Neotales.Colors.Alpha
+Neotales.Colors.Rgba.B.get -> byte
+Neotales.Colors.Rgba.Deconstruct(out byte r, out byte g, out byte b, out Neotales.Colors.Alpha a) -> void
+Neotales.Colors.Rgba.Equals(Neotales.Colors.IRgba? other) -> bool
+Neotales.Colors.Rgba.Equals(Neotales.Colors.Rgba other) -> bool
+Neotales.Colors.Rgba.G.get -> byte
+Neotales.Colors.Rgba.R.get -> byte
+Neotales.Colors.Rgba.Rgba() -> void
+Neotales.Colors.Rgba.Rgba(Neotales.Colors.IRgb! rgb) -> void
+Neotales.Colors.Rgba.Rgba(Neotales.Colors.IRgba! rgb) -> void
+Neotales.Colors.Rgba.Rgba(byte r, byte g, byte b) -> void
+Neotales.Colors.Rgba.Rgba(byte r, byte g, byte b, Neotales.Colors.Alpha a) -> void
+Neotales.Colors.Rgba.Rgba(byte r, byte g, byte b, byte a) -> void
+Neotales.Colors.Rgba.Rgba(uint value) -> void
+override Neotales.Colors.AdobeRgb.Equals(object? obj) -> bool
+override Neotales.Colors.AdobeRgb.GetHashCode() -> int
+override Neotales.Colors.Alpha.Equals(object? obj) -> bool
+override Neotales.Colors.Alpha.GetHashCode() -> int
+override Neotales.Colors.Argb.Equals(object? obj) -> bool
+override Neotales.Colors.Argb.GetHashCode() -> int
+override Neotales.Colors.Color.Equals(object? obj) -> bool
+override Neotales.Colors.Color.GetHashCode() -> int
+override Neotales.Colors.DisplayP3.Equals(object? obj) -> bool
+override Neotales.Colors.DisplayP3.GetHashCode() -> int
+override Neotales.Colors.Hex.ToString() -> string!
+override Neotales.Colors.Hexa.ToString() -> string!
+override Neotales.Colors.Hsl.Equals(object? obj) -> bool
+override Neotales.Colors.Hsl.GetHashCode() -> int
+override Neotales.Colors.Hwb.Equals(object? obj) -> bool
+override Neotales.Colors.Hwb.GetHashCode() -> int
+override Neotales.Colors.Lab.Equals(object? obj) -> bool
+override Neotales.Colors.Lab.GetHashCode() -> int
+override Neotales.Colors.Lch.Equals(object? obj) -> bool
+override Neotales.Colors.Lch.GetHashCode() -> int
+override Neotales.Colors.Oklch.Equals(object? obj) -> bool
+override Neotales.Colors.Oklch.GetHashCode() -> int
+override Neotales.Colors.Rec2020.Equals(object? obj) -> bool
+override Neotales.Colors.Rec2020.GetHashCode() -> int
+override Neotales.Colors.Rgba.Equals(object? obj) -> bool
+override Neotales.Colors.Rgba.GetHashCode() -> int
+static Neotales.Colors.AdobeRgb.implicit operator Neotales.Colors.Rgb(Neotales.Colors.AdobeRgb value) -> Neotales.Colors.Rgb
+static Neotales.Colors.Alpha.Opaque.get -> Neotales.Colors.Alpha
+static Neotales.Colors.Alpha.Transparent.get -> Neotales.Colors.Alpha
+static Neotales.Colors.Alpha.implicit operator Neotales.Colors.Alpha(byte a) -> Neotales.Colors.Alpha
+static Neotales.Colors.Alpha.implicit operator Neotales.Colors.Alpha(double a) -> Neotales.Colors.Alpha
+static Neotales.Colors.Alpha.implicit operator byte(Neotales.Colors.Alpha a) -> byte
+static Neotales.Colors.Alpha.implicit operator double(Neotales.Colors.Alpha a) -> double
+static Neotales.Colors.Color.implicit operator Neotales.Colors.Color(Neotales.Colors.Rgb rgb) -> Neotales.Colors.Color
+static Neotales.Colors.Color.implicit operator Neotales.Colors.Color(Neotales.Colors.Rgba rgba) -> Neotales.Colors.Color
+static Neotales.Colors.Color.implicit operator System.Drawing.Color(Neotales.Colors.Color color) -> System.Drawing.Color
+static Neotales.Colors.Color.operator !=(Neotales.Colors.Color left, Neotales.Colors.Color right) -> bool
+static Neotales.Colors.Color.operator ==(Neotales.Colors.Color left, Neotales.Colors.Color right) -> bool
+static Neotales.Colors.ColorExtensions.To256Color(this Neotales.Colors.Rgb color) -> int
+static Neotales.Colors.ColorSpaceConversions.ToAdobeRgb(this Neotales.Colors.DisplayP3 value) -> Neotales.Colors.AdobeRgb
+static Neotales.Colors.ColorSpaceConversions.ToAdobeRgb(this Neotales.Colors.Rec2020 value) -> Neotales.Colors.AdobeRgb
+static Neotales.Colors.ColorSpaceConversions.ToAdobeRgb(this Neotales.Colors.Rgb value) -> Neotales.Colors.AdobeRgb
+static Neotales.Colors.ColorSpaceConversions.ToDisplayP3(this Neotales.Colors.AdobeRgb value) -> Neotales.Colors.DisplayP3
+static Neotales.Colors.ColorSpaceConversions.ToDisplayP3(this Neotales.Colors.Rec2020 value) -> Neotales.Colors.DisplayP3
+static Neotales.Colors.ColorSpaceConversions.ToDisplayP3(this Neotales.Colors.Rgb value) -> Neotales.Colors.DisplayP3
+static Neotales.Colors.ColorSpaceConversions.ToHsl(this Neotales.Colors.Hwb value) -> Neotales.Colors.Hsl
+static Neotales.Colors.ColorSpaceConversions.ToHsl(this Neotales.Colors.Oklch value) -> Neotales.Colors.Hsl
+static Neotales.Colors.ColorSpaceConversions.ToHsl(this Neotales.Colors.Rgb value) -> Neotales.Colors.Hsl
+static Neotales.Colors.ColorSpaceConversions.ToHwb(this Neotales.Colors.Hsl value) -> Neotales.Colors.Hwb
+static Neotales.Colors.ColorSpaceConversions.ToHwb(this Neotales.Colors.Rgb value) -> Neotales.Colors.Hwb
+static Neotales.Colors.ColorSpaceConversions.ToLab(this Neotales.Colors.Lch value) -> Neotales.Colors.Lab
+static Neotales.Colors.ColorSpaceConversions.ToLab(this Neotales.Colors.Rgb value) -> Neotales.Colors.Lab
+static Neotales.Colors.ColorSpaceConversions.ToLch(this Neotales.Colors.Lab value) -> Neotales.Colors.Lch
+static Neotales.Colors.ColorSpaceConversions.ToLch(this Neotales.Colors.Rgb value) -> Neotales.Colors.Lch
+static Neotales.Colors.ColorSpaceConversions.ToOklch(this Neotales.Colors.Hsl value) -> Neotales.Colors.Oklch
+static Neotales.Colors.ColorSpaceConversions.ToOklch(this Neotales.Colors.Rgb value) -> Neotales.Colors.Oklch
+static Neotales.Colors.ColorSpaceConversions.ToRec2020(this Neotales.Colors.AdobeRgb value) -> Neotales.Colors.Rec2020
+static Neotales.Colors.ColorSpaceConversions.ToRec2020(this Neotales.Colors.DisplayP3 value) -> Neotales.Colors.Rec2020
+static Neotales.Colors.ColorSpaceConversions.ToRec2020(this Neotales.Colors.Rgb value) -> Neotales.Colors.Rec2020
+static Neotales.Colors.ColorSpaceConversions.ToRgb(this Neotales.Colors.AdobeRgb value) -> Neotales.Colors.Rgb
+static Neotales.Colors.ColorSpaceConversions.ToRgb(this Neotales.Colors.DisplayP3 value) -> Neotales.Colors.Rgb
+static Neotales.Colors.ColorSpaceConversions.ToRgb(this Neotales.Colors.Hsl value) -> Neotales.Colors.Rgb
+static Neotales.Colors.ColorSpaceConversions.ToRgb(this Neotales.Colors.Hwb value) -> Neotales.Colors.Rgb
+static Neotales.Colors.ColorSpaceConversions.ToRgb(this Neotales.Colors.Lab value) -> Neotales.Colors.Rgb
+static Neotales.Colors.ColorSpaceConversions.ToRgb(this Neotales.Colors.Oklch value) -> Neotales.Colors.Rgb
+static Neotales.Colors.ColorSpaceConversions.ToRgb(this Neotales.Colors.Rec2020 value) -> Neotales.Colors.Rgb
+static Neotales.Colors.DisplayP3.implicit operator Neotales.Colors.Rgb(Neotales.Colors.DisplayP3 value) -> Neotales.Colors.Rgb
+static Neotales.Colors.Hex.Parse(System.ReadOnlySpan<char> value) -> Neotales.Colors.Hex
+static Neotales.Colors.Hex.Parse(string! value) -> Neotales.Colors.Hex
+static Neotales.Colors.Hex.ParseAsUint(System.ReadOnlySpan<char> value) -> uint
+static Neotales.Colors.Hex.TryParse(System.ReadOnlySpan<char> value, out Neotales.Colors.Hex code) -> bool
+static Neotales.Colors.Hex.TryParse(string! value, out Neotales.Colors.Hex code) -> bool
+static Neotales.Colors.Hexa.Parse(System.ReadOnlySpan<char> value) -> Neotales.Colors.Hexa
+static Neotales.Colors.Hexa.Parse(string! value) -> Neotales.Colors.Hexa
+static Neotales.Colors.Hexa.TryParse(System.ReadOnlySpan<char> value, out Neotales.Colors.Hexa code) -> bool
+static Neotales.Colors.Hexa.TryParse(string! value, out Neotales.Colors.Hexa code) -> bool
+static Neotales.Colors.Hsl.implicit operator Neotales.Colors.Rgb(Neotales.Colors.Hsl value) -> Neotales.Colors.Rgb
+static Neotales.Colors.Hwb.implicit operator Neotales.Colors.Rgb(Neotales.Colors.Hwb value) -> Neotales.Colors.Rgb
+static Neotales.Colors.Oklch.implicit operator Neotales.Colors.Rgb(Neotales.Colors.Oklch value) -> Neotales.Colors.Rgb
+static Neotales.Colors.Rec2020.implicit operator Neotales.Colors.Rgb(Neotales.Colors.Rec2020 value) -> Neotales.Colors.Rgb
+static Neotales.Colors.Rgb.implicit operator Neotales.Colors.Rgb(Neotales.Colors.Color color) -> Neotales.Colors.Rgb
+static Neotales.Colors.Rgb.implicit operator Neotales.Colors.Rgb(Neotales.Colors.Rgba rgba) -> Neotales.Colors.Rgb

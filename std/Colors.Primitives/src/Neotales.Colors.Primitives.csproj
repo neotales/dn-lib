@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <TargetFramework>$(Fx)</TargetFramework>
+    <!--
+      The assembly is Neotales.Colors.Primitives and the namespace is
+      Neotales.Colors, which is what consumers already have in their using
+      directives. RootNamespace is what keeps the folder and namespace rule
+      (IDE0130) satisfied without renaming a published namespace in a move.
+    -->
+    <RootNamespace>Neotales.Colors</RootNamespace>
+    <Description>Colour values and colour space conversions, with no terminal, console or rendering dependency.
+It converts between sRGB, Display P3, Rec. 2020, Adobe RGB, HSL, HWB, Lab, LCH and OKLCH, and parses and formats hex forms.
+It does not read or write a terminal, it does not render anything, and it does not manage a colour profile.</Description>
+    <PackageTags>std color colour color-space srgb hsl oklch lab hex dotnet</PackageTags>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Analyzer exceptions">
+    <!--
+      Three rules that ask for a change to the public surface, which is a decision
+      for the library owner rather than part of a move. They are turned off here
+      with the reason rather than acted on silently.
+
+        CA1036, CA2231  a type that implements IComparable should also have ==, !=,
+                        <, <=, > and >=. CompareTo is the contract today.
+        CA1067          Rgb and Hexa implement IEquatable<T> but do not override
+                        object.Equals, unlike every other colour struct here. That
+                        is an inconsistency in the library, and it is a ticket, not
+                        a change to make while moving the code.
+
+      Delete the corresponding entry in the pull request that resolves it.
+    -->
+    <!--
+      What each surviving code fires today, measured by rebuilding with the list
+      cleared. A code at zero is a line to delete; a code well below its count has
+      narrowed and its reason may no longer hold. Forty-eight codes across these
+      projects fired nothing and are gone.
+
+        CA1067 1    CA2231 1
+    -->
+    <NoWarn>$(NoWarn);CA2231;CA1067</NoWarn>
+  </PropertyGroup>
+
+</Project>

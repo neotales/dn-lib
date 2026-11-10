@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsTestProject>true</IsTestProject>
+    <TargetFramework>$(Fx)</TargetFramework>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Analyzer exceptions">
+    <!--
+      Test project specific, and both rules are about the tests rather than the
+      code under test. CA1707 objects to the underscores in a test method name;
+      Method_Scenario_Expectation is what makes a failure readable. IDE0005 is
+      reported on build only when GenerateDocumentationFile is on, and a test
+      assembly ships no XML documentation.
+    -->
+    <NoWarn>$(NoWarn);CA1707;IDE0005</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../src/Neotales.Colors.Primitives.csproj" />
+  </ItemGroup>
+
+</Project>
