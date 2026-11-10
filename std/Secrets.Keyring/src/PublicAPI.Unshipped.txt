@@ -1,0 +1,130 @@
+#nullable enable
+Neotales.Secrets.Darwin.DarwinOsSecretVault
+Neotales.Secrets.Darwin.DarwinOsSecretVault.DarwinOsSecretVault() -> void
+Neotales.Secrets.Darwin.DarwinOsSecretVault.DeleteSecret(string! service, string! account) -> void
+Neotales.Secrets.Darwin.DarwinOsSecretVault.GetSecret(string! service, string! account) -> string?
+Neotales.Secrets.Darwin.DarwinOsSecretVault.GetSecretAsBytes(string! service, string! account) -> byte[]!
+Neotales.Secrets.Darwin.DarwinOsSecretVault.ListSecrets(string! service) -> System.Collections.Generic.IReadOnlyList<Neotales.Secrets.KeyringRecord>!
+Neotales.Secrets.Darwin.DarwinOsSecretVault.SetSecret(string! service, string! account, byte[]! secret) -> void
+Neotales.Secrets.Darwin.DarwinOsSecretVault.SetSecret(string! service, string! account, string! secret) -> void
+Neotales.Secrets.Darwin.KeyChain
+Neotales.Secrets.IKeyring
+Neotales.Secrets.IKeyring.DeleteSecret(string! service, string! account) -> void
+Neotales.Secrets.IKeyring.GetSecret(string! service, string! account) -> string?
+Neotales.Secrets.IKeyring.GetSecretAsBytes(string! service, string! account) -> byte[]!
+Neotales.Secrets.IKeyring.ListSecrets(string! service) -> System.Collections.Generic.IReadOnlyList<Neotales.Secrets.KeyringRecord>!
+Neotales.Secrets.IKeyring.SetSecret(string! service, string! account, byte[]! secret) -> void
+Neotales.Secrets.IKeyring.SetSecret(string! service, string! account, string! secret) -> void
+Neotales.Secrets.Keyring
+Neotales.Secrets.KeyringRecord
+Neotales.Secrets.KeyringRecord.Account.get -> string!
+Neotales.Secrets.KeyringRecord.KeyringRecord() -> void
+Neotales.Secrets.KeyringRecord.KeyringRecord(string! service, string! account, string? secret = null) -> void
+Neotales.Secrets.KeyringRecord.Secret.get -> string?
+Neotales.Secrets.KeyringRecord.Service.get -> string!
+Neotales.Secrets.Linux.GList
+Neotales.Secrets.Linux.GList.Count.get -> int
+Neotales.Secrets.Linux.GList.Free() -> void
+Neotales.Secrets.Linux.GList.this[int index].get -> nint
+Neotales.Secrets.Linux.LibSecret
+Neotales.Secrets.Linux.LibSecretRecord
+Neotales.Secrets.Linux.LibSecretRecord.Account.get -> string!
+Neotales.Secrets.Linux.LibSecretRecord.LibSecretRecord() -> void
+Neotales.Secrets.Linux.LibSecretRecord.LibSecretRecord(string? account, string? secret) -> void
+Neotales.Secrets.Linux.LibSecretRecord.Secret.get -> string!
+Neotales.Secrets.Linux.LinuxOsSecretVault
+Neotales.Secrets.Linux.LinuxOsSecretVault.DeleteSecret(string! service, string! account) -> void
+Neotales.Secrets.Linux.LinuxOsSecretVault.GetSecret(string! service, string! account) -> string?
+Neotales.Secrets.Linux.LinuxOsSecretVault.GetSecretAsBytes(string! service, string! account) -> byte[]!
+Neotales.Secrets.Linux.LinuxOsSecretVault.LinuxOsSecretVault() -> void
+Neotales.Secrets.Linux.LinuxOsSecretVault.ListSecrets(string! service) -> System.Collections.Generic.IReadOnlyList<Neotales.Secrets.KeyringRecord>!
+Neotales.Secrets.Linux.LinuxOsSecretVault.SetSecret(string! service, string! account, byte[]! secret) -> void
+Neotales.Secrets.Linux.LinuxOsSecretVault.SetSecret(string! service, string! account, string! secret) -> void
+Neotales.Secrets.Linux.OsSecretException
+Neotales.Secrets.Linux.OsSecretException.Code.get -> int
+Neotales.Secrets.Linux.OsSecretException.Code.set -> void
+Neotales.Secrets.Linux.OsSecretException.Domain.get -> int
+Neotales.Secrets.Linux.OsSecretException.Domain.set -> void
+Neotales.Secrets.Linux.OsSecretException.OsSecretException() -> void
+Neotales.Secrets.Linux.OsSecretException.OsSecretException(string! message) -> void
+Neotales.Secrets.Linux.OsSecretException.OsSecretException(string! message, System.Exception! innerException) -> void
+Neotales.Secrets.Win32.CredentialHandle
+Neotales.Secrets.Win32.CredentialHandle.AllocateCredential() -> Neotales.Secrets.Win32.WinCredSecret
+Neotales.Secrets.Win32.CredentialHandle.AllocateCredentials(int count) -> Neotales.Secrets.Win32.WinCredSecret[]!
+Neotales.Secrets.Win32.CredentialHandle.CredentialHandle(nint handle) -> void
+Neotales.Secrets.Win32.CredentialHandle.GetSecret() -> string!
+Neotales.Secrets.Win32.CredentialHandle.GetSecretAsBytes() -> byte[]!
+Neotales.Secrets.Win32.WinCredFlags
+Neotales.Secrets.Win32.WinCredFlags.None = 0 -> Neotales.Secrets.Win32.WinCredFlags
+Neotales.Secrets.Win32.WinCredFlags.PromptNow = 2 -> Neotales.Secrets.Win32.WinCredFlags
+Neotales.Secrets.Win32.WinCredFlags.UsernameTarget = 4 -> Neotales.Secrets.Win32.WinCredFlags
+Neotales.Secrets.Win32.WinCredManager
+Neotales.Secrets.Win32.WinCredPersistence
+Neotales.Secrets.Win32.WinCredPersistence.Enterprise = 3 -> Neotales.Secrets.Win32.WinCredPersistence
+Neotales.Secrets.Win32.WinCredPersistence.LocalMachine = 2 -> Neotales.Secrets.Win32.WinCredPersistence
+Neotales.Secrets.Win32.WinCredPersistence.Session = 1 -> Neotales.Secrets.Win32.WinCredPersistence
+Neotales.Secrets.Win32.WinCredSaveOption
+Neotales.Secrets.Win32.WinCredSaveOption.Hidden = 2 -> Neotales.Secrets.Win32.WinCredSaveOption
+Neotales.Secrets.Win32.WinCredSaveOption.Selected = 1 -> Neotales.Secrets.Win32.WinCredSaveOption
+Neotales.Secrets.Win32.WinCredSaveOption.Unselected = 0 -> Neotales.Secrets.Win32.WinCredSaveOption
+Neotales.Secrets.Win32.WinCredSecret
+Neotales.Secrets.Win32.WinCredSecret.Account.get -> string?
+Neotales.Secrets.Win32.WinCredSecret.Comment.get -> string?
+Neotales.Secrets.Win32.WinCredSecret.Password.get -> string?
+Neotales.Secrets.Win32.WinCredSecret.Service.get -> string!
+Neotales.Secrets.Win32.WinCredSecret.Type.get -> Neotales.Secrets.Win32.WinCredType
+Neotales.Secrets.Win32.WinCredSecret.WinCredSecret() -> void
+Neotales.Secrets.Win32.WinCredSecret.WinCredSecret(Neotales.Secrets.Win32.WinCredType type, string! service, string? account, string? password, string? comment) -> void
+Neotales.Secrets.Win32.WinCredType
+Neotales.Secrets.Win32.WinCredType.DomainCertificate = 3 -> Neotales.Secrets.Win32.WinCredType
+Neotales.Secrets.Win32.WinCredType.DomainExtended = 6 -> Neotales.Secrets.Win32.WinCredType
+Neotales.Secrets.Win32.WinCredType.DomainPassword = 2 -> Neotales.Secrets.Win32.WinCredType
+Neotales.Secrets.Win32.WinCredType.DomainVisiblePassword = 4 -> Neotales.Secrets.Win32.WinCredType
+Neotales.Secrets.Win32.WinCredType.Generic = 1 -> Neotales.Secrets.Win32.WinCredType
+Neotales.Secrets.Win32.WinCredType.GenericCertificate = 5 -> Neotales.Secrets.Win32.WinCredType
+Neotales.Secrets.Win32.WinCredType.Maximum = 7 -> Neotales.Secrets.Win32.WinCredType
+Neotales.Secrets.Win32.WinCredType.MaximumEx = 1007 -> Neotales.Secrets.Win32.WinCredType
+Neotales.Secrets.Win32.WinOsSecretVault
+Neotales.Secrets.Win32.WinOsSecretVault.DeleteSecret(string! service, string! account) -> void
+Neotales.Secrets.Win32.WinOsSecretVault.GetSecret(string! service, string! account) -> string?
+Neotales.Secrets.Win32.WinOsSecretVault.GetSecretAsBytes(string! service, string! account) -> byte[]!
+Neotales.Secrets.Win32.WinOsSecretVault.ListSecrets(string! service) -> System.Collections.Generic.IReadOnlyList<Neotales.Secrets.KeyringRecord>!
+Neotales.Secrets.Win32.WinOsSecretVault.SetSecret(string! service, string! account, byte[]! secret) -> void
+Neotales.Secrets.Win32.WinOsSecretVault.SetSecret(string! service, string! account, string! secret) -> void
+Neotales.Secrets.Win32.WinOsSecretVault.WinOsSecretVault() -> void
+override Neotales.Secrets.Win32.CredentialHandle.ReleaseHandle() -> bool
+static Neotales.Secrets.Darwin.KeyChain.DeleteSecret(string! service) -> bool
+static Neotales.Secrets.Darwin.KeyChain.DeleteSecret(string! service, string! account) -> bool
+static Neotales.Secrets.Darwin.KeyChain.GetSecret(string! service, string! account) -> string?
+static Neotales.Secrets.Darwin.KeyChain.GetSecretAsBytes(string! service, string! account) -> byte[]!
+static Neotales.Secrets.Darwin.KeyChain.ListSecrets(string! service) -> System.Collections.Generic.IReadOnlyList<Neotales.Secrets.KeyringRecord>!
+static Neotales.Secrets.Darwin.KeyChain.SetSecret(string! service, string! account, byte[]! password) -> void
+static Neotales.Secrets.Darwin.KeyChain.SetSecret(string! service, string! account, string! password) -> void
+static Neotales.Secrets.Keyring.DeleteSecret(string! service, string! account) -> void
+static Neotales.Secrets.Keyring.GetSecret(string! service, string! account) -> string?
+static Neotales.Secrets.Keyring.GetSecretAsBytes(string! service, string! account) -> byte[]!
+static Neotales.Secrets.Keyring.GetSecretAsChars(string! service, string! account) -> char[]!
+static Neotales.Secrets.Keyring.GetSecretAsSecureString(string! service, string! account) -> System.Security.SecureString!
+static Neotales.Secrets.Keyring.IsOsSupported.get -> bool
+static Neotales.Secrets.Keyring.ListSecrets(string! service) -> System.Collections.Generic.IReadOnlyList<Neotales.Secrets.KeyringRecord>!
+static Neotales.Secrets.Keyring.SetSecret(string! service, string! account, byte[]! secret) -> void
+static Neotales.Secrets.Keyring.SetSecret(string! service, string! account, string! secret) -> void
+static Neotales.Secrets.Keyring.Vault.get -> Neotales.Secrets.IKeyring!
+static Neotales.Secrets.Linux.GList.implicit operator Neotales.Secrets.Linux.GList!(nint list) -> Neotales.Secrets.Linux.GList!
+static Neotales.Secrets.Linux.LibSecret.DeleteSecret(string! service, string! account) -> bool
+static Neotales.Secrets.Linux.LibSecret.GetSecret(string! service, string! account) -> string?
+static Neotales.Secrets.Linux.LibSecret.GetSecretAsBytes(string! service, string! account) -> byte[]!
+static Neotales.Secrets.Linux.LibSecret.ListSecrets(string! service) -> System.Collections.Generic.List<Neotales.Secrets.Linux.LibSecretRecord>!
+static Neotales.Secrets.Linux.LibSecret.SetSecret(string! service, string! account, byte[]! secret) -> bool
+static Neotales.Secrets.Linux.LibSecret.SetSecret(string! service, string! account, string! secret) -> bool
+static Neotales.Secrets.Linux.OsSecretException.Create(nint error) -> Neotales.Secrets.Linux.OsSecretException!
+static Neotales.Secrets.Linux.OsSecretException.ThrowIfError(nint error) -> void
+static Neotales.Secrets.Win32.WinCredManager.DeleteSecret(string! service, string! account, bool serviceAsKey = false) -> void
+static Neotales.Secrets.Win32.WinCredManager.EnumerateCredentials() -> Neotales.Secrets.Win32.WinCredSecret[]!
+static Neotales.Secrets.Win32.WinCredManager.GetCredential(string! service, string! account) -> Neotales.Secrets.Win32.WinCredSecret
+static Neotales.Secrets.Win32.WinCredManager.GetSecret(string! service, string! account) -> string?
+static Neotales.Secrets.Win32.WinCredManager.GetSecretAsBytes(string! service, string! account) -> byte[]!
+static Neotales.Secrets.Win32.WinCredManager.SetSecret(string! service, string! account, byte[]! secret) -> void
+static Neotales.Secrets.Win32.WinCredManager.SetSecret(string! service, string! account, byte[]! secret, bool serviceAsKey, string? comment, Neotales.Secrets.Win32.WinCredPersistence persistence) -> void
+static Neotales.Secrets.Win32.WinCredManager.SetSecret(string! service, string! account, string! secret) -> void
+static Neotales.Secrets.Win32.WinCredManager.SetSecret(string! service, string! account, string! secret, bool serviceAsKey, string? comment, Neotales.Secrets.Win32.WinCredPersistence persistence) -> void
