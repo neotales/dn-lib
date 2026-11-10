@@ -7,4 +7,6 @@
   <Project Path="std/Versioning/test/Neotales.Versioning.Tests.csproj" />
   <Project Path="std/Ansi/src/Neotales.Ansi.csproj" />
   <Project Path="std/Ansi/test/Neotales.Ansi.Tests.csproj" />
+  <Project Path="std/DotEnv/src/Neotales.DotEnv.csproj" />
+  <Project Path="std/DotEnv/test/Neotales.DotEnv.Tests.csproj" />
 </Solution>

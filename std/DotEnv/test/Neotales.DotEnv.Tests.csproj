@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsTestProject>true</IsTestProject>
+    <TargetFramework>$(Fx)</TargetFramework>
+    <RootNamespace>Neotales.DotEnv.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Analyzer exceptions">
+    <!--
+      Test project specific, and every rule here is about the tests rather than
+      the code under test.
+
+        CA1707          the underscores in a test method name;
+                        Method_Scenario_Expectation is what makes a failure readable.
+        IDE0005         reported on build only when GenerateDocumentationFile is on,
+                        and a test assembly ships no XML documentation.
+        IDE0130         a test namespace mirrors the namespace under test, not the
+                        folder it sits in, so that a failing test names the subject.
+        CA2007          the tests await directly rather than through
+                        ConfigureAwait, because a test method has no caller to
+                        return to.
+    -->
+    <NoWarn>$(NoWarn);CA1707;CA2007;IDE0005;IDE0130</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../src/Neotales.DotEnv.csproj" />
+  </ItemGroup>
+
+</Project>

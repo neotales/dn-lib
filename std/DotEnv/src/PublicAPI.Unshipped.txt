@@ -1,0 +1,88 @@
+#nullable enable
+Neotales.DotEnv.DotEnvFile
+Neotales.DotEnv.DotEnvParseException
+Neotales.DotEnv.DotEnvParseException.Column.get -> int
+Neotales.DotEnv.DotEnvParseException.DotEnvParseException(string! message, int line, int column) -> void
+Neotales.DotEnv.DotEnvParseException.DotEnvParseException(string! message, int line, int column, System.Exception? innerException) -> void
+Neotales.DotEnv.DotEnvParseException.Line.get -> int
+Neotales.DotEnv.DotEnvResult
+Neotales.DotEnv.DotEnvResult.Doc.get -> Neotales.DotEnv.EnvDoc?
+Neotales.DotEnv.DotEnvResult.DotEnvResult() -> void
+Neotales.DotEnv.DotEnvResult.DotEnvResult(Neotales.DotEnv.EnvDoc? doc, System.Exception? error) -> void
+Neotales.DotEnv.DotEnvResult.Error.get -> System.Exception?
+Neotales.DotEnv.DotEnvResult.GetOrThrow() -> Neotales.DotEnv.EnvDoc!
+Neotales.DotEnv.DotEnvResult.IsOk.get -> bool
+Neotales.DotEnv.EnvComment
+Neotales.DotEnv.EnvComment.EnvComment(string! text, bool isInline = false) -> void
+Neotales.DotEnv.EnvComment.IsInline.get -> bool
+Neotales.DotEnv.EnvComment.IsInline.set -> void
+Neotales.DotEnv.EnvComment.Text.get -> string!
+Neotales.DotEnv.EnvComment.Text.set -> void
+Neotales.DotEnv.EnvDoc
+Neotales.DotEnv.EnvDoc.AddComment(string! text, bool isInline = false) -> void
+Neotales.DotEnv.EnvDoc.AddNewline() -> void
+Neotales.DotEnv.EnvDoc.Clear() -> void
+Neotales.DotEnv.EnvDoc.Comments.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Neotales.DotEnv.EnvDoc.Count.get -> int
+Neotales.DotEnv.EnvDoc.EnvDoc() -> void
+Neotales.DotEnv.EnvDoc.EnvDoc(System.Collections.Generic.IEnumerable<Neotales.DotEnv.EnvElement!>! elements) -> void
+Neotales.DotEnv.EnvDoc.Expand(System.Func<string!, string!>! expander) -> Neotales.DotEnv.EnvDoc!
+Neotales.DotEnv.EnvDoc.ExpandClone(System.Func<string!, string!>! expander) -> Neotales.DotEnv.EnvDoc!
+Neotales.DotEnv.EnvDoc.Get(string! key) -> string?
+Neotales.DotEnv.EnvDoc.GetEnumerator() -> System.Collections.Generic.IEnumerator<Neotales.DotEnv.EnvElement!>!
+Neotales.DotEnv.EnvDoc.Keys.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Neotales.DotEnv.EnvDoc.Merge(Neotales.DotEnv.EnvDoc! other) -> void
+Neotales.DotEnv.EnvDoc.Merge(System.Collections.Generic.IDictionary<string!, string!>! dictionary) -> void
+Neotales.DotEnv.EnvDoc.Remove(string! key) -> bool
+Neotales.DotEnv.EnvDoc.Set(string! key, string! value, Neotales.DotEnv.QuoteStyle quote = Neotales.DotEnv.QuoteStyle.Auto) -> void
+Neotales.DotEnv.EnvDoc.ToDictionary() -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+Neotales.DotEnv.EnvDoc.ToDictionary<TKey, TValue>(System.Func<string!, TKey>! keySelector, System.Func<string!, TValue>! valueSelector) -> System.Collections.Generic.IReadOnlyDictionary<TKey, TValue>!
+Neotales.DotEnv.EnvDoc.ToOrderedDictionary() -> System.Collections.Specialized.OrderedDictionary!
+Neotales.DotEnv.EnvDoc.TryGetValue(string! key, out string? value) -> bool
+Neotales.DotEnv.EnvDoc.this[string! key].get -> string?
+Neotales.DotEnv.EnvDoc.this[string! key].set -> void
+Neotales.DotEnv.EnvElement
+Neotales.DotEnv.EnvElement.EnvElement() -> void
+Neotales.DotEnv.EnvElementKind
+Neotales.DotEnv.EnvElementKind.Comment = 1 -> Neotales.DotEnv.EnvElementKind
+Neotales.DotEnv.EnvElementKind.Newline = 2 -> Neotales.DotEnv.EnvElementKind
+Neotales.DotEnv.EnvElementKind.Variable = 0 -> Neotales.DotEnv.EnvElementKind
+Neotales.DotEnv.EnvNewline
+Neotales.DotEnv.EnvNewline.EnvNewline() -> void
+Neotales.DotEnv.EnvVariable
+Neotales.DotEnv.EnvVariable.EnvVariable(string! key, string! value, Neotales.DotEnv.QuoteStyle quote = Neotales.DotEnv.QuoteStyle.None) -> void
+Neotales.DotEnv.EnvVariable.IsQuoted.get -> bool
+Neotales.DotEnv.EnvVariable.Key.get -> string!
+Neotales.DotEnv.EnvVariable.Key.set -> void
+Neotales.DotEnv.EnvVariable.Quote.get -> Neotales.DotEnv.QuoteStyle
+Neotales.DotEnv.EnvVariable.Quote.set -> void
+Neotales.DotEnv.EnvVariable.Value.get -> string!
+Neotales.DotEnv.EnvVariable.Value.set -> void
+Neotales.DotEnv.QuoteStyle
+Neotales.DotEnv.QuoteStyle.Auto = 4 -> Neotales.DotEnv.QuoteStyle
+Neotales.DotEnv.QuoteStyle.Backtick = 3 -> Neotales.DotEnv.QuoteStyle
+Neotales.DotEnv.QuoteStyle.Double = 2 -> Neotales.DotEnv.QuoteStyle
+Neotales.DotEnv.QuoteStyle.None = 0 -> Neotales.DotEnv.QuoteStyle
+Neotales.DotEnv.QuoteStyle.Single = 1 -> Neotales.DotEnv.QuoteStyle
+abstract Neotales.DotEnv.EnvElement.Kind.get -> Neotales.DotEnv.EnvElementKind
+override Neotales.DotEnv.EnvComment.Kind.get -> Neotales.DotEnv.EnvElementKind
+override Neotales.DotEnv.EnvDoc.ToString() -> string!
+override Neotales.DotEnv.EnvNewline.Kind.get -> Neotales.DotEnv.EnvElementKind
+override Neotales.DotEnv.EnvVariable.Kind.get -> Neotales.DotEnv.EnvElementKind
+static Neotales.DotEnv.DotEnvFile.Parse(System.ReadOnlySpan<char> input) -> Neotales.DotEnv.EnvDoc!
+static Neotales.DotEnv.DotEnvFile.Parse(string! input) -> Neotales.DotEnv.EnvDoc!
+static Neotales.DotEnv.DotEnvFile.ParseFile(string! path) -> Neotales.DotEnv.EnvDoc!
+static Neotales.DotEnv.DotEnvFile.ParseFileAsync(string! path, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Neotales.DotEnv.EnvDoc!>!
+static Neotales.DotEnv.DotEnvFile.ParseFiles(System.Collections.Generic.IEnumerable<string!>! paths) -> Neotales.DotEnv.EnvDoc!
+static Neotales.DotEnv.DotEnvFile.ParseFiles(params string![]! paths) -> Neotales.DotEnv.EnvDoc!
+static Neotales.DotEnv.DotEnvFile.ParseFilesAsync(System.Collections.Generic.IEnumerable<string!>! paths, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Neotales.DotEnv.EnvDoc!>!
+static Neotales.DotEnv.DotEnvFile.ParseStream(System.IO.Stream! stream) -> Neotales.DotEnv.EnvDoc!
+static Neotales.DotEnv.DotEnvFile.ParseStreamAsync(System.IO.Stream! stream, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Neotales.DotEnv.EnvDoc!>!
+static Neotales.DotEnv.DotEnvFile.ParseStreams(params System.IO.Stream![]! streams) -> Neotales.DotEnv.EnvDoc!
+static Neotales.DotEnv.DotEnvFile.TryParseFile(string! path) -> Neotales.DotEnv.DotEnvResult
+static Neotales.DotEnv.DotEnvFile.TryParseFileAsync(string! path, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Neotales.DotEnv.DotEnvResult>!
+static Neotales.DotEnv.DotEnvFile.TryParseFiles(System.Collections.Generic.IEnumerable<string!>! paths) -> Neotales.DotEnv.DotEnvResult
+static Neotales.DotEnv.DotEnvFile.TryParseFiles(params string![]! paths) -> Neotales.DotEnv.DotEnvResult
+static Neotales.DotEnv.DotEnvFile.TryParseFilesAsync(System.Collections.Generic.IEnumerable<string!>! paths, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Neotales.DotEnv.DotEnvResult>!
+static Neotales.DotEnv.DotEnvResult.implicit operator Neotales.DotEnv.DotEnvResult(Neotales.DotEnv.EnvDoc! doc) -> Neotales.DotEnv.DotEnvResult
+static Neotales.DotEnv.EnvDoc.Merge(params Neotales.DotEnv.EnvDoc![]! docs) -> Neotales.DotEnv.EnvDoc!

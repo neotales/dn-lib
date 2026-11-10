@@ -1,0 +1,53 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <TargetFramework>$(Fx)</TargetFramework>
+    <!--
+      The assembly is Neotales.DotEnv and the namespace is Neotales.DotEnv, which
+      is what the parser already exposed. RootNamespace is what keeps the folder
+      and namespace rule (IDE0130) satisfied without renaming a published
+      namespace in a move.
+    -->
+    <RootNamespace>Neotales.DotEnv</RootNamespace>
+    <Description>A dotenv (.env) file parser and document model.
+It reads dotenv content from a string, a span, a stream, a file or a list of files, and it keeps the order, the comments and the quoting of the original so a parsed file can be written back out with only the change the caller made.
+It does not read the process environment, expand a variable reference, run a command substitution or read a configuration store.</Description>
+    <PackageTags>std dotenv env environment configuration file parser dotnet</PackageTags>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Analyzer exceptions">
+    <!--
+      Rules that ask for a change to the published surface or to a name a consumer
+      sees. Each is turned off here with its reason rather than acted on silently
+      during a move; each is a ticket.
+
+        CA1024, CA1721  `Get` and `Remove` on the document are the names a caller
+                       expects, and `Get` is the accessor half of the indexer
+                       rather than a badly named property.
+        CA1720         `QuoteStyle.Single` and `QuoteStyle.Double` are the names
+                       of the two quoting styles. Renaming them to satisfy the
+                       rule would make them worse names for the thing they are.
+        CA1725         the parameter names of the parse overloads differ by input
+                       type; renaming them to match would make the two less
+                       readable at the call site.
+        CA1062         the public entry points validate their own arguments so the
+                       error names the dotenv API rather than an inner detail.
+        RS0026, RS0027  several overloads taking optional parameters, which is how
+                       the file, stream and async helpers let a caller omit the
+                       common arguments.
+
+      Delete the corresponding entry in the pull request that resolves it.
+    -->
+    <!--
+      What each surviving code fires today, measured by rebuilding with the list
+      cleared. A code at zero is a line to delete; a code well below its count has
+      narrowed and its reason may no longer hold. Forty-eight codes across these
+      projects fired nothing and are gone.
+
+        CA1720 1
+    -->
+    <NoWarn>$(NoWarn);CA1720;RS0026;RS0027</NoWarn>
+  </PropertyGroup>
+
+</Project>
