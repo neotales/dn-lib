@@ -1,0 +1,20 @@
+#nullable enable
+Neotales.Versioning.SemanticVersion
+Neotales.Versioning.SemanticVersion.Build.get -> string!
+Neotales.Versioning.SemanticVersion.CompareTo(Neotales.Versioning.SemanticVersion other) -> int
+Neotales.Versioning.SemanticVersion.Equals(Neotales.Versioning.SemanticVersion other) -> bool
+Neotales.Versioning.SemanticVersion.Major.get -> int
+Neotales.Versioning.SemanticVersion.Minor.get -> int
+Neotales.Versioning.SemanticVersion.Patch.get -> int
+Neotales.Versioning.SemanticVersion.Prerelease.get -> string!
+Neotales.Versioning.SemanticVersion.SemanticVersion() -> void
+Neotales.Versioning.SemanticVersion.SemanticVersion(int major, int minor, int patch, string? prerelease = null, string? build = null) -> void
+Neotales.Versioning.VersionConstraint
+Neotales.Versioning.VersionConstraint.IsSatisfiedBy(Neotales.Versioning.SemanticVersion version) -> bool
+override Neotales.Versioning.SemanticVersion.Equals(object? obj) -> bool
+override Neotales.Versioning.SemanticVersion.GetHashCode() -> int
+override Neotales.Versioning.SemanticVersion.ToString() -> string!
+static Neotales.Versioning.SemanticVersion.Parse(string! value) -> Neotales.Versioning.SemanticVersion
+static Neotales.Versioning.SemanticVersion.TryParse(string? value, out Neotales.Versioning.SemanticVersion version) -> bool
+static Neotales.Versioning.VersionConstraint.Parse(string! value) -> Neotales.Versioning.VersionConstraint!
+static Neotales.Versioning.VersionConstraint.TryParse(string? value, out Neotales.Versioning.VersionConstraint! constraint) -> bool

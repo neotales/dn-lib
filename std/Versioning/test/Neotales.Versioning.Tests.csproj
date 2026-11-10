@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsTestProject>true</IsTestProject>
+    <TargetFramework>$(Fx)</TargetFramework>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Analyzer exceptions">
+    <!--
+      Both of these only apply to a test project, and both have a reason that is
+      about the tests rather than about the code under test.
+
+      CA1707 objects to the underscores in a test method name. The convention
+      Method_Scenario_Expectation is what makes a failure readable in a test
+      report and in `dotnet test` output, so it is kept.
+
+      IDE0005 (remove unnecessary usings) is reported on build only when
+      GenerateDocumentationFile is on, and a test assembly ships no XML
+      documentation: its only consumers are the test runner. Turning the
+      diagnostic off is cheaper than turning the documentation on.
+    -->
+    <NoWarn>$(NoWarn);CA1707;IDE0005</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../src/Neotales.Versioning.csproj" />
+  </ItemGroup>
+
+</Project>

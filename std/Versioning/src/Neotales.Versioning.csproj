@@ -1,0 +1,49 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <!--
+      The one framework every package in this repository targets, declared once
+      in eng/Directory.Build.props as Fx. A project names it, it does not
+      repeat the version, so changing it is one edit rather than fifty.
+    -->
+    <TargetFramework>$(Fx)</TargetFramework>
+    <Description>Semantic Versioning 2.0.0 parsing, comparison and constraints, as immutable value types.
+It parses and orders versions, and tests a version against a constraint expression.
+It does not fetch, resolve, publish or install a version, and it does not solve a dependency graph.</Description>
+    <PackageTags>std semver semantic-version versioning constraints dotnet</PackageTags>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Analyzer exceptions">
+    <!--
+      CA1036 and CA2231 ask a type that implements IComparable for ==, !=, <, <=, >
+      and >=. Adding them is an API decision for the library owner, not part of a
+      move, so the rules are turned off here with the reason rather than acted on
+      silently. IComparable<SemanticVersion>.CompareTo is the contract today. Delete
+      this group in the pull request that adds the operators.
+    -->
+    <!--
+      What each surviving code fires today, measured by rebuilding with the list
+      cleared. A code at zero is a line to delete; a code well below its count has
+      narrowed and its reason may no longer hold. Forty-eight codes across these
+      projects fired nothing and are gone.
+
+        CA1036 1    CA2231 1
+    -->
+    <NoWarn>$(NoWarn);CA1036;CA2231</NoWarn>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Trimming and native AOT">
+    <!--
+      Package specific rather than repository wide. The whole surface is
+      immutable values over string, int and enum, so it is usable from a trimmed
+      application, and IsTrimmable turns the trim analyzer on with it.
+
+      IsAotCompatible is deliberately not set: on the pinned preview SDK it
+      reports NETSDK1210, because the AOT analyzer's supported framework list
+      does not yet name net11.0. Add it back with the SDK that knows.
+    -->
+    <IsTrimmable>true</IsTrimmable>
+  </PropertyGroup>
+
+</Project>

@@ -3,4 +3,6 @@
   <Project Path="std/Core/test/Neotales.Core.Tests.csproj" />
   <Project Path="std/Colors.Primitives/src/Neotales.Colors.Primitives.csproj" />
   <Project Path="std/Colors.Primitives/test/Neotales.Colors.Primitives.Tests.csproj" />
+  <Project Path="std/Versioning/src/Neotales.Versioning.csproj" />
+  <Project Path="std/Versioning/test/Neotales.Versioning.Tests.csproj" />
 </Solution>
