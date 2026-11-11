@@ -429,9 +429,10 @@ namespace Neotales.Docker.BuildKit
             }
             catch (Exception) when (linked.IsCancellationRequested)
             {
+                CancellationToken canceledToken = linked.Token;
                 await transport.DisposeAsync().ConfigureAwait(false);
                 linked.Dispose();
-                throw new OperationCanceledException(linked.Token);
+                throw new OperationCanceledException(canceledToken);
             }
             catch
             {
