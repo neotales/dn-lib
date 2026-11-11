@@ -1,0 +1,17 @@
+{
+  "name": "paritynamespaces",
+  "services": {
+    "app": {
+      "command": [
+        "sleep",
+        "30"
+      ],
+      "entrypoint": null,
+      "image": "alpine:3.22",
+      "ipc": "shareable",
+      "network_mode": "none",
+      "pid": "host",
+      "userns_mode": "host"
+    }
+  }
+}

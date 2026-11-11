@@ -1,0 +1,10 @@
+name: parityhostconfig
+services:
+  app:
+    image: alpine:3.22
+    command: [sleep, "30"]
+    cap_add: [NET_ADMIN]
+    cap_drop: [MKNOD]
+    read_only: true
+    init: true
+    shm_size: 64m

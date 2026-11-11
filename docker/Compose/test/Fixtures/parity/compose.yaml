@@ -1,0 +1,14 @@
+name: parityfixture
+services:
+  database:
+    image: alpine:3.22
+    command: [sleep, "30"]
+  app:
+    image: alpine:3.22
+    command: [sleep, "30"]
+    depends_on:
+      database:
+        condition: service_started
+    environment:
+      LOG_LEVEL: info
+    profiles: [test]

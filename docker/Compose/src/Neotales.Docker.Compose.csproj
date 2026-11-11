@@ -1,0 +1,190 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The Compose document. Everything the repository supplies comes from eng: the
+    framework through $(Fx), the package metadata, the analyzers, MinVer scoped
+    to this group, and the pack gate. This file states only what is specific to
+    this package.
+  -->
+
+  <PropertyGroup Label="Analyzer exceptions">
+    <!--
+      Rules that ask for a change to a name a consumer sees, or that do not
+      understand a comparer or a signature. Each is turned off here with its
+      reason rather than acted on silently during a move; each is a ticket.
+
+        IDE0028        a collection built with an explicit StringComparer cannot
+                       be written as a collection expression, and the comparer is
+                       the point throughout this package: a service name, a
+                       profile name, an environment key and a path are all
+                       compared ordinally so the resolved project does not depend
+                       on the machine's culture, and a few are compared
+                       case-insensitively because Compose says they are.
+                       (19 sites, mostly ComposeAppBuilder and ComposeBridge.)
+
+        IDE0305        the rule rewrites the `.ToArray()` that ends a query into a
+                       spread element, so a five-line ordered chain becomes
+                       `[.. source\n    .OrderBy(...)...]` with the opening on
+                       one line and the closing on another. The explicit call
+                       says the query is materialised once, which is the part a
+                       reader is looking for; the spread only says it is a
+                       collection. (24 sites, all a trailing `.ToArray()`.)
+
+        CA1068        PublishAsync and PullAsync take the registry client before
+                       the cancellation token because the client is what says
+                       where the publish goes. The rule wants the token last in
+                       every signature; the alternative is an options object on
+                       two methods, which is a larger change than the rule
+                       justifies. (2 sites.)
+
+        CA1711        `ComposeAttachedStream` is a duplex stream over an exec
+                       instance, and the name says what it is attached to. Nothing
+                       here to rename, so the rule has nothing to say about it.
+
+        CA1869        one call serialises a document for display, so the options
+                       are built where they are read rather than hoisted to a
+                       field that would outlive the reason for it.
+
+        CA1859        a private parse helper that returns `IReadOnlyDictionary`
+                       or `IReadOnlyList` is the honest signature, because the
+                       value it returns is wrapped in a ReadOnlyDictionary or is
+                       the same list the record's positional parameter already
+                       declares as `IReadOnly*`. Naming the concrete type would
+                       make the signature say the caller may mutate a value the
+                       resolver deliberately froze, and it would have to be
+                       unwound at each call site. (33 sites, all private.)
+    -->
+    <!--
+      What this surviving code fires today, measured by rebuilding with the list
+      cleared. A code at zero is a line to delete; a code well below its count has
+      narrowed and its reason may no longer hold.
+
+        IDE0028 19
+        IDE0305 24
+        CA1068   2
+        CA1711   1
+        CA1859  33
+        CA1869   1
+    -->
+    <!--
+      IL2026: Compose-to-Engine and Compose-to-Swarm requests are assembled from
+      runtime JSON nodes and model values, then serialized by System.Text.Json.
+      The same models are consumed by the public executor and no generated
+      metadata context currently covers the open-ended document shapes. This
+      package is not currently trim-safe; other trimming diagnostics remain on.
+    -->
+    <NoWarn>$(NoWarn);CA1068;CA1711;CA1859;CA1869;IDE0028;IDE0305;IL2026</NoWarn>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Identity">
+    <!--
+      eng/Pack.props supplies the licence, the readme, the icon, the changelog,
+      the symbols, the source link and the package validation, because those are
+      the same for every package here. Two fields cannot be shared: they are what
+      this package is, and no other package can state them. pack-check reads both
+      off the artifact.
+
+      The description says what the package does and, just as importantly, what
+      it does not do, because a consumer decides whether to install from this
+      text on nuget.org without ever reading the readme.
+
+      RepositoryUrl is absent, and nothing supplies it. It used to be defaulted
+      from a literal naming this repository's forge, which is private
+      infrastructure: the value reached every published package, and removing
+      it from the file changed nothing until PublishRepositoryUrl was turned off
+      too, because the SDK writes the remote in regardless.
+      
+      A project url comes back when these packages have a public home. It does
+      not come back by writing a private host into a package, and a comment here
+      saying otherwise would be the third version of this note to be wrong.
+    -->
+    <Description>Docker Compose document parsing, interpolation, include merge, Go template rendering and the local lifecycle and swarm planners, with the OCI artifact publish path and a bounded field model that says what it does not read.
+
+It resolves a compose file to the same container, network and volume shapes the Engine API takes, so a plan can be handed to a client or printed without a daemon.
+
+It is not a Compose CLI and it does not shell out to `docker compose`, and it is not a YAML library: the document grammar is the Compose specification's, not YAML's. Bake files are Neotales.Docker.Bake, and the Engine client is Neotales.Docker.</Description>
+    <PackageTags>docker compose docker-compose swarm spec yaml container orchestration dotnet</PackageTags>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <!--
+      The framework is $(Fx), which eng/Directory.Build.props declares once for
+      the repository. The project file names the variable rather than the version
+      so the retarget is one edit in one place, and so no project file carries a
+      framework literal that can drift from the others.
+    -->
+    <TargetFramework>$(Fx)</TargetFramework>
+    <!--
+      The assembly is Neotales.Docker.Compose and the namespace is
+      Neotales.Docker.Compose, which is what the document model already exposed.
+      RootNamespace is what keeps the folder and namespace rule (IDE0130)
+      satisfied without renaming a published namespace in a move.
+    -->
+    <RootNamespace>Neotales.Docker.Compose</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!--
+      YamlDotNet reads the document, because the Compose specification is a YAML
+      grammar with a merge key and a handful of value rules layered on top, and
+      re-implementing a YAML reader to do that would be a parser to maintain
+      against a format this package does not own. It is the only third party
+      package the library itself carries; everything else in the group is a
+      Neotales package.
+
+      A PackageReference with no version: the version is declared once in
+      eng/Directory.Packages.props.
+    -->
+    <PackageVersion Include="YamlDotNet" Version="16.3.0" />
+    <PackageReference Include="YamlDotNet" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!--
+      Two of these are the same group, so they are ProjectReferences: the four
+      packages release together.
+
+        Neotales.Docker          the engine client the local lifecycle executor
+                                and the swarm executors run against.
+        Neotales.Docker.BuildKit the BuildKit client a compose build with a
+                                `dockerfile` and a `build` block is solved on.
+
+      The other three are cross group, and a working branch is the one place a
+      ProjectReference is allowed to cross a group: the packages are unreleased,
+      so there is no released version for a PackageReference to point at. The
+      strict dependency gate reports them as errors, which is what it should do,
+      and each becomes a PackageReference with a version in
+      eng/Directory.Packages.props once the oci and std areas have been released.
+
+        Neotales.Oci.Distribution the registry client the OCI artifact publish
+                                    path pushes through.
+        Neotales.DotEnv          the dotenv reader, so an `env_file` and a
+                                    service `env_file` attribute resolve the way
+                                    Compose resolves them rather than each being
+                                    read twice.
+        Neotales.Sprig           the Compose `extends` and go-template function
+                                    set, so a template in a compose file can call
+                                    the functions Compose documents.
+    -->
+    <ProjectReference Include="../../Docker/src/Neotales.Docker.csproj" />
+    <ProjectReference Include="../../BuildKit/src/Neotales.Docker.BuildKit.csproj" />
+    <ProjectReference Include="../../../oci/Distribution/src/Neotales.Oci.Distribution.csproj" />
+    <ProjectReference Include="../../../std/DotEnv/src/Neotales.DotEnv.csproj" />
+    <ProjectReference Include="../../../std/template/Sprig/src/Neotales.Sprig.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!--
+      The tests assert the field bounds, the merge order and the planner's
+      request shaping, none of which is reachable from outside the assembly, so
+      the attribute is on the library rather than the reverse: a test may see
+      internals, a consumer may not.
+    -->
+    <InternalsVisibleTo Include="Neotales.Docker.Compose.Tests" />
+  </ItemGroup>
+
+</Project>

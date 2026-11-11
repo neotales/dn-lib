@@ -1,0 +1,12 @@
+name: parityresources
+services:
+  app:
+    image: alpine:3.22
+    command: [sleep, "30"]
+    cpus: "0.5"
+    cpu_shares: 1024
+    cpu_period: 100000
+    cpu_quota: 50000
+    cpuset: "0-1"
+    mem_limit: 64m
+    pids_limit: 100

@@ -1,0 +1,26 @@
+{
+  "name": "parityresolver",
+  "networks": {
+    "default": {
+      "name": "parityresolver_default",
+      "ipam": {}
+    }
+  },
+  "services": {
+    "app": {
+      "command": [
+        "sleep",
+        "30"
+      ],
+      "dns_opt": [
+        "ndots:2"
+      ],
+      "entrypoint": null,
+      "image": "alpine:3.22",
+      "networks": {
+        "default": null
+      },
+      "uts": "host"
+    }
+  }
+}

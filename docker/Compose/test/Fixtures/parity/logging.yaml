@@ -1,0 +1,11 @@
+name: paritylogging
+services:
+  app:
+    image: alpine:3.22
+    command: [sleep, "30"]
+    platform: linux/amd64
+    dns_search: [example.test]
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m

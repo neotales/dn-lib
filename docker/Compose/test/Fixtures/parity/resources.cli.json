@@ -1,0 +1,29 @@
+{
+  "name": "parityresources",
+  "networks": {
+    "default": {
+      "name": "parityresources_default",
+      "ipam": {}
+    }
+  },
+  "services": {
+    "app": {
+      "cpu_period": 100000,
+      "cpu_quota": 50000,
+      "cpu_shares": 1024,
+      "cpuset": "0-1",
+      "cpus": 0.5,
+      "command": [
+        "sleep",
+        "30"
+      ],
+      "entrypoint": null,
+      "image": "alpine:3.22",
+      "mem_limit": "67108864",
+      "networks": {
+        "default": null
+      },
+      "pids_limit": 100
+    }
+  }
+}

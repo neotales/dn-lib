@@ -1,0 +1,139 @@
+# Neotales.Docker.Compose
+
+The Compose document, in .NET, as far as a caller can act on it. It parses a
+compose file, merges the files and the `include` graph, interpolates the values
+you supply, expands every short form the specification defines, and hands back a
+resolved project whose fields are the Engine's own shapes.
+
+It is not a CLI and it does not shell out to `docker compose`. It also does not
+model every field the specification has: a field outside the model is preserved as
+syntax where there is somewhere to keep it, and diagnosed where there is not, so
+you can see what was dropped rather than finding out from a missing label.
+
+## Install
+
+```bash
+dotnet add package Neotales.Docker.Compose
+```
+
+## Use
+
+```csharp
+using Neotales.Docker.Compose;
+
+var builder = new ComposeAppBuilder()
+    .WithProjectDirectory("/srv/app")
+    .AddProfile("production");
+
+var document = builder.BuildDocument();
+await using var app = builder.BuildLocal();
+
+await app.ApplyAsync(cancellationToken);
+await app.StartAsync(cancellationToken);
+```
+
+A profile is a filter, not a mode: only the services in an active profile survive
+resolution, and an explicit service selection overrides it. A name the project does
+not declare is an error rather than a no-op, because a typo in a deployment script
+should not quietly deploy less than you wrote.
+
+### A plan, before anything runs
+
+The planner produces an ordered set of Engine operations without contacting a
+daemon, and every operation passes a policy first:
+
+```csharp
+var plan = ComposePlanner.Create(project, new ComposePlanOptions
+{
+    IncludeDownOperations = true,
+    Policy = new ComposePlanPolicy { AllowPublishedPorts = true },
+});
+
+foreach (var operation in plan.Operations)
+{
+    Console.WriteLine($"{operation.Kind} {operation.ResourceName}");
+}
+```
+
+The default policy refuses a bind mount that reaches outside the project, a mount
+of the Docker socket, a privileged service, a host device, a published host port
+and a `pre_start` hook — each with a code, so a refusal is something a caller can
+report rather than something it has to infer. Each is an opt-in field on
+`ComposePlanPolicy`.
+
+### A config or a secret
+
+Material for a Swarm config or a secret is read only from what your policy allows:
+
+```csharp
+var policy = new ComposeMaterializationPolicy
+{
+    ApprovedRoots = ["/srv/app/config"],
+    Environment = new Dictionary<string, string?> { ["CERT_PASSWORD"] = null },
+    AllowLocalSecrets = true,
+    ExternalResourceExists = (resource, kind, token) => Task.FromResult(true),
+};
+```
+
+A policy that denies everything is the default, so an unset policy never widens
+what a deploy may read. The value itself is never exposed in a diagnostic.
+
+### A Swarm stack
+
+`BuildStack` deploys a Compose 3 stack through the Swarm API and never initialises
+the host Swarm. Networks, configs and secrets are created before the services, an
+existing service is updated in place from the version the engine reported, and
+pruning removes only the services this stack created.
+
+The opt-in is explicit, because the same document can mean two things:
+
+```csharp
+var options = new ComposeSwarmExecutionOptions
+{
+    Enabled = true,
+    MaterializationPolicy = policy,
+};
+
+await using var stack = builder.BuildStack(capabilities, options);
+```
+
+### A go-template file, and a published artifact
+
+A `compose.gotmpl` file is rendered with your values and the dotenv document
+before it is parsed, so a template that the CLI would run is run here too. A
+resolved project can be published as an OCI artifact: the digests are computed
+once, the manifest names them, and every digest is re-verified after a registry
+round trip.
+
+## What this package is not
+
+- not the `docker compose` CLI. Nothing here starts a process or reads the CLI's
+  own state, and a document with a `${VAR:-cmd}` substitution is only substituted
+  when you enable it
+- not a YAML library. The document grammar is the Compose specification's: the
+  merge key, the `!reset` and `!override` tags, and the value rules the
+  specification layers on top of YAML
+- not a Swarm scheduler. It speaks the Swarm endpoints, and a local run is bounded
+  by the Engine's own limits rather than by a scheduler, so `deploy.placement` and
+  `deploy.update_config` are carried as syntax and not acted on
+- not a remote `include` reader. An include is read from the local file system; a
+  reference that is not a resolvable path is a diagnostic naming it, and no URL is
+  fetched
+
+## Compatibility
+
+The [compatibility table](../../docs/compatibility.md) is measured against a dated
+Compose specification commit, and every `Supported` row names the test that proves
+it. Read the `Partial` rows first: `deploy.resources` on a local run and
+`develop.watch` are partial, and the Notes column says exactly what is missing.
+
+## Support
+
+Issues go on the repository's issue tracker. A defect in this package's own
+behaviour is welcome with a failing test attached. A Compose file the CLI accepts
+and this package refuses is also welcome, and the diagnostic says which rule
+refused it.
+
+## Licence
+
+MIT. See [LICENSE.md](../../../../LICENSE.md).

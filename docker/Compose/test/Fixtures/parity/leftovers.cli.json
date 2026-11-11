@@ -1,0 +1,31 @@
+{
+  "name": "parityleftovers",
+  "networks": {
+    "default": {
+      "name": "parityleftovers_default",
+      "ipam": {}
+    }
+  },
+  "services": {
+    "app": {
+      "command": [
+        "sleep",
+        "30"
+      ],
+      "entrypoint": null,
+      "expose": [
+        "8080"
+      ],
+      "extra_hosts": [
+        "db=198.51.100.2"
+      ],
+      "hostname": "app.host",
+      "image": "alpine:3.22",
+      "networks": {
+        "default": null
+      },
+      "stdin_open": true,
+      "tty": true
+    }
+  }
+}

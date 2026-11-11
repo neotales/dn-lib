@@ -1,0 +1,14 @@
+{
+  "name": "paritypullpolicy",
+  "services": {
+    "app": {
+      "command": [
+        "sleep",
+        "30"
+      ],
+      "entrypoint": null,
+      "image": "alpine:3.22",
+      "pull_policy": "missing"
+    }
+  }
+}

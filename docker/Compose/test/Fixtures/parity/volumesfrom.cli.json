@@ -1,0 +1,32 @@
+{
+  "name": "parityvolumesfrom",
+  "services": {
+    "app": {
+      "command": [
+        "sleep",
+        "30"
+      ],
+      "entrypoint": null,
+      "image": "alpine:3.22",
+      "volumes_from": [
+        "data:ro",
+        "container:other:rw"
+      ]
+    },
+    "data": {
+      "command": [
+        "sleep",
+        "30"
+      ],
+      "entrypoint": null,
+      "image": "alpine:3.22",
+      "volumes": [
+        {
+          "type": "bind",
+          "source": "/tmp/data",
+          "target": "/data"
+        }
+      ]
+    }
+  }
+}

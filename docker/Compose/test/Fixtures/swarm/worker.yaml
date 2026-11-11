@@ -1,0 +1,8 @@
+services:
+  app:
+    image: alpine:3.22
+    command: [sh, -c, "echo swarm-e2e; sleep 30"]
+    deploy:
+      replicas: 1
+      placement:
+        constraints: [node.role == worker]

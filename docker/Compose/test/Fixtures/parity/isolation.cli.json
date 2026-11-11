@@ -1,0 +1,32 @@
+{
+  "name": "parityisolation",
+  "networks": {
+    "default": {
+      "name": "parityisolation_default",
+      "ipam": {}
+    }
+  },
+  "services": {
+    "app": {
+      "command": [
+        "sleep",
+        "30"
+      ],
+      "entrypoint": null,
+      "group_add": [
+        "1000",
+        "audio"
+      ],
+      "image": "alpine:3.22",
+      "networks": {
+        "default": null
+      },
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "sysctls": {
+        "net.core.somaxconn": "1024"
+      }
+    }
+  }
+}

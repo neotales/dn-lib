@@ -1,0 +1,71 @@
+{
+  "name": "parityports",
+  "networks": {
+    "frontend": {
+      "name": "parityports_frontend",
+      "ipam": {}
+    }
+  },
+  "services": {
+    "helper": {
+      "command": [
+        "sleep",
+        "30"
+      ],
+      "entrypoint": null,
+      "image": "alpine:3.22",
+      "networks": {
+        "frontend": null
+      }
+    },
+    "web": {
+      "command": [
+        "sleep",
+        "30"
+      ],
+      "depends_on": {
+        "helper": {
+          "condition": "service_started",
+          "required": true
+        }
+      },
+      "entrypoint": null,
+      "environment": {
+        "LOG_LEVEL": "debug",
+        "PRICE": "$$5",
+        "TOKEN": "unused-secret"
+      },
+      "image": "alpine:3.22",
+      "networks": {
+        "frontend": {
+          "aliases": [
+            "web.internal"
+          ]
+        }
+      },
+      "ports": [
+        {
+          "mode": "ingress",
+          "host_ip": "127.0.0.1",
+          "target": 80,
+          "published": "18080",
+          "protocol": "tcp"
+        }
+      ],
+      "volumes": [
+        {
+          "type": "volume",
+          "source": "data",
+          "target": "/var/lib/web",
+          "read_only": true,
+          "volume": {}
+        }
+      ]
+    }
+  },
+  "volumes": {
+    "data": {
+      "name": "parityports_data"
+    }
+  }
+}

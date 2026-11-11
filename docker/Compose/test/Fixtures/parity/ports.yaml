@@ -1,0 +1,27 @@
+name: parityports
+services:
+  helper:
+    image: alpine:3.22
+    command: [sleep, "30"]
+    networks: [frontend]
+  web:
+    image: ${PARITY_IMAGE:-alpine:3.22}
+    command: [sleep, "30"]
+    environment:
+      LOG_LEVEL: debug
+      TOKEN: unused-secret
+      PRICE: $$5
+    ports:
+      - "127.0.0.1:18080:80/tcp"
+    volumes:
+      - data:/var/lib/web:ro
+    networks:
+      frontend:
+        aliases: [web.internal]
+    depends_on:
+      helper:
+        condition: service_started
+networks:
+  frontend: {}
+volumes:
+  data: {}

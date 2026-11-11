@@ -1,0 +1,27 @@
+{
+  "name": "parityenvfile",
+  "networks": {
+    "default": {
+      "name": "parityenvfile_default",
+      "ipam": {}
+    }
+  },
+  "services": {
+    "app": {
+      "command": [
+        "sleep",
+        "30"
+      ],
+      "entrypoint": null,
+      "environment": {
+        "EXPORTED": "yes",
+        "FROM_FILE": "file",
+        "SHARED": "compose"
+      },
+      "image": "alpine:3.22",
+      "networks": {
+        "default": null
+      }
+    }
+  }
+}

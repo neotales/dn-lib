@@ -1,0 +1,15 @@
+name: paritylimits
+services:
+  app:
+    image: alpine:3.22
+    command: [sleep, "30"]
+    stop_signal: SIGTERM
+    stop_grace_period: 10s
+    tmpfs:
+      - /run
+      - /tmp:size=64m
+    ulimits:
+      nofile:
+        soft: 1024
+        hard: 2048
+      nproc: 65535

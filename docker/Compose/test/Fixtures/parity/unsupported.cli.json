@@ -1,0 +1,37 @@
+{
+  "name": "parityunsupported",
+  "networks": {
+    "default": {
+      "name": "parityunsupported_default",
+      "ipam": {}
+    }
+  },
+  "services": {
+    "app": {
+      "command": [
+        "sleep",
+        "30"
+      ],
+      "dns": [
+        "1.1.1.1"
+      ],
+      "entrypoint": null,
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "true"
+        ],
+        "timeout": "1s",
+        "interval": "5s",
+        "retries": 2
+      },
+      "image": "alpine:3.22",
+      "networks": {
+        "default": null
+      },
+      "restart": "unless-stopped",
+      "user": "1000:1000",
+      "working_dir": "/work"
+    }
+  }
+}

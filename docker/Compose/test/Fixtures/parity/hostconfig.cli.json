@@ -1,0 +1,31 @@
+{
+  "name": "parityhostconfig",
+  "networks": {
+    "default": {
+      "name": "parityhostconfig_default",
+      "ipam": {}
+    }
+  },
+  "services": {
+    "app": {
+      "cap_add": [
+        "NET_ADMIN"
+      ],
+      "cap_drop": [
+        "MKNOD"
+      ],
+      "command": [
+        "sleep",
+        "30"
+      ],
+      "entrypoint": null,
+      "image": "alpine:3.22",
+      "init": true,
+      "networks": {
+        "default": null
+      },
+      "read_only": true,
+      "shm_size": "67108864"
+    }
+  }
+}

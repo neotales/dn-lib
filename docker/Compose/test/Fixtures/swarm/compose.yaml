@@ -1,0 +1,26 @@
+configs:
+  app-config:
+    external: true
+    name: swarm-e2e-config
+secrets:
+  app-secret:
+    external: true
+    name: swarm-e2e-secret
+services:
+  app:
+    image: alpine:3.22
+    command: [sh, -c, "echo swarm-e2e; sleep 30"]
+    configs:
+      - source: app-config
+        target: /etc/swarm-e2e/config
+    secrets:
+      - source: app-secret
+        target: /run/secrets/swarm-e2e
+    ports: ["18080:80"]
+    deploy:
+      replicas: 1
+      endpoint_mode: vip
+      placement:
+        constraints: [node.role == manager]
+      update_config: { parallelism: 1 }
+      rollback_config: { parallelism: 1 }

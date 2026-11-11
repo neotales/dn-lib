@@ -1,0 +1,10 @@
+name: parityisolation
+services:
+  app:
+    image: alpine:3.22
+    command: [sleep, "30"]
+    group_add: ["1000", audio]
+    sysctls:
+      net.core.somaxconn: "1024"
+    security_opt:
+      - no-new-privileges:true

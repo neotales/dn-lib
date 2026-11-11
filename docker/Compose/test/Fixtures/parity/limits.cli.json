@@ -1,0 +1,35 @@
+{
+  "name": "paritylimits",
+  "networks": {
+    "default": {
+      "name": "paritylimits_default",
+      "ipam": {}
+    }
+  },
+  "services": {
+    "app": {
+      "command": [
+        "sleep",
+        "30"
+      ],
+      "entrypoint": null,
+      "image": "alpine:3.22",
+      "networks": {
+        "default": null
+      },
+      "stop_grace_period": "10s",
+      "stop_signal": "SIGTERM",
+      "tmpfs": [
+        "/run",
+        "/tmp:size=64m"
+      ],
+      "ulimits": {
+        "nofile": {
+          "soft": 1024,
+          "hard": 2048
+        },
+        "nproc": 65535
+      }
+    }
+  }
+}

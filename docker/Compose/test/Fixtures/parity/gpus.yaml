@@ -1,0 +1,9 @@
+name: paritygpus
+services:
+  app:
+    image: alpine:3.22
+    command: [sleep, "30"]
+    gpus:
+      - driver: nvidia
+        count: 1
+        capabilities: [gpu]

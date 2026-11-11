@@ -1,0 +1,32 @@
+{
+  "name": "paritylogging",
+  "networks": {
+    "default": {
+      "name": "paritylogging_default",
+      "ipam": {}
+    }
+  },
+  "services": {
+    "app": {
+      "command": [
+        "sleep",
+        "30"
+      ],
+      "dns_search": [
+        "example.test"
+      ],
+      "entrypoint": null,
+      "image": "alpine:3.22",
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "10m"
+        }
+      },
+      "networks": {
+        "default": null
+      },
+      "platform": "linux/amd64"
+    }
+  }
+}

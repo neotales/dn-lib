@@ -1,0 +1,22 @@
+{
+  "name": "paritygpus",
+  "services": {
+    "app": {
+      "command": [
+        "sleep",
+        "30"
+      ],
+      "entrypoint": null,
+      "image": "alpine:3.22",
+      "gpus": [
+        {
+          "capabilities": [
+            "gpu"
+          ],
+          "count": 1,
+          "driver": "nvidia"
+        }
+      ]
+    }
+  }
+}

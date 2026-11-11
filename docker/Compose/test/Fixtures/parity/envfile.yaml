@@ -1,0 +1,11 @@
+name: parityenvfile
+services:
+  app:
+    image: alpine:3.22
+    command: [sleep, "30"]
+    env_file:
+      - app.env
+      - path: missing.env
+        required: false
+    environment:
+      SHARED: compose

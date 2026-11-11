@@ -1,0 +1,19 @@
+version: "2.4"
+name: specfixture
+include:
+  - extra.yaml
+services:
+  web:
+    image: ${IMAGE:-alpine:3.22}
+    command: ["echo", "$$notvar"]
+    environment:
+      PRICE: $$5
+      EMPTY_COLON: ${EMPTY:-from-empty}
+      UNSET_DASH: ${UNSET-from-unset}
+      EMPTY_DASH: ${EMPTY-keep-empty}
+    ipc: host
+    deploy:
+      replicas: 9
+  worker:
+    image: alpine:3.22
+    profiles: [batch]

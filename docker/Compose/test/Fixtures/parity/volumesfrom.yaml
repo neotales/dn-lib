@@ -1,0 +1,13 @@
+name: parityvolumesfrom
+services:
+  data:
+    image: alpine:3.22
+    command: [sleep, "30"]
+    volumes:
+      - /tmp/data:/data
+  app:
+    image: alpine:3.22
+    command: [sleep, "30"]
+    volumes_from:
+      - data:ro
+      - container:other:rw

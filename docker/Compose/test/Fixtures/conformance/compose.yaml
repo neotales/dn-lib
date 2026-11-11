@@ -1,0 +1,47 @@
+name: conformancefixture
+x-owner: platform
+services:
+  database:
+    image: postgres:17
+    volumes:
+      - data:/var/lib/postgresql/data
+    networks: [backend]
+  app:
+    image: example/app:latest
+    command: [serve, --port, "8080"]
+    environment:
+      LOG_LEVEL: info
+      EMPTY:
+    ports:
+      - "127.0.0.1:8080:80/tcp"
+      - target: 443
+        published: "8443"
+    volumes:
+      - ./config:/etc/app:ro
+    depends_on:
+      database:
+        condition: service_healthy
+    networks:
+      backend:
+        aliases: [app.example]
+    configs:
+      - source: application-config
+        target: /etc/app/config.yaml
+    secrets:
+      - source: application-secret
+        target: /run/secrets/application
+    labels: [org.example.component=app]
+networks:
+  backend:
+    name: conformance-backend
+volumes:
+  data:
+    name: conformance-data
+configs:
+  application-config:
+    name: conformance-config
+    external: true
+secrets:
+  application-secret:
+    name: conformance-secret
+    external: true
