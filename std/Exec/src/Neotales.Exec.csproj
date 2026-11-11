@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <TargetFramework>$(Fx)</TargetFramework>
+    <RootNamespace>Neotales.Exec</RootNamespace>
+    <Description>A command runner for processes and for pwsh, bash, sh, cmd, deno, bun, node, ruby, and python.</Description>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Analyzer exceptions">
+    <!-- These optional-parameter overloads are the published command API. -->
+    <NoWarn>$(NoWarn);RS0026</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../Core/src/Neotales.Core.csproj" />
+  </ItemGroup>
+
+</Project>

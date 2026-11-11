@@ -1,0 +1,88 @@
+using System.Diagnostics;
+
+namespace Neotales.Exec.Tests;
+
+public static class PythonCommandTests
+{
+    [Fact]
+    public static void RunScript()
+    {
+        RequirePython();
+
+        // Example of how to run a command and handle the output
+        var output = new PythonCommand()
+           .RunScript("print('Hello, World!')");
+
+        Assert.Equal(0, output.ExitCode);
+    }
+
+    [Fact]
+    public static async ValueTask RunScriptAsync()
+    {
+        RequirePython();
+
+        // Example of how to run a command asynchronously and handle the output
+        var output = await new PythonCommand()
+           .RunScriptAsync("print('Hello, World!')", TestContext.Current.CancellationToken);
+
+        Assert.Equal(0, output.ExitCode);
+    }
+
+    [Fact]
+    public static void OutputScript()
+    {
+        RequirePython();
+
+        // Example of how to run a command and get the output
+        var output = new PythonCommand()
+           .OutputScript("print ('Hello, World!')");
+
+        Assert.Equal(0, output.ExitCode);
+        Assert.NotEmpty(output.Stdout);
+
+        var text = output.Text().Trim();
+        Assert.NotEmpty(text);
+        Assert.Equal("Hello, World!", text);
+    }
+
+    [Fact]
+    public static async ValueTask OutputScriptAsync()
+    {
+        RequirePython();
+
+        // Example of how to run a command asynchronously and get the output
+        var output = await new PythonCommand()
+           .OutputScriptAsync("print('Hello, World!')", TestContext.Current.CancellationToken);
+
+        Assert.Equal(0, output.ExitCode);
+        Assert.NotEmpty(output.Stdout);
+        Console.WriteLine(output.Stdout[output.Stdout.Length - 1]);
+        Console.WriteLine("stdout length: {0}", output.Stdout.Length);
+
+        var text = output.Text().Trim();
+        Assert.NotEmpty(text);
+        Assert.Equal("Hello, World!", text);
+    }
+
+    private static void RequirePython()
+    {
+        var python = PathFinder.Which("python");
+        Assert.SkipWhen(
+            python.IsNullOrWhiteSpace() || !CanRunPython(python),
+            "A runnable Python interpreter is not available on this system. Skipping test.");
+    }
+
+    private static bool CanRunPython(string python)
+    {
+        using var process = Process.Start(new ProcessStartInfo
+        {
+            FileName = python,
+            Arguments = "--version",
+            CreateNoWindow = true,
+            RedirectStandardError = true,
+            RedirectStandardOutput = true,
+            UseShellExecute = false,
+        });
+        return process is not null && process.WaitForExit(5000) && process.ExitCode == 0;
+    }
+}

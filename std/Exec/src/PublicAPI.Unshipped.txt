@@ -1,0 +1,329 @@
+#nullable enable
+Neotales.Exec.BashCommand
+Neotales.Exec.BashCommand.BashCommand() -> void
+Neotales.Exec.BashCommand.BashCommand(string! script) -> void
+Neotales.Exec.BashCommandOptions
+Neotales.Exec.BashCommandOptions.BashCommandOptions() -> void
+Neotales.Exec.BunCommand
+Neotales.Exec.BunCommand.BunCommand() -> void
+Neotales.Exec.BunCommand.BunCommand(string! script) -> void
+Neotales.Exec.BunCommandOptions
+Neotales.Exec.BunCommandOptions.BunCommandOptions() -> void
+Neotales.Exec.ChildProcess
+Neotales.Exec.ChildProcess.AddDisposable(System.IDisposable! disposable) -> Neotales.Exec.ChildProcess!
+Neotales.Exec.ChildProcess.AddDisposables(System.Collections.Generic.IEnumerable<System.IDisposable!>! disposables) -> Neotales.Exec.ChildProcess!
+Neotales.Exec.ChildProcess.ChildProcess(System.Diagnostics.Process! process) -> void
+Neotales.Exec.ChildProcess.ChildProcess(System.Diagnostics.ProcessStartInfo! startInfo) -> void
+Neotales.Exec.ChildProcess.Dispose() -> void
+Neotales.Exec.ChildProcess.ExitTime.get -> System.DateTime
+Neotales.Exec.ChildProcess.Id.get -> int
+Neotales.Exec.ChildProcess.IsStderrPiped.get -> bool
+Neotales.Exec.ChildProcess.IsStderrRedirected.get -> bool
+Neotales.Exec.ChildProcess.IsStdinRedirected.get -> bool
+Neotales.Exec.ChildProcess.IsStdoutPiped.get -> bool
+Neotales.Exec.ChildProcess.IsStdoutRedirected.get -> bool
+Neotales.Exec.ChildProcess.Kill() -> void
+Neotales.Exec.ChildProcess.PipeErrorTo(System.Collections.Generic.ICollection<string!>! lines) -> void
+Neotales.Exec.ChildProcess.PipeErrorTo(System.IO.FileInfo! file) -> void
+Neotales.Exec.ChildProcess.PipeErrorTo(System.IO.Stream! stream) -> void
+Neotales.Exec.ChildProcess.PipeErrorTo(System.IO.TextWriter! writer) -> void
+Neotales.Exec.ChildProcess.PipeFrom(System.Collections.Generic.ICollection<string!>! lines) -> void
+Neotales.Exec.ChildProcess.PipeFrom(System.IO.FileInfo! file) -> void
+Neotales.Exec.ChildProcess.PipeFrom(System.IO.Stream! stream) -> void
+Neotales.Exec.ChildProcess.PipeFrom(System.IO.TextReader! reader) -> void
+Neotales.Exec.ChildProcess.PipeTo(Neotales.Exec.ChildProcess! child) -> void
+Neotales.Exec.ChildProcess.PipeTo(System.Collections.Generic.ICollection<string!>! lines) -> void
+Neotales.Exec.ChildProcess.PipeTo(System.IO.FileInfo! file) -> void
+Neotales.Exec.ChildProcess.PipeTo(System.IO.Stream! stream) -> void
+Neotales.Exec.ChildProcess.PipeTo(System.IO.TextWriter! writer) -> void
+Neotales.Exec.ChildProcess.PipeToAsync(Neotales.Exec.ChildProcess! child, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Neotales.Exec.ChildProcess.PipeToAsync(System.Collections.Generic.ICollection<string!>! lines, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Neotales.Exec.ChildProcess.PipeToAsync(System.IO.FileInfo! file, System.Text.Encoding? encoding, int bufferSize = -1, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Neotales.Exec.ChildProcess.PipeToAsync(System.IO.Stream! stream, int bufferSize = -1, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Neotales.Exec.ChildProcess.PipeToAsync(System.IO.TextWriter! writer, int bufferSize = -1, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Neotales.Exec.ChildProcess.StartTime.get -> System.DateTime
+Neotales.Exec.ChildProcess.Stderr.get -> System.IO.Stream!
+Neotales.Exec.ChildProcess.StderrReader.get -> System.IO.StreamReader!
+Neotales.Exec.ChildProcess.Stdin.get -> System.IO.Stream!
+Neotales.Exec.ChildProcess.StdinWriter.get -> System.IO.StreamWriter!
+Neotales.Exec.ChildProcess.Stdout.get -> System.IO.Stream!
+Neotales.Exec.ChildProcess.StdoutReader.get -> System.IO.StreamReader!
+Neotales.Exec.ChildProcess.Wait() -> int
+Neotales.Exec.ChildProcess.WaitAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<int>!
+Neotales.Exec.ChildProcess.WaitForOutput() -> Neotales.Exec.Output
+Neotales.Exec.ChildProcess.WaitForOutputAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<Neotales.Exec.Output>
+Neotales.Exec.Command
+Neotales.Exec.Command.Command() -> void
+Neotales.Exec.Command.Command(Neotales.Exec.CommandArgs! args) -> void
+Neotales.Exec.Command.Command(Neotales.Exec.CommandOptions! options) -> void
+Neotales.Exec.Command.GetAwaiter() -> System.Runtime.CompilerServices.ValueTaskAwaiter<Neotales.Exec.Output>
+Neotales.Exec.Command.WithCancellationToken(System.Threading.CancellationToken cancellationToken) -> Neotales.Exec.Command!
+Neotales.Exec.Command<TCommand, TOptions>
+Neotales.Exec.Command<TCommand, TOptions>.AddDisposable(System.IDisposable! disposable) -> TCommand!
+Neotales.Exec.Command<TCommand, TOptions>.AsOutput() -> TCommand!
+Neotales.Exec.Command<TCommand, TOptions>.AsPiped() -> TCommand!
+Neotales.Exec.Command<TCommand, TOptions>.AsSudo() -> TCommand!
+Neotales.Exec.Command<TCommand, TOptions>.AsWindowsAdmin() -> TCommand!
+Neotales.Exec.Command<TCommand, TOptions>.Command() -> void
+Neotales.Exec.Command<TCommand, TOptions>.Disposables.get -> System.Collections.Generic.List<System.IDisposable!>!
+Neotales.Exec.Command<TCommand, TOptions>.Input.get -> System.IO.Stream?
+Neotales.Exec.Command<TCommand, TOptions>.Input.set -> void
+Neotales.Exec.Command<TCommand, TOptions>.Options.get -> TOptions!
+Neotales.Exec.Command<TCommand, TOptions>.Options.set -> void
+Neotales.Exec.Command<TCommand, TOptions>.Output() -> Neotales.Exec.Output
+Neotales.Exec.Command<TCommand, TOptions>.Output(Neotales.Exec.CommandArgs! args) -> Neotales.Exec.Output
+Neotales.Exec.Command<TCommand, TOptions>.OutputAsync(Neotales.Exec.CommandArgs! args, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Neotales.Exec.Output>
+Neotales.Exec.Command<TCommand, TOptions>.OutputAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Neotales.Exec.Output>
+Neotales.Exec.Command<TCommand, TOptions>.Pipe(Neotales.Exec.CommandArgs! args) -> Neotales.Exec.CommandPipe!
+Neotales.Exec.Command<TCommand, TOptions>.Pipe(Neotales.Exec.CommandOptions! command) -> Neotales.Exec.CommandPipe!
+Neotales.Exec.Command<TCommand, TOptions>.Pipe(Neotales.Exec.ICommandOptionsOwner! command) -> Neotales.Exec.CommandPipe!
+Neotales.Exec.Command<TCommand, TOptions>.Run() -> Neotales.Exec.Output
+Neotales.Exec.Command<TCommand, TOptions>.Run(Neotales.Exec.CommandArgs! args) -> Neotales.Exec.Output
+Neotales.Exec.Command<TCommand, TOptions>.RunAsync(Neotales.Exec.CommandArgs! args, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Neotales.Exec.Output>
+Neotales.Exec.Command<TCommand, TOptions>.RunAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Neotales.Exec.Output>
+Neotales.Exec.Command<TCommand, TOptions>.SetDisposables(System.Collections.Generic.IEnumerable<System.IDisposable!>! disposables) -> TCommand!
+Neotales.Exec.Command<TCommand, TOptions>.SetEnv(System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<string!, string?>>! values) -> TCommand!
+Neotales.Exec.Command<TCommand, TOptions>.SetEnv(string! name, string! value) -> TCommand!
+Neotales.Exec.Command<TCommand, TOptions>.Spawn() -> Neotales.Exec.ChildProcess!
+Neotales.Exec.Command<TCommand, TOptions>.Spawn(Neotales.Exec.CommandArgs! args) -> Neotales.Exec.ChildProcess!
+Neotales.Exec.Command<TCommand, TOptions>.WithArgs(Neotales.Exec.CommandArgs! args) -> TCommand!
+Neotales.Exec.Command<TCommand, TOptions>.WithCwd(string! cwd) -> TCommand!
+Neotales.Exec.Command<TCommand, TOptions>.WithDisposables(System.Collections.Generic.IEnumerable<System.IDisposable!>! disposables) -> TCommand!
+Neotales.Exec.Command<TCommand, TOptions>.WithDomain(string! domain) -> TCommand!
+Neotales.Exec.Command<TCommand, TOptions>.WithEnv(System.Collections.Generic.IDictionary<string!, string?>! env) -> TCommand!
+Neotales.Exec.Command<TCommand, TOptions>.WithExecutable(string! executable) -> TCommand!
+Neotales.Exec.Command<TCommand, TOptions>.WithPassword(string! password) -> TCommand!
+Neotales.Exec.Command<TCommand, TOptions>.WithStderr(Neotales.Exec.Stdio stdio) -> TCommand!
+Neotales.Exec.Command<TCommand, TOptions>.WithStdin(Neotales.Exec.Stdio stdio) -> TCommand!
+Neotales.Exec.Command<TCommand, TOptions>.WithStdio(Neotales.Exec.Stdio stdio) -> TCommand!
+Neotales.Exec.Command<TCommand, TOptions>.WithStdout(Neotales.Exec.Stdio stdio) -> TCommand!
+Neotales.Exec.Command<TCommand, TOptions>.WithUser(string! user) -> TCommand!
+Neotales.Exec.Command<TCommand, TOptions>.WithVerb(string! verb) -> TCommand!
+Neotales.Exec.CommandArgsBuilder
+Neotales.Exec.CommandArgsBuilder.CommandArgsBuilder() -> void
+Neotales.Exec.CommandOptions
+Neotales.Exec.CommandOptions.Args.get -> Neotales.Exec.CommandArgs!
+Neotales.Exec.CommandOptions.Args.set -> void
+Neotales.Exec.CommandOptions.CommandOptions() -> void
+Neotales.Exec.CommandOptions.CreateNoWindow.get -> bool
+Neotales.Exec.CommandOptions.CreateNoWindow.set -> void
+Neotales.Exec.CommandOptions.Cwd.get -> string?
+Neotales.Exec.CommandOptions.Cwd.set -> void
+Neotales.Exec.CommandOptions.Disposables.get -> System.Collections.Generic.List<System.IDisposable!>!
+Neotales.Exec.CommandOptions.Disposables.set -> void
+Neotales.Exec.CommandOptions.Domain.get -> string?
+Neotales.Exec.CommandOptions.Domain.set -> void
+Neotales.Exec.CommandOptions.Env.get -> System.Collections.Generic.IDictionary<string!, string?>?
+Neotales.Exec.CommandOptions.Env.set -> void
+Neotales.Exec.CommandOptions.File.get -> string!
+Neotales.Exec.CommandOptions.File.set -> void
+Neotales.Exec.CommandOptions.LoadUserProfile.get -> bool
+Neotales.Exec.CommandOptions.LoadUserProfile.set -> void
+Neotales.Exec.CommandOptions.Password.get -> System.Security.SecureString?
+Neotales.Exec.CommandOptions.Password.set -> void
+Neotales.Exec.CommandOptions.PasswordInClearText.get -> string?
+Neotales.Exec.CommandOptions.PasswordInClearText.set -> void
+Neotales.Exec.CommandOptions.Stderr.get -> Neotales.Exec.Stdio
+Neotales.Exec.CommandOptions.Stderr.set -> void
+Neotales.Exec.CommandOptions.Stdin.get -> Neotales.Exec.Stdio
+Neotales.Exec.CommandOptions.Stdin.set -> void
+Neotales.Exec.CommandOptions.Stdout.get -> Neotales.Exec.Stdio
+Neotales.Exec.CommandOptions.Stdout.set -> void
+Neotales.Exec.CommandOptions.UseShellExecute.get -> bool
+Neotales.Exec.CommandOptions.UseShellExecute.set -> void
+Neotales.Exec.CommandOptions.User.get -> string?
+Neotales.Exec.CommandOptions.User.set -> void
+Neotales.Exec.CommandOptions.Verb.get -> string?
+Neotales.Exec.CommandOptions.Verb.set -> void
+Neotales.Exec.CommandOptions.WriteCommand.get -> System.Action<System.Diagnostics.ProcessStartInfo!>?
+Neotales.Exec.CommandOptions.WriteCommand.set -> void
+Neotales.Exec.CommandPipe
+Neotales.Exec.CommandPipe.CanRun.get -> bool
+Neotales.Exec.CommandPipe.CommandPipe() -> void
+Neotales.Exec.CommandPipe.Commands.get -> System.Collections.Generic.List<Neotales.Exec.CommandOptions!>!
+Neotales.Exec.CommandPipe.Commands.set -> void
+Neotales.Exec.CommandPipe.Output() -> Neotales.Exec.Output
+Neotales.Exec.CommandPipe.OutputAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Neotales.Exec.Output>
+Neotales.Exec.CommandPipe.Pipe(Neotales.Exec.CommandArgs! args) -> Neotales.Exec.CommandPipe!
+Neotales.Exec.CommandPipe.Pipe(Neotales.Exec.CommandOptions! command) -> Neotales.Exec.CommandPipe!
+Neotales.Exec.CommandPipe.Pipe(Neotales.Exec.ICommandOptionsOwner! owner) -> Neotales.Exec.CommandPipe!
+Neotales.Exec.CommandPipe.Run() -> Neotales.Exec.Output
+Neotales.Exec.CommandPipe.RunAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Neotales.Exec.Output>
+Neotales.Exec.DenoCommand
+Neotales.Exec.DenoCommand.DenoCommand() -> void
+Neotales.Exec.DenoCommand.DenoCommand(string! script) -> void
+Neotales.Exec.DenoCommandOptions
+Neotales.Exec.DenoCommandOptions.DenoCommandOptions() -> void
+Neotales.Exec.ICommandArgsBuilder
+Neotales.Exec.ICommandArgsBuilder.Build() -> Neotales.Exec.CommandArgs!
+Neotales.Exec.ICommandOptionsOwner
+Neotales.Exec.ICommandOptionsOwner.Options.get -> Neotales.Exec.CommandOptions!
+Neotales.Exec.NodeJsCommand
+Neotales.Exec.NodeJsCommand.NodeJsCommand() -> void
+Neotales.Exec.NodeJsCommand.NodeJsCommand(string! script) -> void
+Neotales.Exec.NodeJsCommandOptions
+Neotales.Exec.NodeJsCommandOptions.NodeJsCommandOptions() -> void
+Neotales.Exec.Output
+Neotales.Exec.Output.Error.get -> System.Exception?
+Neotales.Exec.Output.Error.init -> void
+Neotales.Exec.Output.ErrorLines(System.Text.Encoding? encoding = null) -> System.Collections.Generic.IEnumerable<string!>!
+Neotales.Exec.Output.ErrorText(System.Text.Encoding? encoding = null) -> string!
+Neotales.Exec.Output.ExitCode.get -> int
+Neotales.Exec.Output.ExitTime.get -> System.DateTime
+Neotales.Exec.Output.FileName.get -> string!
+Neotales.Exec.Output.IsError.get -> bool
+Neotales.Exec.Output.IsOk.get -> bool
+Neotales.Exec.Output.Lines(System.Text.Encoding? encoding = null) -> System.Collections.Generic.IEnumerable<string!>!
+Neotales.Exec.Output.Output() -> void
+Neotales.Exec.Output.Output(string! fileName, int exitCode, System.Exception! error, byte[]? stdout = null, byte[]? stderr = null, System.DateTime? startTime = null, System.DateTime? exitTime = null) -> void
+Neotales.Exec.Output.Output(string! fileName, int exitCode, byte[]? stdout = null, byte[]? stderr = null, System.DateTime? startTime = null, System.DateTime? exitTime = null) -> void
+Neotales.Exec.Output.StartTime.get -> System.DateTime
+Neotales.Exec.Output.Stderr.get -> byte[]!
+Neotales.Exec.Output.Stdout.get -> byte[]!
+Neotales.Exec.Output.Text(System.Text.Encoding? encoding = null) -> string!
+Neotales.Exec.Output.ThrowOnBadExit() -> Neotales.Exec.Output
+Neotales.Exec.Output.ThrowOnBadExit(System.Func<int, System.Exception?, bool>! isValid) -> Neotales.Exec.Output
+Neotales.Exec.PathFinder
+Neotales.Exec.PathFinder.Find(string! name) -> string?
+Neotales.Exec.PathFinder.FindOrThrow(string! name) -> string!
+Neotales.Exec.PathFinder.Has(string! name) -> bool
+Neotales.Exec.PathFinder.PathFinder() -> void
+Neotales.Exec.PathFinder.Register(string! name, Neotales.Exec.PathHint! entry) -> void
+Neotales.Exec.PathFinder.Register(string! name, System.Func<Neotales.Exec.PathHint!>! factory) -> void
+Neotales.Exec.PathFinder.RegisterOrUpdate(string! name, System.Action<Neotales.Exec.PathHint!>! update) -> void
+Neotales.Exec.PathFinder.Update(string! name, System.Action<Neotales.Exec.PathHint!>! update) -> void
+Neotales.Exec.PathFinder.this[string! name].get -> Neotales.Exec.PathHint?
+Neotales.Exec.PathFinder.this[string! name].set -> void
+Neotales.Exec.PathHint
+Neotales.Exec.PathHint.CachedPath.get -> string?
+Neotales.Exec.PathHint.CachedPath.set -> void
+Neotales.Exec.PathHint.Darwin.get -> System.Collections.Generic.HashSet<string!>!
+Neotales.Exec.PathHint.Darwin.set -> void
+Neotales.Exec.PathHint.Executable.get -> string?
+Neotales.Exec.PathHint.Executable.set -> void
+Neotales.Exec.PathHint.Linux.get -> System.Collections.Generic.HashSet<string!>!
+Neotales.Exec.PathHint.Linux.set -> void
+Neotales.Exec.PathHint.Name.get -> string!
+Neotales.Exec.PathHint.PathHint(string! name) -> void
+Neotales.Exec.PathHint.Variable.get -> string?
+Neotales.Exec.PathHint.Variable.set -> void
+Neotales.Exec.PathHint.Windows.get -> System.Collections.Generic.HashSet<string!>!
+Neotales.Exec.PathHint.Windows.set -> void
+Neotales.Exec.PowershellCommand
+Neotales.Exec.PowershellCommand.PowershellCommand() -> void
+Neotales.Exec.PowershellCommand.PowershellCommand(string! script) -> void
+Neotales.Exec.PowershellCommandOptions
+Neotales.Exec.PowershellCommandOptions.PowershellCommandOptions() -> void
+Neotales.Exec.ProcessException
+Neotales.Exec.ProcessException.ProcessException() -> void
+Neotales.Exec.ProcessException.ProcessException(int exitCode) -> void
+Neotales.Exec.ProcessException.ProcessException(int exitCode, string! processName, string? message = null, System.Exception? inner = null) -> void
+Neotales.Exec.ProcessException.ProcessException(string? message) -> void
+Neotales.Exec.ProcessException.ProcessException(string? message, System.Exception? inner) -> void
+Neotales.Exec.PwshCommand
+Neotales.Exec.PwshCommand.PwshCommand() -> void
+Neotales.Exec.PwshCommand.PwshCommand(string! script) -> void
+Neotales.Exec.PwshCommandOptions
+Neotales.Exec.PwshCommandOptions.PwshCommandOptions() -> void
+Neotales.Exec.PythonCommand
+Neotales.Exec.PythonCommand.PythonCommand() -> void
+Neotales.Exec.PythonCommand.PythonCommand(string! script) -> void
+Neotales.Exec.PythonCommandOptions
+Neotales.Exec.PythonCommandOptions.PythonCommandOptions() -> void
+Neotales.Exec.RubyCommand
+Neotales.Exec.RubyCommand.RubyCommand() -> void
+Neotales.Exec.RubyCommand.RubyCommand(string! script) -> void
+Neotales.Exec.RubyCommandOptions
+Neotales.Exec.RubyCommandOptions.RubyCommandOptions() -> void
+Neotales.Exec.ShCommand
+Neotales.Exec.ShCommand.ShCommand() -> void
+Neotales.Exec.ShCommand.ShCommand(string! script) -> void
+Neotales.Exec.ShCommandOptions
+Neotales.Exec.ShCommandOptions.ShCommandOptions() -> void
+Neotales.Exec.ShellCommand<TCommand, TOptions>
+Neotales.Exec.ShellCommand<TCommand, TOptions>.AddScriptArgs(params string![]! args) -> TCommand!
+Neotales.Exec.ShellCommand<TCommand, TOptions>.GetAwaiter() -> System.Runtime.CompilerServices.ValueTaskAwaiter<Neotales.Exec.Output>
+Neotales.Exec.ShellCommand<TCommand, TOptions>.OutputScript() -> Neotales.Exec.Output
+Neotales.Exec.ShellCommand<TCommand, TOptions>.OutputScript(string! script) -> Neotales.Exec.Output
+Neotales.Exec.ShellCommand<TCommand, TOptions>.OutputScriptAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Neotales.Exec.Output>
+Neotales.Exec.ShellCommand<TCommand, TOptions>.OutputScriptAsync(string! script, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Neotales.Exec.Output>
+Neotales.Exec.ShellCommand<TCommand, TOptions>.RunScript() -> Neotales.Exec.Output
+Neotales.Exec.ShellCommand<TCommand, TOptions>.RunScript(string! script) -> Neotales.Exec.Output
+Neotales.Exec.ShellCommand<TCommand, TOptions>.RunScriptAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Neotales.Exec.Output>
+Neotales.Exec.ShellCommand<TCommand, TOptions>.RunScriptAsync(string! script, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Neotales.Exec.Output>
+Neotales.Exec.ShellCommand<TCommand, TOptions>.ShellCommand() -> void
+Neotales.Exec.ShellCommand<TCommand, TOptions>.WithCancellationToken(System.Threading.CancellationToken cancellationToken) -> TCommand!
+Neotales.Exec.ShellCommand<TCommand, TOptions>.WithDefaultExtension(string? defaultExtension) -> TCommand!
+Neotales.Exec.ShellCommand<TCommand, TOptions>.WithRunScriptAsFile(bool useScriptAsFile = true) -> TCommand!
+Neotales.Exec.ShellCommand<TCommand, TOptions>.WithScript(string! script) -> TCommand!
+Neotales.Exec.ShellCommand<TCommand, TOptions>.WithScriptArgs(Neotales.Exec.CommandArgs! args) -> TCommand!
+Neotales.Exec.ShellCommandOptions
+Neotales.Exec.ShellCommandOptions.DefaultExtension.get -> string?
+Neotales.Exec.ShellCommandOptions.DefaultExtension.set -> void
+Neotales.Exec.ShellCommandOptions.GenerateDisposableFile(string! script, string? extension = null) -> string!
+Neotales.Exec.ShellCommandOptions.Script.get -> string!
+Neotales.Exec.ShellCommandOptions.Script.set -> void
+Neotales.Exec.ShellCommandOptions.ScriptArgs.get -> Neotales.Exec.CommandArgs!
+Neotales.Exec.ShellCommandOptions.ScriptArgs.set -> void
+Neotales.Exec.ShellCommandOptions.ShellCommandOptions() -> void
+Neotales.Exec.ShellCommandOptions.UseScriptAsFile.get -> bool
+Neotales.Exec.ShellCommandOptions.UseScriptAsFile.set -> void
+Neotales.Exec.Stdio
+Neotales.Exec.Stdio.Inherit = 0 -> Neotales.Exec.Stdio
+Neotales.Exec.Stdio.Null = 2 -> Neotales.Exec.Stdio
+Neotales.Exec.Stdio.Piped = 1 -> Neotales.Exec.Stdio
+Neotales.Exec.WinCommand
+Neotales.Exec.WinCommand.WinCommand() -> void
+Neotales.Exec.WinCommand.WinCommand(string! script) -> void
+Neotales.Exec.WinCommandOptions
+Neotales.Exec.WinCommandOptions.WinCommandOptions() -> void
+Neotales.Extras.ProcessMembers
+Neotales.Extras.ProcessMembers.extension(System.Diagnostics.Process!)
+abstract Neotales.Exec.CommandArgsBuilder.Build() -> Neotales.Exec.CommandArgs!
+abstract Neotales.Exec.CommandArgsBuilder.SubCommands.get -> string![]!
+override Neotales.Exec.ShellCommandOptions.FinalizeArgs() -> Neotales.Exec.CommandArgs!
+static Neotales.Exec.BashCommand.PrependWindowsGitPath() -> void
+static Neotales.Exec.BashCommand.RegisterPathHint() -> void
+static Neotales.Exec.BunCommand.RegisterPathHint() -> void
+static Neotales.Exec.ChildProcess.implicit operator System.Diagnostics.Process!(Neotales.Exec.ChildProcess! child) -> System.Diagnostics.Process!
+static Neotales.Exec.Command.SetGlobalWriteCommand(System.Action<System.Diagnostics.ProcessStartInfo!>? writeCommand) -> void
+static Neotales.Exec.CommandArgsBuilder.implicit operator Neotales.Exec.CommandArgs!(Neotales.Exec.CommandArgsBuilder! builder) -> Neotales.Exec.CommandArgs!
+static Neotales.Exec.DenoCommand.RegisterPathHint() -> void
+static Neotales.Exec.NodeJsCommand.RegisterPathHint() -> void
+static Neotales.Exec.PathFinder.Default.get -> Neotales.Exec.PathFinder!
+static Neotales.Exec.PathFinder.Which(string! command, System.Collections.Generic.IEnumerable<string!>? prependPaths = null, bool useCache = true) -> string?
+static Neotales.Exec.PowershellCommand.RegisterPathHint() -> void
+static Neotales.Exec.PwshCommand.RegisterPathHint() -> void
+static Neotales.Exec.PythonCommand.RegisterPathHint() -> void
+static Neotales.Exec.RubyCommand.RegisterPathHint() -> void
+static Neotales.Exec.ShCommand.RegisterPathHint() -> void
+static Neotales.Exec.WinCommand.RegisterPathHint() -> void
+static Neotales.Extras.ProcessMembers.Cmd(Neotales.Exec.CommandArgs! args) -> Neotales.Exec.Command!
+static Neotales.Extras.ProcessMembers.Cmd(Neotales.Exec.CommandOptions! options) -> Neotales.Exec.Command!
+static Neotales.Extras.ProcessMembers.Output(Neotales.Exec.CommandArgs! args) -> Neotales.Exec.Output
+static Neotales.Extras.ProcessMembers.Output(Neotales.Exec.CommandOptions! options) -> Neotales.Exec.Output
+static Neotales.Extras.ProcessMembers.OutputAsync(Neotales.Exec.CommandArgs! args, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Neotales.Exec.Output>
+static Neotales.Extras.ProcessMembers.OutputAsync(Neotales.Exec.CommandOptions! options, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Neotales.Exec.Output>
+static Neotales.Extras.ProcessMembers.Run(Neotales.Exec.CommandArgs! args) -> Neotales.Exec.Output
+static Neotales.Extras.ProcessMembers.Run(Neotales.Exec.CommandOptions! options) -> Neotales.Exec.Output
+static Neotales.Extras.ProcessMembers.RunAsync(Neotales.Exec.CommandArgs! args, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Neotales.Exec.Output>
+static Neotales.Extras.ProcessMembers.RunAsync(Neotales.Exec.CommandOptions! options, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Neotales.Exec.Output>
+static Neotales.Extras.ProcessMembers.Spawn(Neotales.Exec.CommandArgs! args) -> Neotales.Exec.ChildProcess!
+static Neotales.Extras.ProcessMembers.Spawn(Neotales.Exec.CommandOptions! options) -> Neotales.Exec.ChildProcess!
+static Neotales.Extras.ProcessMembers.extension(System.Diagnostics.Process!).Cmd(Neotales.Exec.CommandArgs! args) -> Neotales.Exec.Command!
+static Neotales.Extras.ProcessMembers.extension(System.Diagnostics.Process!).Cmd(Neotales.Exec.CommandOptions! options) -> Neotales.Exec.Command!
+static Neotales.Extras.ProcessMembers.extension(System.Diagnostics.Process!).Output(Neotales.Exec.CommandArgs! args) -> Neotales.Exec.Output
+static Neotales.Extras.ProcessMembers.extension(System.Diagnostics.Process!).Output(Neotales.Exec.CommandOptions! options) -> Neotales.Exec.Output
+static Neotales.Extras.ProcessMembers.extension(System.Diagnostics.Process!).OutputAsync(Neotales.Exec.CommandArgs! args, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Neotales.Exec.Output>
+static Neotales.Extras.ProcessMembers.extension(System.Diagnostics.Process!).OutputAsync(Neotales.Exec.CommandOptions! options, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Neotales.Exec.Output>
+static Neotales.Extras.ProcessMembers.extension(System.Diagnostics.Process!).Run(Neotales.Exec.CommandArgs! args) -> Neotales.Exec.Output
+static Neotales.Extras.ProcessMembers.extension(System.Diagnostics.Process!).Run(Neotales.Exec.CommandOptions! options) -> Neotales.Exec.Output
+static Neotales.Extras.ProcessMembers.extension(System.Diagnostics.Process!).RunAsync(Neotales.Exec.CommandArgs! args, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Neotales.Exec.Output>
+static Neotales.Extras.ProcessMembers.extension(System.Diagnostics.Process!).RunAsync(Neotales.Exec.CommandOptions! options, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Neotales.Exec.Output>
+static Neotales.Extras.ProcessMembers.extension(System.Diagnostics.Process!).Spawn(Neotales.Exec.CommandArgs! args) -> Neotales.Exec.ChildProcess!
+static Neotales.Extras.ProcessMembers.extension(System.Diagnostics.Process!).Spawn(Neotales.Exec.CommandOptions! options) -> Neotales.Exec.ChildProcess!
+virtual Neotales.Exec.CommandOptions.FinalizeArgs() -> Neotales.Exec.CommandArgs!
+virtual Neotales.Exec.CommandOptions.ToStartInfo() -> System.Diagnostics.ProcessStartInfo!
+virtual Neotales.Exec.CommandOptions.ToStartInfo(System.Diagnostics.ProcessStartInfo! startInfo) -> System.Diagnostics.ProcessStartInfo!
+virtual Neotales.Exec.ShellCommandOptions.FileExtensions.get -> string![]!
+virtual Neotales.Exec.ShellCommandOptions.FileExtensions.set -> void
