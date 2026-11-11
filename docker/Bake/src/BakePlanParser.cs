@@ -1,0 +1,649 @@
+using System.Text.Json;
+
+namespace Neotales.Docker.Bake
+{
+
+    /// <summary>
+    /// Parses a Docker Bake JSON file into an immutable plan.
+    /// </summary>
+    /// <remarks>
+    /// HCL is rejected rather than parsed, and BuildKit is never called. The
+    /// parser resolves <c>inherits</c> and stops there: what a target means to a
+    /// builder is not this type's business.
+    /// </remarks>
+    public static class BakePlanParser
+    {
+        /// <summary>Parses bake JSON into groups and resolved targets.</summary>
+        /// <param name="json">The bake document text.</param>
+        /// <returns>Groups and targets with <c>inherits</c> already applied.</returns>
+        /// <exception cref="ArgumentNullException">
+        /// <paramref name="json"/> is <see langword="null"/>.
+        /// </exception>
+        /// <exception cref="BakeException">
+        /// The document is HCL, is not an object, or names an unknown inherit.
+        /// </exception>
+        public static BakePlan Parse(string json)
+        {
+            ArgumentNullException.ThrowIfNull(json);
+            RejectNonJson(json);
+
+            JsonDocument document;
+            try
+            {
+                document = JsonDocument.Parse(json);
+            }
+            catch (JsonException exception)
+            {
+                throw new BakeException("Bake JSON is invalid.", exception);
+            }
+
+            using (document)
+            {
+                var root = document.RootElement;
+                if (root.ValueKind != JsonValueKind.Object)
+                {
+                    throw new BakeException("Bake JSON must be an object.");
+                }
+
+                var rawTargets = ReadTargets(root);
+                var groups = ReadGroups(root, rawTargets);
+                var targets = ResolveTargets(rawTargets);
+                return new BakePlan(groups, targets);
+            }
+        }
+
+        private static void RejectNonJson(string json)
+        {
+            var first = FirstSignificant(json);
+            if (first == '\0')
+            {
+                throw new BakeException("Bake JSON is invalid.");
+            }
+
+            if (first != '{' && first != '[')
+            {
+                throw new BakeException("HCL bake files are not supported.");
+            }
+        }
+
+        /// <summary>
+        /// The first character that is not whitespace, or <c>'\0'</c> when the
+        /// document is nothing but whitespace.
+        /// </summary>
+        /// <remarks>
+        /// A UTF-8 byte order mark is skipped, because a document that begins with
+        /// one is JSON and saying otherwise would reject a file that every other
+        /// reader in the tool chain accepts.
+        /// </remarks>
+        /// <param name="json">The bake document text.</param>
+        /// <returns>The first significant character, or <c>'\0'</c>.</returns>
+        private static char FirstSignificant(string json)
+        {
+            var index = 0;
+            if (json.Length > 0 && json[0] == '\uFEFF')
+            {
+                index = 1;
+            }
+
+            while (index < json.Length && char.IsWhiteSpace(json[index]))
+            {
+                index++;
+            }
+
+            if (index >= json.Length)
+            {
+                return '\0';
+            }
+
+            return json[index];
+        }
+
+        private static Dictionary<string, RawTarget> ReadTargets(JsonElement root)
+        {
+            var targets = new Dictionary<string, RawTarget>(StringComparer.Ordinal);
+            if (!root.TryGetProperty("target", out var targetElement))
+            {
+                return targets;
+            }
+
+            if (targetElement.ValueKind == JsonValueKind.Null)
+            {
+                return targets;
+            }
+
+            if (targetElement.ValueKind != JsonValueKind.Object)
+            {
+                throw new BakeException("Bake property 'target' must be an object.");
+            }
+
+            foreach (var property in targetElement.EnumerateObject())
+            {
+                if (property.Name.Length == 0)
+                {
+                    throw new BakeException("Bake target name is empty.");
+                }
+
+                if (property.Value.ValueKind != JsonValueKind.Object)
+                {
+                    throw new BakeException($"Bake target '{property.Name}' must be an object.");
+                }
+
+                targets.Add(property.Name, ReadTarget(property.Name, property.Value));
+            }
+
+            return targets;
+        }
+
+        private static RawTarget ReadTarget(string name, JsonElement element)
+        {
+            var inherits = ReadStringList(element, $"target '{name}'", "inherits") ?? [];
+            foreach (var parent in inherits)
+            {
+                if (parent.Length == 0)
+                {
+                    throw new BakeException($"Bake target '{name}' inherits an empty name.");
+                }
+            }
+
+            return new RawTarget
+            {
+                Context = ReadString(element, name, "context"),
+                Dockerfile = ReadString(element, name, "dockerfile"),
+                Tags = ReadStringList(element, $"target '{name}'", "tags"),
+                Args = ReadArgs(element, name),
+                Platforms = ReadStringList(element, $"target '{name}'", "platforms"),
+                Stage = ReadString(element, name, "target"),
+                NoCache = ReadBool(element, name, "no-cache"),
+                Pull = ReadBool(element, name, "pull"),
+                Inherits = inherits,
+            };
+        }
+
+        private static BakeGroup[] ReadGroups(
+            JsonElement root,
+            IReadOnlyDictionary<string, RawTarget> targets)
+        {
+            if (!root.TryGetProperty("group", out var groupElement))
+            {
+                return [];
+            }
+
+            if (groupElement.ValueKind == JsonValueKind.Null)
+            {
+                return [];
+            }
+
+            if (groupElement.ValueKind != JsonValueKind.Object)
+            {
+                throw new BakeException("Bake property 'group' must be an object.");
+            }
+
+            var groups = new List<BakeGroup>();
+            foreach (var property in groupElement.EnumerateObject())
+            {
+                if (property.Name.Length == 0)
+                {
+                    throw new BakeException("Bake group name is empty.");
+                }
+
+                if (property.Value.ValueKind != JsonValueKind.Object)
+                {
+                    throw new BakeException($"Bake group '{property.Name}' must be an object.");
+                }
+
+                groups.Add(ReadGroup(property.Name, property.Value, targets));
+            }
+
+            return [.. groups];
+        }
+
+        private static BakeGroup ReadGroup(
+            string name,
+            JsonElement element,
+            IReadOnlyDictionary<string, RawTarget> targets)
+        {
+            var listed = ReadStringList(element, $"group '{name}'", "targets");
+            if (listed is null)
+            {
+                throw new BakeException($"Bake group '{name}' property 'targets' must be an array of strings.");
+            }
+
+            foreach (var targetName in listed)
+            {
+                if (!targets.ContainsKey(targetName))
+                {
+                    throw new BakeException($"Bake group '{name}' lists '{targetName}', which is not a target.");
+                }
+            }
+
+            return new BakeGroup(name, listed);
+        }
+
+        private static string? ReadString(
+            JsonElement element,
+            string targetName,
+            string property)
+        {
+            if (!element.TryGetProperty(property, out var value))
+            {
+                return null;
+            }
+
+            if (value.ValueKind == JsonValueKind.Null)
+            {
+                return null;
+            }
+
+            if (value.ValueKind != JsonValueKind.String)
+            {
+                throw new BakeException($"Bake target '{targetName}' property '{property}' must be a string.");
+            }
+
+            return value.GetString();
+        }
+
+        private static bool? ReadBool(
+            JsonElement element,
+            string targetName,
+            string property)
+        {
+            if (!element.TryGetProperty(property, out var value))
+            {
+                return null;
+            }
+
+            if (value.ValueKind == JsonValueKind.Null)
+            {
+                return null;
+            }
+
+            if (value.ValueKind is not (JsonValueKind.True or JsonValueKind.False))
+            {
+                throw new BakeException($"Bake target '{targetName}' property '{property}' must be a boolean.");
+            }
+
+            return value.GetBoolean();
+        }
+
+        private static List<string>? ReadStringList(
+            JsonElement element,
+            string owner,
+            string property)
+        {
+            if (!element.TryGetProperty(property, out var value))
+            {
+                return null;
+            }
+
+            if (value.ValueKind == JsonValueKind.Null)
+            {
+                return null;
+            }
+
+            if (value.ValueKind != JsonValueKind.Array)
+            {
+                throw new BakeException($"Bake {owner} property '{property}' must be an array of strings.");
+            }
+
+            var items = new List<string>();
+            foreach (var item in value.EnumerateArray())
+            {
+                if (item.ValueKind != JsonValueKind.String)
+                {
+                    throw new BakeException($"Bake {owner} property '{property}' must be an array of strings.");
+                }
+
+                var text = item.GetString();
+                if (text is null)
+                {
+                    throw new BakeException($"Bake {owner} property '{property}' must be an array of strings.");
+                }
+
+                items.Add(text);
+            }
+
+            return items;
+        }
+
+        private static Dictionary<string, string?>? ReadArgs(
+            JsonElement element,
+            string targetName)
+        {
+            if (!element.TryGetProperty("args", out var value))
+            {
+                return null;
+            }
+
+            if (value.ValueKind == JsonValueKind.Null)
+            {
+                return null;
+            }
+
+            if (value.ValueKind != JsonValueKind.Object)
+            {
+                throw new BakeException($"Bake target '{targetName}' property 'args' must be an object.");
+            }
+
+            var args = new Dictionary<string, string?>(StringComparer.Ordinal);
+            foreach (var property in value.EnumerateObject())
+            {
+                if (property.Value.ValueKind == JsonValueKind.Null)
+                {
+                    args.Add(property.Name, null);
+                    continue;
+                }
+
+                if (property.Value.ValueKind != JsonValueKind.String)
+                {
+                    throw new BakeException(
+                        $"Bake target '{targetName}' arg '{property.Name}' must be a string.");
+                }
+
+                args.Add(property.Name, property.Value.GetString());
+            }
+
+            return args;
+        }
+
+        private static BakeTarget[] ResolveTargets(
+            Dictionary<string, RawTarget> rawTargets)
+        {
+            var cache = new Dictionary<string, MergedTarget>(StringComparer.Ordinal);
+            var stack = new List<string>();
+            var targets = new List<BakeTarget>(rawTargets.Count);
+            foreach (var name in rawTargets.Keys)
+            {
+                var fields = ResolveFields(name, rawTargets, cache, stack);
+                targets.Add(fields.Freeze(name));
+            }
+
+            return [.. targets];
+        }
+
+        private static MergedTarget ResolveFields(
+            string name,
+            Dictionary<string, RawTarget> rawTargets,
+            Dictionary<string, MergedTarget> cache,
+            List<string> stack)
+        {
+            if (cache.TryGetValue(name, out var existing))
+            {
+                return existing;
+            }
+
+            if (stack.Contains(name))
+            {
+                throw new BakeException($"Bake target '{name}' has a circular inherits list.");
+            }
+
+            if (!rawTargets.TryGetValue(name, out var raw))
+            {
+                throw new BakeException($"Bake target '{name}' is not defined.");
+            }
+
+            stack.Add(name);
+            var fields = new MergedTarget();
+            foreach (var parentName in raw.Inherits)
+            {
+                if (!rawTargets.ContainsKey(parentName))
+                {
+                    throw new BakeException(
+                        $"Bake target '{name}' inherits '{parentName}', which is not defined.");
+                }
+
+                fields.Overlay(ResolveFields(parentName, rawTargets, cache, stack));
+            }
+
+            fields.Overlay(raw);
+            stack.RemoveAt(stack.Count - 1);
+            cache.Add(name, fields);
+            return fields;
+        }
+
+        /// <summary>A target exactly as the document wrote it, before inheritance.</summary>
+        private sealed class RawTarget
+        {
+            public string? Context
+            {
+                get;
+                set;
+            }
+
+            public string? Dockerfile
+            {
+                get;
+                set;
+            }
+
+            public List<string>? Tags
+            {
+                get;
+                set;
+            }
+
+            public Dictionary<string, string?>? Args
+            {
+                get;
+                set;
+            }
+
+            public List<string>? Platforms
+            {
+                get;
+                set;
+            }
+
+            public string? Stage
+            {
+                get;
+                set;
+            }
+
+            public bool? NoCache
+            {
+                get;
+                set;
+            }
+
+            public bool? Pull
+            {
+                get;
+                set;
+            }
+
+            public List<string> Inherits { get; set; } = [];
+        }
+
+        /// <summary>
+        /// A target with its parents overlaid, where a field is only replaced when
+        /// the overlay actually carries one.
+        /// </summary>
+        private sealed class MergedTarget
+        {
+            public string? Context
+            {
+                get;
+                private set;
+            }
+
+            public string? Dockerfile
+            {
+                get;
+                private set;
+            }
+
+            public List<string>? Tags
+            {
+                get;
+                private set;
+            }
+
+            public Dictionary<string, string?>? Args
+            {
+                get;
+                private set;
+            }
+
+            public List<string>? Platforms
+            {
+                get;
+                private set;
+            }
+
+            public string? Stage
+            {
+                get;
+                private set;
+            }
+
+            public bool? NoCache
+            {
+                get;
+                private set;
+            }
+
+            public bool? Pull
+            {
+                get;
+                private set;
+            }
+
+            public void Overlay(MergedTarget source)
+            {
+                this.Apply(
+                    source.Context,
+                    source.Dockerfile,
+                    source.Tags,
+                    source.Args,
+                    source.Platforms,
+                    source.Stage,
+                    source.NoCache,
+                    source.Pull);
+            }
+
+            public void Overlay(RawTarget source)
+            {
+                this.Apply(
+                    source.Context,
+                    source.Dockerfile,
+                    source.Tags,
+                    source.Args,
+                    source.Platforms,
+                    source.Stage,
+                    source.NoCache,
+                    source.Pull);
+            }
+
+            /// <summary>
+            /// The resolved target, with the args that inheritance removed taken out.
+            /// </summary>
+            /// <remarks>
+            /// A null arg is how a child removes a parent's arg, so it is dropped
+            /// here rather than surfaced as an entry with no value.
+            /// </remarks>
+            /// <param name="name">The target name, which is the key it was written under.</param>
+            /// <returns>The frozen target.</returns>
+            public BakeTarget Freeze(string name)
+            {
+                var args = new Dictionary<string, string>(StringComparer.Ordinal);
+                if (this.Args is not null)
+                {
+                    foreach (var pair in this.Args)
+                    {
+                        if (pair.Value is not null)
+                        {
+                            args.Add(pair.Key, pair.Value);
+                        }
+                    }
+                }
+
+                return new BakeTarget(
+                    name,
+                    this.Context,
+                    this.Dockerfile,
+                    this.Tags ?? [],
+                    args,
+                    this.Platforms ?? [],
+                    this.Stage,
+                    this.NoCache,
+                    this.Pull);
+            }
+
+            private void Apply(
+                string? context,
+                string? dockerfile,
+                List<string>? tags,
+                Dictionary<string, string?>? args,
+                List<string>? platforms,
+                string? stage,
+                bool? noCache,
+                bool? pull)
+            {
+                if (context is not null)
+                {
+                    this.Context = context;
+                }
+
+                if (dockerfile is not null)
+                {
+                    this.Dockerfile = dockerfile;
+                }
+
+                if (tags is not null)
+                {
+                    this.Tags = [.. tags];
+                }
+
+                if (args is not null)
+                {
+                    this.MergeArgs(args);
+                }
+
+                if (platforms is not null)
+                {
+                    this.Platforms = [.. platforms];
+                }
+
+                if (stage is not null)
+                {
+                    this.Stage = stage;
+                }
+
+                if (noCache.HasValue)
+                {
+                    this.NoCache = noCache;
+                }
+
+                if (pull.HasValue)
+                {
+                    this.Pull = pull;
+                }
+            }
+
+            /// <summary>
+            /// Merges one layer's args into the accumulated ones.
+            /// </summary>
+            /// <remarks>
+            /// An arg set to null removes the key, which is how a child drops a
+            /// parent's arg rather than overriding it with an empty string.
+            /// </remarks>
+            /// <param name="args">The args from the layer being overlaid.</param>
+            private void MergeArgs(Dictionary<string, string?> args)
+            {
+                this.Args ??= new Dictionary<string, string?>(StringComparer.Ordinal);
+
+                foreach (var pair in args)
+                {
+                    if (pair.Value is null)
+                    {
+                        this.Args.Remove(pair.Key);
+                    }
+                    else
+                    {
+                        this.Args[pair.Key] = pair.Value;
+                    }
+                }
+            }
+        }
+    }
+}

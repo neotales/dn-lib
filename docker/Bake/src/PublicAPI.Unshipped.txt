@@ -1,0 +1,24 @@
+#nullable enable
+Neotales.Docker.Bake.BakeException
+Neotales.Docker.Bake.BakeException.BakeException(string! message, System.Exception! innerException) -> void
+Neotales.Docker.Bake.BakeException.BakeException(string! message) -> void
+Neotales.Docker.Bake.BakeGroup
+Neotales.Docker.Bake.BakeGroup.Name.get -> string!
+Neotales.Docker.Bake.BakeGroup.Targets.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Neotales.Docker.Bake.BakePlan
+Neotales.Docker.Bake.BakePlan.Groups.get -> System.Collections.Generic.IReadOnlyList<Neotales.Docker.Bake.BakeGroup!>!
+Neotales.Docker.Bake.BakePlanParser
+Neotales.Docker.Bake.BakePlan.Targets.get -> System.Collections.Generic.IReadOnlyList<Neotales.Docker.Bake.BakeTarget!>!
+Neotales.Docker.Bake.BakeTarget
+Neotales.Docker.Bake.BakeTarget.Args.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+Neotales.Docker.Bake.BakeTarget.Context.get -> string?
+Neotales.Docker.Bake.BakeTarget.Dockerfile.get -> string?
+Neotales.Docker.Bake.BakeTarget.Name.get -> string!
+Neotales.Docker.Bake.BakeTarget.NoCache.get -> bool?
+Neotales.Docker.Bake.BakeTarget.Platforms.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Neotales.Docker.Bake.BakeTarget.Pull.get -> bool?
+Neotales.Docker.Bake.BakeTarget.Stage.get -> string?
+Neotales.Docker.Bake.BakeTarget.Tags.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Neotales.Docker.Bake.ComposeBuildSupport
+static Neotales.Docker.Bake.BakePlanParser.Parse(string! json) -> Neotales.Docker.Bake.BakePlan!
+static Neotales.Docker.Bake.ComposeBuildSupport.ExplainGap() -> System.Collections.Generic.IReadOnlyList<string!>!

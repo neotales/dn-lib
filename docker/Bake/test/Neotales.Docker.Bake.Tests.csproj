@@ -1,0 +1,67 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The test project for Neotales.Docker.Bake. eng/Test.props supplies the xunit v3
+    packages, the Microsoft.Testing.Platform runner, the global using, and the
+    guarantee that this project is never packed, so a test dependency can never
+    reach a consumer.
+
+    This file states the framework through $(Fx), like every other project in the
+    repository, and the things that are true of a test project rather than of a
+    library.
+  -->
+
+  <PropertyGroup>
+    <IsTestProject>true</IsTestProject>
+    <TargetFramework>$(Fx)</TargetFramework>
+    <!--
+      The test namespace mirrors the namespace under test, not the folder it sits
+      in, so that a failing test names the subject. RootNamespace is what keeps
+      the folder and namespace rule (IDE0130) satisfied.
+    -->
+    <RootNamespace>Neotales.Docker.Bake.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Analyzer exceptions, with the reason for each">
+    <!--
+      Rules that do not apply to a test project. Each is about the tests rather
+      than the code under test, and the repository's own tool project takes the
+      same exception for the same reason: eng/tools/DotLib/DotLib.csproj states
+      it in full.
+
+        CS1591          documentation generation is switched on so IDE0005 reports
+                        an unnecessary using, and switching it on is what turns
+                        CS1591 on for every test method. A test method's name is
+                        its documentation, and a comment that restates
+                        Parse_rejects_hcl adds nothing a reader does not already
+                        have. The test project is never packed, so there is no
+                        public surface here for a consumer to read.
+
+        CA1707          the underscores in a test method name;
+                        Method_Scenario_Expectation is what makes a failure readable.
+        IDE0005         reported on build only when GenerateDocumentationFile is on,
+                        and a test assembly ships no XML documentation.
+        IDE0130         a test namespace mirrors the namespace under test, not the
+                        folder it sits in, so that a failing test names the subject.
+        CA1861         the tests build their JSON inline rather than hoisting it into
+                        a field, so the document a test asserts on is the document
+                        a reader can see in the test that asserts on it.
+
+      If this ever stops being true, the fix is to document the members and rename
+      them, not to widen these.
+    -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CA1707;CA1861;CS1591;IDE0005;IDE0130</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!--
+      A project reference, not a package reference: the tests run against the
+      source in this repository, and the dependency rule allows it because both
+      projects are in the docker group. A published package may not reference a
+      project, which is why the test project is never packed.
+    -->
+    <ProjectReference Include="../src/Neotales.Docker.Bake.csproj" />
+  </ItemGroup>
+
+</Project>

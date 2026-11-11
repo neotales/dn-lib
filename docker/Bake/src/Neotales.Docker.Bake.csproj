@@ -1,0 +1,62 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The bake document model. Everything the repository supplies comes from eng:
+    the framework through $(Fx), the package metadata, the analyzers, MinVer
+    scoped to this group, and the pack gate. This file states only what is
+    specific to this package.
+  -->
+
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <TargetFramework>$(Fx)</TargetFramework>
+    <!--
+      The assembly is Neotales.Docker.Bake and the namespace is
+      Neotales.Docker.Bake, which is what the parser already exposed.
+      RootNamespace is what keeps the folder and namespace rule (IDE0130)
+      satisfied without renaming a published namespace in a move.
+    -->
+    <RootNamespace>Neotales.Docker.Bake</RootNamespace>
+    <Description>Docker Bake document parsing and target resolution: groups, targets, and `inherits` applied, as an immutable plan.
+
+It reads the JSON form of a bake file, resolves inheritance, and stops there. Nothing in it builds an image, calls a daemon, or talks to BuildKit, so it composes with whichever builder the caller already has rather than choosing one.
+
+It is not a Compose document, not a Dockerfile parser, and not an HCL reader: an HCL bake file is refused by name rather than partially parsed.</Description>
+    <PackageTags>docker bake dockerfile buildx buildkit container json dotnet</PackageTags>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Analyzer exceptions">
+    <!--
+      Rules that ask for a change to the published surface or to a name a consumer
+      sees. Each is turned off here with its reason rather than acted on silently
+      during a move; each is a ticket.
+
+        IDE0028        the accumulated args are a dictionary built with an explicit
+                       `StringComparer.Ordinal`, and a collection expression would
+                       silently take the default comparer instead. The comparer is
+                       the point: a bake target's args have to merge by ordinal key
+                       so the resolved document does not depend on the machine's
+                       culture.
+
+      Delete the corresponding entry in the pull request that resolves it.
+    -->
+    <!--
+      What this surviving code fires today, measured by rebuilding with the list
+      cleared. A code at zero is a line to delete; a code well below its count has
+      narrowed and its reason may no longer hold.
+
+        IDE0028 1
+    -->
+    <NoWarn>$(NoWarn);IDE0028</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!--
+      The test project asserts the resolution rules, which is behaviour reachable
+      from outside the assembly through BakePlanParser, so the attribute is on the
+      library rather than the reverse: a test may see internals, a consumer may not.
+    -->
+    <InternalsVisibleTo Include="Neotales.Docker.Bake.Tests" />
+  </ItemGroup>
+
+</Project>
