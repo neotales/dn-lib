@@ -1,0 +1,120 @@
+# Neotales.Docker
+
+A managed client for the Docker Engine API, in .NET. It negotiates the API
+version with the daemon, resolves the endpoint the way the Docker CLI does, and
+speaks the four transports the Engine needs: a local Unix socket, TCP with TLS, a
+Windows named pipe, and `ssh://` through the native OpenSSH process.
+
+It is a client and not a wrapper around one. There is no process to start, no
+`docker` on the path, and no state kept between calls that the caller did not ask
+for.
+
+## Install
+
+```bash
+dotnet add package Neotales.Docker
+```
+
+## Use
+
+```csharp
+using Neotales.Docker;
+
+using var client = new DockerClientBuilder().Build();
+
+var info = await client.System.InfoAsync(cancellationToken);
+Console.WriteLine($"{info.ServerVersion} on {info.OperatingSystem}");
+
+var created = await client.Containers.CreateContainerAsync(
+    new CreateContainerParameters
+    {
+        Image = "alpine:3.22",
+        Command = ["sh", "-c", "printf hello; sleep 30"],
+    },
+    cancellationToken);
+
+await client.Containers.StartContainerAsync(created.Id, cancellationToken: cancellationToken);
+```
+
+The builder negotiates the API version once per client, so every call on that
+client speaks the version the daemon agreed to. `DOCKER_API_VERSION` turns the
+negotiation off, and a daemon with no version in common is refused by name rather
+than by a later protocol error.
+
+`Build()` with no argument resolves the endpoint the way the CLI does:
+`DOCKER_HOST` first, then `DOCKER_CONTEXT`, then the platform default. The
+platform default prefers an existing Docker Desktop socket over the engine CLI
+socket on Unix, and uses the named pipe on Windows.
+
+### Attaching, and the streams that need it
+
+`attach` and an interactive `exec` are the two places the Engine hijacks the
+connection, and both are supported in every transport:
+
+```csharp
+await using var attached = await client.Containers.AttachContainerAsync(
+    created.Id,
+    new ContainerAttachParameters
+    {
+        Transport = ContainerAttachTransport.WebSocket,
+        Stream = true,
+        StandardOutput = true,
+    },
+    cancellationToken);
+
+var buffer = new byte[128];
+var read = await attached.ReadOutputAsync(buffer, cancellationToken);
+Console.WriteLine(System.Text.Encoding.UTF8.GetString(buffer, 0, read.Count));
+```
+
+A multiplexed stream is split into standard output and standard error for you. A
+container started with `tty` produces a raw stream, and that is passed through
+rather than demultiplexed, which is what the Engine documents.
+
+### `ssh://`
+
+An `ssh://` endpoint is reached by running the caller's own `ssh`, once per client.
+The host key, the identity and every other setting come from the caller's OpenSSH
+configuration file:
+
+```csharp
+using var client = new DockerClientBuilder()
+    .WithEndpoint(new Uri("ssh://build-host"))
+    .WithNativeSshConfigurationFile("/srv/build/.ssh/config")
+    .Build();
+```
+
+## What this package is not
+
+- not a managed SSH client. There was one, and it is gone: `Neotales.Ssh` as
+  published in this repository carries the formats, the options and the agent
+  protocol, and no client that opens a connection. `ssh://` uses the native
+  OpenSSH process, which is what a Docker context named for an SSH host does
+  anyway. The gap is item 1 of `.agents/findings-docker-rest.md` and has a
+  `Not supported` row in the compatibility table
+- not the Compose document, and not Bake. Both are separate packages in this
+  group, and both run on this client
+- not a Docker context manager for the CLI. It reads `~/.docker/config.json` and
+  `~/.docker/contexts` so it can authenticate and resolve an endpoint, and it does
+  not rewrite the CLI's own state
+- not a Swarm client in the sense of a scheduler. It speaks the Swarm endpoints,
+  including the typed `grpc://` ones, because the Engine exposes them
+
+## Compatibility
+
+The [compatibility table](../../docs/compatibility.md) is measured against a dated
+Engine API baseline, and every `Supported` row names the test that proves it. The
+rows that are `Not supported` are the ones worth reading before you start: the
+managed SSH backend, and a `ProxyCommand` route, which is `ssh`'s to honour rather
+than this client's.
+
+## Support
+
+Issues go on the repository's issue tracker. A defect in this package's own
+behaviour is welcome with a failing test attached; a question about the Engine's
+behaviour is welcome too, and the answer will usually be a link to the API
+reference.
+
+## Licence
+
+MIT. See [LICENSE.md](../../../../LICENSE.md).

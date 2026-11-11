@@ -42,4 +42,6 @@
   <Project Path="clearscript/ClearScript/test/Neotales.ClearScript.Tests/Neotales.ClearScript.Tests.csproj" />
   <Project Path="oci/Distribution/src/Neotales.Oci.Distribution.csproj" />
   <Project Path="oci/Distribution/test/Neotales.Oci.Distribution.Tests.csproj" />
+  <Project Path="docker/Docker/src/Neotales.Docker.csproj" />
+  <Project Path="docker/Docker/test/Neotales.Docker.Tests.csproj" />
 </Solution>

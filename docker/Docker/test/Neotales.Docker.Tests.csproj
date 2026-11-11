@@ -1,0 +1,101 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The test project for Neotales.Docker. eng/Test.props supplies the xunit v3
+    packages, the Microsoft.Testing.Platform runner, the global using and the
+    guarantee that this project is never packed, so a test dependency can never
+    reach a consumer.
+
+    This file states the framework through $(Fx), like every other project in the
+    repository, and the things that are true of a test project rather than of a
+    library.
+  -->
+
+  <PropertyGroup>
+    <IsTestProject>true</IsTestProject>
+    <TargetFramework>$(Fx)</TargetFramework>
+    <RootNamespace>Neotales.Docker.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Analyzer exceptions, with the reason for each">
+    <!--
+      Rules that do not apply to a test project. Each is about the tests rather
+      than the code under test, and the repository's own tool project takes the
+      same exception for the same reason: eng/tools/DotLib/DotLib.csproj states
+      it in full. None of them turns off a documentation requirement for a
+      shipped surface; they are naming and documentation rules whose premise is a
+      reader who cannot see the implementation, and a test method has no such
+      reader.
+
+      CS1591: documentation generation is switched on so IDE0005 reports an
+              unnecessary using, and switching it on is what turns CS1591 on for
+              every test method. A test method's name is its documentation, and a
+              comment that restates the endpoint returns a container list adds
+              nothing a reader does not already have. The test project is never
+              packed, so there is no public surface here for a consumer to read.
+
+      CA1707: xunit's convention is a test method name written as a sentence, with
+              underscores. Renaming them to PascalCase satisfies the rule and
+              makes the test output harder to read, which is the one thing a test
+              name is for.
+
+      CA1861: several tests build their JSON document inline rather than hoisting
+              it into a field, so the document a test asserts on is the document
+              a reader can see in the test that asserts on it.
+
+      CA2007: the library deliberately uses ConfigureAwait(false) on every
+              awaited call, and these tests await library calls rather than their
+              own, so the calls the rule can see are ones the tests do not
+              control. The alternative is configuring a continuation that already
+              has a configuration, which changes the test rather than the finding.
+
+      IDE0130: a test namespace mirrors the namespace under test, not the folder
+              it sits in, so that a failing test names the subject.
+
+
+      IDE0028, IDE0305: the same two rules the library turns off, for the same
+              reason. A test's collections are keyed and ordered exactly as the
+              library's are, and a comparer or an ordered query rewritten as a
+              collection expression loses the part that makes the test assert
+              something.
+
+      If this ever stops being true, the fix is to document the members and rename
+      them, not to widen these.
+    -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!--
+      CA5350: the WebSocket attach tests compute the Sec-WebSocket-Accept value
+             the handshake checks, which RFC 6455 section 4.2.2 defines as the
+             base64 of a SHA-1 digest. The test asserts the same handshake the
+             client performs, so a stronger digest here would be a test of a
+             handshake no server accepts. The library states the same exception,
+             with the same reason, in its own project file.
+    -->
+    <NoWarn>$(NoWarn);CA1707;CA1861;CA2007;CA5350;CS1591;IDE0005;IDE0130;IDE0028;IDE0305</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!--
+      A project reference, not a package reference: the tests run against the
+      source in this repository, and the dependency rule allows it because the
+      test project is not packed. The ssh reference is the same cross group
+      reference the library makes, so a test can build the transport an `ssh://`
+      endpoint resolves onto.
+    -->
+    <ProjectReference Include="../src/Neotales.Docker.csproj" />
+    <ProjectReference Include="../../../ssh/Ssh/src/Neotales.Ssh.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!--
+      The tests that need a real daemon use Testcontainers rather than whatever
+      happens to be running on the machine, so the Engine API version under test
+      is the version the image pins. Those tests skip themselves with the reason
+      in the skip when no daemon is reachable, which is an environmental exclusion
+      rather than a pass; the compatibility table does not cite a skipping test as
+      evidence.
+    -->
+    <PackageReference Include="Testcontainers" />
+  </ItemGroup>
+
+</Project>

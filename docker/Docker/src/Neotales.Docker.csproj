@@ -1,0 +1,155 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The engine client. Everything the repository supplies comes from eng: the
+    framework through $(Fx), the package metadata, the analyzers, MinVer scoped
+    to this group, and the pack gate. This file states only what is specific to
+    this package.
+  -->
+
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Analyzer exceptions">
+    <!--
+      Rules that ask for a change to a name a consumer sees, or that do not
+      understand a serialization pattern. Each is turned off here with its reason
+      rather than acted on silently during a move; each is a ticket.
+
+        IDE0028        a collection built with an explicit `StringComparer.Ordinal`
+                       cannot be written as a collection expression, and the
+                       comparer is the point: build context include sets, config
+                       keys and TLS path names have to compare ordinally so the
+                       resolved result does not depend on the machine's culture.
+                       (1 site: BuildContextArchive.NormalizeIncludes.)
+
+        IDE0051        the `*Wire` properties on the swarm read models are
+                       write-only init shims carrying a `[JsonPropertyName]` the
+                       public property's own name does not match, with
+                       `[JsonInclude]` so System.Text.Json writes through them.
+                       Nothing in C# reads them and nothing can, which is exactly
+                       what the rule says; the JSON reader reaches them by
+                       reflection. Deleting them would drop CreatedAt, UpdatedAt,
+                       Status, Description and ManagerStatus from the swarm
+                       responses. (7 sites: SwarmModels.SwarmNodeResponse and
+                       SwarmResourceModels.ConfigResponse and SecretResponse.)
+
+        CA5350        the WebSocket handshake hashes the Sec-WebSocket-Key with
+                       SHA-1 to produce Sec-WebSocket-Accept (RFC 6455 section
+                       4.2.2). The digest proves the peer read our key; it
+                       authenticates nothing and protects no secret, and there
+                       is no stronger algorithm a server will accept.
+
+        CA1711        `ContainerLogSource` and `DockerAttachment` are the names
+                       this package publishes for these two types, and neither
+                       ends in a misleading suffix: one is an enum, and the
+                       other is a duplex stream whose name says what it is
+                       attached to. Nothing here to rename, so the rule has
+                       nothing to say about them.
+    -->
+    <!--
+      What this surviving code fires today, measured by rebuilding with the list
+      cleared. A code at zero is a line to delete; a code well below its count
+      has narrowed and its reason may no longer hold.
+
+        IDE0028 1
+        IDE0051 7
+        CA5350  1
+        CA1711  0
+    -->
+    <!--
+      IL2026: Docker Engine request and response models use System.Text.Json
+      reflection metadata (including extension-data and wire-name shims) across
+      the established public surface. Replacing those paths with generated
+      metadata requires a coordinated model/API change; this client is not
+      currently trim-safe. Keep the exception limited to the reflection JSON
+      warning; other trim diagnostics remain enabled.
+    -->
+    <NoWarn>$(NoWarn);CA1711;CA5350;IDE0028;IDE0051;IL2026</NoWarn>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Identity">
+    <!--
+      eng/Pack.props supplies the licence, the readme, the icon, the changelog,
+      the symbols, the source link and the package validation, because those are
+      the same for every package here. Two fields cannot be shared: they are what
+      this package is, and no other package can state them. pack-check reads both
+      off the artifact.
+
+      The description says what the package does and, just as importantly, what
+      it does not do, because a consumer decides whether to install from this
+      text on nuget.org without ever reading the readme.
+
+      RepositoryUrl is absent, and nothing supplies it. It used to be defaulted
+      from a literal naming this repository's forge, which is private
+      infrastructure: the value reached every published package, and removing
+      it from the file changed nothing until PublishRepositoryUrl was turned off
+      too, because the SDK writes the remote in regardless.
+      
+      A project url comes back when these packages have a public home. It does
+      not come back by writing a private host into a package, and a comment here
+      saying otherwise would be the third version of this note to be wrong.
+    -->
+    <Description>A managed client for the Docker Engine API: endpoint resolution, a Unix socket or a TLS-terminating TCP transport, the container, image, network, volume, config, secret, plugin, session, swarm, task and system endpoints, and the streaming shapes they return.
+
+It is a client, not a daemon and not a CLI: it negotiates the Engine API version the daemon advertises rather than assuming one, and image builds go through the Engine `POST /build` path, which is a smaller surface than Buildx.
+
+It does not shell out to the `docker` binary, it does not parse a Compose document, and it does not speak the BuildKit session protocol. BuildKit, Compose and Bake are separate packages, so a caller can take one without the other three.</Description>
+    <PackageTags>docker docker-engine docker-api containers daemon socket dotnet</PackageTags>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <!--
+      The framework is $(Fx), which eng/Directory.Build.props declares once for
+      the repository. The project file names the variable rather than the version
+      so the retarget is one edit in one place, and so no project file carries a
+      framework literal that can drift from the others.
+    -->
+    <TargetFramework>$(Fx)</TargetFramework>
+    <!--
+      The assembly is Neotales.Docker and the public namespace is
+      Neotales.Docker, so the namespace and the folder agree without an override.
+      The endpoints and the models that had their own folders in the source
+      library are in the same namespace here, which is what the published surface
+      already exposed; RootNamespace is what keeps the folder and namespace rule
+      (IDE0130) satisfied without renaming a published namespace in a move.
+    -->
+    <RootNamespace>Neotales.Docker</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!--
+      A cross group reference, and a working branch is the one place a
+      ProjectReference is allowed to cross a group: the packages are unreleased,
+      so there is no released version for a PackageReference to point at. The
+      strict dependency gate reports this as an error, which is what it should do,
+      and it becomes a PackageReference with a version in
+      eng/Directory.Packages.props once the ssh area has been released.
+
+      Neotales.Ssh is the reason an `ssh://` Docker endpoint is reached through
+      the system OpenSSH executable rather than an in-process client: the
+      managed client this package was written against is not part of the
+      published Neotales.Ssh surface yet. Recorded as item 1 of
+      .agents/findings-docker-rest.md.
+    -->
+    <ProjectReference Include="../../../ssh/Ssh/src/Neotales.Ssh.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!--
+      The tests assert the request shaping, the stream framing and the endpoint
+      resolution, none of which is reachable from outside the assembly, so the
+      attribute is on the library rather than the reverse: a test may see
+      internals, a consumer may not.
+
+      The second name is the command line front end that was built on this client
+      in the source library. It is not in this repository and nothing here builds
+      it, so the name is deliberately not a project; the gap is recorded as item
+      5 of .agents/findings-docker-rest.md.
+    -->
+    <InternalsVisibleTo Include="Neotales.Docker.Tests" />
+    <InternalsVisibleTo Include="ndocker" />
+  </ItemGroup>
+
+</Project>

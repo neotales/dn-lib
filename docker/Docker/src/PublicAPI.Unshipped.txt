@@ -1,0 +1,1832 @@
+#nullable enable
+const Neotales.Docker.DockerConfigCredentials.DockerHubRegistry = "https://index.docker.io/v1/" -> string!
+Neotales.Docker.BuildCacheRecord
+Neotales.Docker.BuildCacheRecord.BuildCacheRecord() -> void
+Neotales.Docker.BuildCacheRecord.CreatedAt.get -> System.DateTimeOffset
+Neotales.Docker.BuildCacheRecord.CreatedAt.init -> void
+Neotales.Docker.BuildCacheRecord.Description.get -> string?
+Neotales.Docker.BuildCacheRecord.Description.init -> void
+Neotales.Docker.BuildCacheRecord.Id.get -> string!
+Neotales.Docker.BuildCacheRecord.Id.init -> void
+Neotales.Docker.BuildCacheRecord.InUse.get -> bool
+Neotales.Docker.BuildCacheRecord.InUse.init -> void
+Neotales.Docker.BuildCacheRecord.LastUsedAt.get -> System.DateTimeOffset?
+Neotales.Docker.BuildCacheRecord.LastUsedAt.init -> void
+Neotales.Docker.BuildCacheRecord.Parent.get -> string?
+Neotales.Docker.BuildCacheRecord.Parent.init -> void
+Neotales.Docker.BuildCacheRecord.Shared.get -> bool
+Neotales.Docker.BuildCacheRecord.Shared.init -> void
+Neotales.Docker.BuildCacheRecord.Size.get -> long
+Neotales.Docker.BuildCacheRecord.Size.init -> void
+Neotales.Docker.BuildCacheRecord.Type.get -> string!
+Neotales.Docker.BuildCacheRecord.Type.init -> void
+Neotales.Docker.BuildCacheRecord.UsageCount.get -> long
+Neotales.Docker.BuildCacheRecord.UsageCount.init -> void
+Neotales.Docker.BuildContextArchive
+Neotales.Docker.BuilderPruneParameters
+Neotales.Docker.BuilderPruneParameters.All.get -> bool?
+Neotales.Docker.BuilderPruneParameters.All.init -> void
+Neotales.Docker.BuilderPruneParameters.BuilderPruneParameters() -> void
+Neotales.Docker.BuilderPruneParameters.Filters.get -> System.Collections.Generic.IReadOnlyDictionary<string!, System.Collections.Generic.IReadOnlyList<string!>!>?
+Neotales.Docker.BuilderPruneParameters.Filters.init -> void
+Neotales.Docker.BuilderPruneParameters.KeepStorage.get -> long?
+Neotales.Docker.BuilderPruneParameters.KeepStorage.init -> void
+Neotales.Docker.BuilderPruneResponse
+Neotales.Docker.BuilderPruneResponse.BuilderPruneResponse() -> void
+Neotales.Docker.BuilderPruneResponse.CachesDeleted.get -> System.Collections.Generic.IReadOnlyList<Neotales.Docker.BuildCacheRecord!>!
+Neotales.Docker.BuilderPruneResponse.CachesDeleted.init -> void
+Neotales.Docker.BuilderPruneResponse.SpaceReclaimed.get -> long
+Neotales.Docker.BuilderPruneResponse.SpaceReclaimed.init -> void
+Neotales.Docker.ConfigCreateParameters
+Neotales.Docker.ConfigCreateParameters.ConfigCreateParameters() -> void
+Neotales.Docker.ConfigCreateParameters.Data.get -> byte[]?
+Neotales.Docker.ConfigCreateParameters.Data.init -> void
+Neotales.Docker.ConfigCreateParameters.Labels.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>?
+Neotales.Docker.ConfigCreateParameters.Labels.init -> void
+Neotales.Docker.ConfigCreateParameters.Name.get -> string!
+Neotales.Docker.ConfigCreateParameters.Name.init -> void
+Neotales.Docker.ConfigCreateResponse
+Neotales.Docker.ConfigCreateResponse.ConfigCreateResponse() -> void
+Neotales.Docker.ConfigCreateResponse.Id.get -> string!
+Neotales.Docker.ConfigCreateResponse.Id.init -> void
+Neotales.Docker.ConfigListParameters
+Neotales.Docker.ConfigListParameters.ConfigListParameters() -> void
+Neotales.Docker.ConfigResponse
+Neotales.Docker.ConfigResponse.ConfigResponse() -> void
+Neotales.Docker.ConfigResponse.CreatedAt.get -> System.DateTimeOffset?
+Neotales.Docker.ConfigResponse.Id.get -> string!
+Neotales.Docker.ConfigResponse.Id.init -> void
+Neotales.Docker.ConfigResponse.Specification.get -> Neotales.Docker.ConfigCreateParameters?
+Neotales.Docker.ConfigResponse.Specification.init -> void
+Neotales.Docker.ConfigResponse.UpdatedAt.get -> System.DateTimeOffset?
+Neotales.Docker.ConfigResponse.Version.get -> Neotales.Docker.DockerResourceVersion?
+Neotales.Docker.ConfigResponse.Version.init -> void
+Neotales.Docker.ContainerArchiveExtractParameters
+Neotales.Docker.ContainerArchiveExtractParameters.AllowOverwriteDirectoryWithFile.get -> bool?
+Neotales.Docker.ContainerArchiveExtractParameters.AllowOverwriteDirectoryWithFile.init -> void
+Neotales.Docker.ContainerArchiveExtractParameters.ContainerArchiveExtractParameters() -> void
+Neotales.Docker.ContainerArchiveExtractParameters.CopyUserAndGroup.get -> bool?
+Neotales.Docker.ContainerArchiveExtractParameters.CopyUserAndGroup.init -> void
+Neotales.Docker.ContainerArchiveExtractParameters.Path.get -> string!
+Neotales.Docker.ContainerArchiveExtractParameters.Path.init -> void
+Neotales.Docker.ContainerArchiveParameters
+Neotales.Docker.ContainerArchiveParameters.ContainerArchiveParameters() -> void
+Neotales.Docker.ContainerArchiveParameters.Path.get -> string!
+Neotales.Docker.ContainerArchiveParameters.Path.init -> void
+Neotales.Docker.ContainerArchiveResponse
+Neotales.Docker.ContainerArchiveResponse.ContainerArchiveResponse() -> void
+Neotales.Docker.ContainerArchiveResponse.Dispose() -> void
+Neotales.Docker.ContainerArchiveResponse.DisposeAsync() -> System.Threading.Tasks.ValueTask
+Neotales.Docker.ContainerArchiveResponse.Stat.get -> Neotales.Docker.ContainerPathStatResponse!
+Neotales.Docker.ContainerArchiveResponse.Stat.init -> void
+Neotales.Docker.ContainerArchiveResponse.Stream.get -> System.IO.Stream!
+Neotales.Docker.ContainerArchiveResponse.Stream.init -> void
+Neotales.Docker.ContainerAttachParameters
+Neotales.Docker.ContainerAttachParameters.ContainerAttachParameters() -> void
+Neotales.Docker.ContainerAttachParameters.DetachKeys.get -> string?
+Neotales.Docker.ContainerAttachParameters.DetachKeys.init -> void
+Neotales.Docker.ContainerAttachParameters.Logs.get -> bool?
+Neotales.Docker.ContainerAttachParameters.Logs.init -> void
+Neotales.Docker.ContainerAttachParameters.StandardError.get -> bool?
+Neotales.Docker.ContainerAttachParameters.StandardError.init -> void
+Neotales.Docker.ContainerAttachParameters.StandardInput.get -> bool?
+Neotales.Docker.ContainerAttachParameters.StandardInput.init -> void
+Neotales.Docker.ContainerAttachParameters.StandardOutput.get -> bool?
+Neotales.Docker.ContainerAttachParameters.StandardOutput.init -> void
+Neotales.Docker.ContainerAttachParameters.Stream.get -> bool?
+Neotales.Docker.ContainerAttachParameters.Stream.init -> void
+Neotales.Docker.ContainerAttachParameters.Transport.get -> Neotales.Docker.ContainerAttachTransport
+Neotales.Docker.ContainerAttachParameters.Transport.init -> void
+Neotales.Docker.ContainerAttachTransport
+Neotales.Docker.ContainerAttachTransport.Hijack = 0 -> Neotales.Docker.ContainerAttachTransport
+Neotales.Docker.ContainerAttachTransport.WebSocket = 1 -> Neotales.Docker.ContainerAttachTransport
+Neotales.Docker.ContainerCheckpointCreateParameters
+Neotales.Docker.ContainerCheckpointCreateParameters.ContainerCheckpointCreateParameters() -> void
+Neotales.Docker.ContainerCheckpointCreateParameters.Exit.get -> bool?
+Neotales.Docker.ContainerCheckpointCreateParameters.Exit.init -> void
+Neotales.Docker.ContainerCheckpointCreateParameters.Id.get -> string!
+Neotales.Docker.ContainerCheckpointCreateParameters.Id.init -> void
+Neotales.Docker.ContainerCheckpointResponse
+Neotales.Docker.ContainerCheckpointResponse.ContainerCheckpointResponse() -> void
+Neotales.Docker.ContainerCheckpointResponse.Name.get -> string!
+Neotales.Docker.ContainerCheckpointResponse.Name.init -> void
+Neotales.Docker.ContainerConfigurationResponse
+Neotales.Docker.ContainerConfigurationResponse.ContainerConfigurationResponse() -> void
+Neotales.Docker.ContainerConfigurationResponse.Tty.get -> bool
+Neotales.Docker.ContainerConfigurationResponse.Tty.init -> void
+Neotales.Docker.ContainerCredentialSpec
+Neotales.Docker.ContainerCredentialSpec.Config.get -> string?
+Neotales.Docker.ContainerCredentialSpec.Config.init -> void
+Neotales.Docker.ContainerCredentialSpec.ContainerCredentialSpec() -> void
+Neotales.Docker.ContainerCredentialSpec.File.get -> string?
+Neotales.Docker.ContainerCredentialSpec.File.init -> void
+Neotales.Docker.ContainerCredentialSpec.Registry.get -> string?
+Neotales.Docker.ContainerCredentialSpec.Registry.init -> void
+Neotales.Docker.ContainerDeviceMapping
+Neotales.Docker.ContainerDeviceMapping.CgroupPermissions.get -> string?
+Neotales.Docker.ContainerDeviceMapping.CgroupPermissions.init -> void
+Neotales.Docker.ContainerDeviceMapping.ContainerDeviceMapping() -> void
+Neotales.Docker.ContainerDeviceMapping.PathInContainer.get -> string?
+Neotales.Docker.ContainerDeviceMapping.PathInContainer.init -> void
+Neotales.Docker.ContainerDeviceMapping.PathOnHost.get -> string?
+Neotales.Docker.ContainerDeviceMapping.PathOnHost.init -> void
+Neotales.Docker.ContainerDeviceRequest
+Neotales.Docker.ContainerDeviceRequest.Capabilities.get -> System.Collections.Generic.IReadOnlyList<System.Collections.Generic.IReadOnlyList<string!>!>?
+Neotales.Docker.ContainerDeviceRequest.Capabilities.init -> void
+Neotales.Docker.ContainerDeviceRequest.ContainerDeviceRequest() -> void
+Neotales.Docker.ContainerDeviceRequest.Count.get -> int?
+Neotales.Docker.ContainerDeviceRequest.Count.init -> void
+Neotales.Docker.ContainerDeviceRequest.DeviceIds.get -> System.Collections.Generic.IReadOnlyList<string!>?
+Neotales.Docker.ContainerDeviceRequest.DeviceIds.init -> void
+Neotales.Docker.ContainerDeviceRequest.Driver.get -> string?
+Neotales.Docker.ContainerDeviceRequest.Driver.init -> void
+Neotales.Docker.ContainerDeviceRequest.Options.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>?
+Neotales.Docker.ContainerDeviceRequest.Options.init -> void
+Neotales.Docker.ContainerFileSystemChangeResponse
+Neotales.Docker.ContainerFileSystemChangeResponse.ContainerFileSystemChangeResponse() -> void
+Neotales.Docker.ContainerFileSystemChangeResponse.Kind.get -> int
+Neotales.Docker.ContainerFileSystemChangeResponse.Kind.init -> void
+Neotales.Docker.ContainerFileSystemChangeResponse.Path.get -> string!
+Neotales.Docker.ContainerFileSystemChangeResponse.Path.init -> void
+Neotales.Docker.ContainerHealthConfig
+Neotales.Docker.ContainerHealthConfig.ContainerHealthConfig() -> void
+Neotales.Docker.ContainerHealthConfig.Interval.get -> long?
+Neotales.Docker.ContainerHealthConfig.Interval.init -> void
+Neotales.Docker.ContainerHealthConfig.Retries.get -> int?
+Neotales.Docker.ContainerHealthConfig.Retries.init -> void
+Neotales.Docker.ContainerHealthConfig.StartInterval.get -> long?
+Neotales.Docker.ContainerHealthConfig.StartInterval.init -> void
+Neotales.Docker.ContainerHealthConfig.StartPeriod.get -> long?
+Neotales.Docker.ContainerHealthConfig.StartPeriod.init -> void
+Neotales.Docker.ContainerHealthConfig.Test.get -> System.Collections.Generic.IReadOnlyList<string!>?
+Neotales.Docker.ContainerHealthConfig.Test.init -> void
+Neotales.Docker.ContainerHealthConfig.Timeout.get -> long?
+Neotales.Docker.ContainerHealthConfig.Timeout.init -> void
+Neotales.Docker.ContainerHealthResponse
+Neotales.Docker.ContainerHealthResponse.ContainerHealthResponse() -> void
+Neotales.Docker.ContainerHealthResponse.Status.get -> string!
+Neotales.Docker.ContainerHealthResponse.Status.init -> void
+Neotales.Docker.ContainerHostConfig
+Neotales.Docker.ContainerHostConfig.Binds.get -> System.Collections.Generic.IReadOnlyList<string!>?
+Neotales.Docker.ContainerHostConfig.Binds.init -> void
+Neotales.Docker.ContainerHostConfig.BlkioDeviceReadBps.get -> System.Collections.Generic.IReadOnlyList<Neotales.Docker.ContainerThrottleDevice!>?
+Neotales.Docker.ContainerHostConfig.BlkioDeviceReadBps.init -> void
+Neotales.Docker.ContainerHostConfig.BlkioDeviceReadIOps.get -> System.Collections.Generic.IReadOnlyList<Neotales.Docker.ContainerThrottleDevice!>?
+Neotales.Docker.ContainerHostConfig.BlkioDeviceReadIOps.init -> void
+Neotales.Docker.ContainerHostConfig.BlkioDeviceWriteBps.get -> System.Collections.Generic.IReadOnlyList<Neotales.Docker.ContainerThrottleDevice!>?
+Neotales.Docker.ContainerHostConfig.BlkioDeviceWriteBps.init -> void
+Neotales.Docker.ContainerHostConfig.BlkioDeviceWriteIOps.get -> System.Collections.Generic.IReadOnlyList<Neotales.Docker.ContainerThrottleDevice!>?
+Neotales.Docker.ContainerHostConfig.BlkioDeviceWriteIOps.init -> void
+Neotales.Docker.ContainerHostConfig.BlkioWeight.get -> long?
+Neotales.Docker.ContainerHostConfig.BlkioWeight.init -> void
+Neotales.Docker.ContainerHostConfig.BlkioWeightDevice.get -> System.Collections.Generic.IReadOnlyList<Neotales.Docker.ContainerWeightDevice!>?
+Neotales.Docker.ContainerHostConfig.BlkioWeightDevice.init -> void
+Neotales.Docker.ContainerHostConfig.CapAdd.get -> System.Collections.Generic.IReadOnlyList<string!>?
+Neotales.Docker.ContainerHostConfig.CapAdd.init -> void
+Neotales.Docker.ContainerHostConfig.CapDrop.get -> System.Collections.Generic.IReadOnlyList<string!>?
+Neotales.Docker.ContainerHostConfig.CapDrop.init -> void
+Neotales.Docker.ContainerHostConfig.CgroupParent.get -> string?
+Neotales.Docker.ContainerHostConfig.CgroupParent.init -> void
+Neotales.Docker.ContainerHostConfig.ContainerHostConfig() -> void
+Neotales.Docker.ContainerHostConfig.CpuCount.get -> long?
+Neotales.Docker.ContainerHostConfig.CpuCount.init -> void
+Neotales.Docker.ContainerHostConfig.CpuPercent.get -> long?
+Neotales.Docker.ContainerHostConfig.CpuPercent.init -> void
+Neotales.Docker.ContainerHostConfig.CpuPeriod.get -> long?
+Neotales.Docker.ContainerHostConfig.CpuPeriod.init -> void
+Neotales.Docker.ContainerHostConfig.CpuQuota.get -> long?
+Neotales.Docker.ContainerHostConfig.CpuQuota.init -> void
+Neotales.Docker.ContainerHostConfig.CpuRtPeriod.get -> long?
+Neotales.Docker.ContainerHostConfig.CpuRtPeriod.init -> void
+Neotales.Docker.ContainerHostConfig.CpuRtRuntime.get -> long?
+Neotales.Docker.ContainerHostConfig.CpuRtRuntime.init -> void
+Neotales.Docker.ContainerHostConfig.CpusetCpus.get -> string?
+Neotales.Docker.ContainerHostConfig.CpusetCpus.init -> void
+Neotales.Docker.ContainerHostConfig.CpuShares.get -> long?
+Neotales.Docker.ContainerHostConfig.CpuShares.init -> void
+Neotales.Docker.ContainerHostConfig.CredentialSpec.get -> Neotales.Docker.ContainerCredentialSpec?
+Neotales.Docker.ContainerHostConfig.CredentialSpec.init -> void
+Neotales.Docker.ContainerHostConfig.DeviceCgroupRules.get -> System.Collections.Generic.IReadOnlyList<string!>?
+Neotales.Docker.ContainerHostConfig.DeviceCgroupRules.init -> void
+Neotales.Docker.ContainerHostConfig.DeviceRequests.get -> System.Collections.Generic.IReadOnlyList<Neotales.Docker.ContainerDeviceRequest!>?
+Neotales.Docker.ContainerHostConfig.DeviceRequests.init -> void
+Neotales.Docker.ContainerHostConfig.Devices.get -> System.Collections.Generic.IReadOnlyList<Neotales.Docker.ContainerDeviceMapping!>?
+Neotales.Docker.ContainerHostConfig.Devices.init -> void
+Neotales.Docker.ContainerHostConfig.Dns.get -> System.Collections.Generic.IReadOnlyList<string!>?
+Neotales.Docker.ContainerHostConfig.Dns.init -> void
+Neotales.Docker.ContainerHostConfig.DnsOptions.get -> System.Collections.Generic.IReadOnlyList<string!>?
+Neotales.Docker.ContainerHostConfig.DnsOptions.init -> void
+Neotales.Docker.ContainerHostConfig.DnsSearch.get -> System.Collections.Generic.IReadOnlyList<string!>?
+Neotales.Docker.ContainerHostConfig.DnsSearch.init -> void
+Neotales.Docker.ContainerHostConfig.ExtraHosts.get -> System.Collections.Generic.IReadOnlyList<string!>?
+Neotales.Docker.ContainerHostConfig.ExtraHosts.init -> void
+Neotales.Docker.ContainerHostConfig.GroupAdd.get -> System.Collections.Generic.IReadOnlyList<string!>?
+Neotales.Docker.ContainerHostConfig.GroupAdd.init -> void
+Neotales.Docker.ContainerHostConfig.Init.get -> bool?
+Neotales.Docker.ContainerHostConfig.Init.init -> void
+Neotales.Docker.ContainerHostConfig.IpcMode.get -> string?
+Neotales.Docker.ContainerHostConfig.IpcMode.init -> void
+Neotales.Docker.ContainerHostConfig.Isolation.get -> string?
+Neotales.Docker.ContainerHostConfig.Isolation.init -> void
+Neotales.Docker.ContainerHostConfig.LogConfig.get -> Neotales.Docker.ContainerLogConfig?
+Neotales.Docker.ContainerHostConfig.LogConfig.init -> void
+Neotales.Docker.ContainerHostConfig.Memory.get -> long?
+Neotales.Docker.ContainerHostConfig.Memory.init -> void
+Neotales.Docker.ContainerHostConfig.MemoryReservation.get -> long?
+Neotales.Docker.ContainerHostConfig.MemoryReservation.init -> void
+Neotales.Docker.ContainerHostConfig.MemorySwap.get -> long?
+Neotales.Docker.ContainerHostConfig.MemorySwap.init -> void
+Neotales.Docker.ContainerHostConfig.MemorySwappiness.get -> long?
+Neotales.Docker.ContainerHostConfig.MemorySwappiness.init -> void
+Neotales.Docker.ContainerHostConfig.NanoCpus.get -> long?
+Neotales.Docker.ContainerHostConfig.NanoCpus.init -> void
+Neotales.Docker.ContainerHostConfig.NetworkMode.get -> string?
+Neotales.Docker.ContainerHostConfig.NetworkMode.init -> void
+Neotales.Docker.ContainerHostConfig.OomKillDisable.get -> bool?
+Neotales.Docker.ContainerHostConfig.OomKillDisable.init -> void
+Neotales.Docker.ContainerHostConfig.OomScoreAdj.get -> int?
+Neotales.Docker.ContainerHostConfig.OomScoreAdj.init -> void
+Neotales.Docker.ContainerHostConfig.PidMode.get -> string?
+Neotales.Docker.ContainerHostConfig.PidMode.init -> void
+Neotales.Docker.ContainerHostConfig.PidsLimit.get -> long?
+Neotales.Docker.ContainerHostConfig.PidsLimit.init -> void
+Neotales.Docker.ContainerHostConfig.PortBindings.get -> System.Collections.Generic.IReadOnlyDictionary<string!, System.Collections.Generic.IReadOnlyList<Neotales.Docker.ContainerPortBinding!>!>?
+Neotales.Docker.ContainerHostConfig.PortBindings.init -> void
+Neotales.Docker.ContainerHostConfig.Privileged.get -> bool?
+Neotales.Docker.ContainerHostConfig.Privileged.init -> void
+Neotales.Docker.ContainerHostConfig.ReadonlyRootfs.get -> bool?
+Neotales.Docker.ContainerHostConfig.ReadonlyRootfs.init -> void
+Neotales.Docker.ContainerHostConfig.RestartPolicy.get -> Neotales.Docker.ContainerRestartPolicy?
+Neotales.Docker.ContainerHostConfig.RestartPolicy.init -> void
+Neotales.Docker.ContainerHostConfig.Runtime.get -> string?
+Neotales.Docker.ContainerHostConfig.Runtime.init -> void
+Neotales.Docker.ContainerHostConfig.SecurityOpt.get -> System.Collections.Generic.IReadOnlyList<string!>?
+Neotales.Docker.ContainerHostConfig.SecurityOpt.init -> void
+Neotales.Docker.ContainerHostConfig.ShmSize.get -> long?
+Neotales.Docker.ContainerHostConfig.ShmSize.init -> void
+Neotales.Docker.ContainerHostConfig.StopTimeout.get -> int?
+Neotales.Docker.ContainerHostConfig.StopTimeout.init -> void
+Neotales.Docker.ContainerHostConfig.StorageOpt.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>?
+Neotales.Docker.ContainerHostConfig.StorageOpt.init -> void
+Neotales.Docker.ContainerHostConfig.Sysctls.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>?
+Neotales.Docker.ContainerHostConfig.Sysctls.init -> void
+Neotales.Docker.ContainerHostConfig.Tmpfs.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>?
+Neotales.Docker.ContainerHostConfig.Tmpfs.init -> void
+Neotales.Docker.ContainerHostConfig.Ulimits.get -> System.Collections.Generic.IReadOnlyList<Neotales.Docker.ContainerUlimit!>?
+Neotales.Docker.ContainerHostConfig.Ulimits.init -> void
+Neotales.Docker.ContainerHostConfig.Umask.get -> string?
+Neotales.Docker.ContainerHostConfig.Umask.init -> void
+Neotales.Docker.ContainerHostConfig.UsernsMode.get -> string?
+Neotales.Docker.ContainerHostConfig.UsernsMode.init -> void
+Neotales.Docker.ContainerHostConfig.UTSMode.get -> string?
+Neotales.Docker.ContainerHostConfig.UTSMode.init -> void
+Neotales.Docker.ContainerHostConfig.VolumesFrom.get -> System.Collections.Generic.IReadOnlyList<string!>?
+Neotales.Docker.ContainerHostConfig.VolumesFrom.init -> void
+Neotales.Docker.ContainerInspectParameters
+Neotales.Docker.ContainerInspectParameters.ContainerInspectParameters() -> void
+Neotales.Docker.ContainerInspectParameters.IncludeSize.get -> bool?
+Neotales.Docker.ContainerInspectParameters.IncludeSize.init -> void
+Neotales.Docker.ContainerInspectResponse
+Neotales.Docker.ContainerInspectResponse.Arguments.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Neotales.Docker.ContainerInspectResponse.Arguments.init -> void
+Neotales.Docker.ContainerInspectResponse.Config.get -> Neotales.Docker.ContainerConfigurationResponse!
+Neotales.Docker.ContainerInspectResponse.Config.init -> void
+Neotales.Docker.ContainerInspectResponse.ContainerInspectResponse() -> void
+Neotales.Docker.ContainerInspectResponse.Created.get -> System.DateTimeOffset
+Neotales.Docker.ContainerInspectResponse.Created.init -> void
+Neotales.Docker.ContainerInspectResponse.Id.get -> string!
+Neotales.Docker.ContainerInspectResponse.Id.init -> void
+Neotales.Docker.ContainerInspectResponse.Image.get -> string!
+Neotales.Docker.ContainerInspectResponse.Image.init -> void
+Neotales.Docker.ContainerInspectResponse.Name.get -> string!
+Neotales.Docker.ContainerInspectResponse.Name.init -> void
+Neotales.Docker.ContainerInspectResponse.NetworkSettings.get -> Neotales.Docker.ContainerNetworkSettingsResponse!
+Neotales.Docker.ContainerInspectResponse.NetworkSettings.init -> void
+Neotales.Docker.ContainerInspectResponse.Path.get -> string!
+Neotales.Docker.ContainerInspectResponse.Path.init -> void
+Neotales.Docker.ContainerInspectResponse.RestartCount.get -> long
+Neotales.Docker.ContainerInspectResponse.RestartCount.init -> void
+Neotales.Docker.ContainerInspectResponse.SizeRootFileSystem.get -> long?
+Neotales.Docker.ContainerInspectResponse.SizeRootFileSystem.init -> void
+Neotales.Docker.ContainerInspectResponse.SizeRw.get -> long?
+Neotales.Docker.ContainerInspectResponse.SizeRw.init -> void
+Neotales.Docker.ContainerInspectResponse.State.get -> Neotales.Docker.ContainerStateResponse?
+Neotales.Docker.ContainerInspectResponse.State.init -> void
+Neotales.Docker.ContainerKillParameters
+Neotales.Docker.ContainerKillParameters.ContainerKillParameters() -> void
+Neotales.Docker.ContainerKillParameters.Signal.get -> string?
+Neotales.Docker.ContainerKillParameters.Signal.init -> void
+Neotales.Docker.ContainerListPort
+Neotales.Docker.ContainerListPort.ContainerListPort() -> void
+Neotales.Docker.ContainerListPort.Ip.get -> string!
+Neotales.Docker.ContainerListPort.Ip.init -> void
+Neotales.Docker.ContainerListPort.PrivatePort.get -> int
+Neotales.Docker.ContainerListPort.PrivatePort.init -> void
+Neotales.Docker.ContainerListPort.PublicPort.get -> int
+Neotales.Docker.ContainerListPort.PublicPort.init -> void
+Neotales.Docker.ContainerListPort.Type.get -> string!
+Neotales.Docker.ContainerListPort.Type.init -> void
+Neotales.Docker.ContainerListResponse
+Neotales.Docker.ContainerListResponse.Command.get -> string!
+Neotales.Docker.ContainerListResponse.Command.init -> void
+Neotales.Docker.ContainerListResponse.ContainerListResponse() -> void
+Neotales.Docker.ContainerListResponse.Created.get -> long
+Neotales.Docker.ContainerListResponse.Created.init -> void
+Neotales.Docker.ContainerListResponse.Id.get -> string!
+Neotales.Docker.ContainerListResponse.Id.init -> void
+Neotales.Docker.ContainerListResponse.Image.get -> string!
+Neotales.Docker.ContainerListResponse.Image.init -> void
+Neotales.Docker.ContainerListResponse.ImageId.get -> string!
+Neotales.Docker.ContainerListResponse.ImageId.init -> void
+Neotales.Docker.ContainerListResponse.Labels.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+Neotales.Docker.ContainerListResponse.Labels.init -> void
+Neotales.Docker.ContainerListResponse.Mounts.get -> System.Collections.Generic.IReadOnlyList<Neotales.Docker.ContainerMountSummary!>!
+Neotales.Docker.ContainerListResponse.Mounts.init -> void
+Neotales.Docker.ContainerListResponse.Names.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Neotales.Docker.ContainerListResponse.Names.init -> void
+Neotales.Docker.ContainerListResponse.Ports.get -> System.Collections.Generic.IReadOnlyList<Neotales.Docker.ContainerListPort!>!
+Neotales.Docker.ContainerListResponse.Ports.init -> void
+Neotales.Docker.ContainerListResponse.SizeRw.get -> long?
+Neotales.Docker.ContainerListResponse.SizeRw.init -> void
+Neotales.Docker.ContainerListResponse.State.get -> string!
+Neotales.Docker.ContainerListResponse.State.init -> void
+Neotales.Docker.ContainerListResponse.Status.get -> string!
+Neotales.Docker.ContainerListResponse.Status.init -> void
+Neotales.Docker.ContainerLogConfig
+Neotales.Docker.ContainerLogConfig.Config.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>?
+Neotales.Docker.ContainerLogConfig.Config.init -> void
+Neotales.Docker.ContainerLogConfig.ContainerLogConfig() -> void
+Neotales.Docker.ContainerLogConfig.Type.get -> string?
+Neotales.Docker.ContainerLogConfig.Type.init -> void
+Neotales.Docker.ContainerLogFrame
+Neotales.Docker.ContainerLogFrame.ContainerLogFrame() -> void
+Neotales.Docker.ContainerLogFrame.Payload.get -> System.ReadOnlyMemory<byte>
+Neotales.Docker.ContainerLogFrame.Payload.init -> void
+Neotales.Docker.ContainerLogFrame.Stream.get -> Neotales.Docker.ContainerLogSource
+Neotales.Docker.ContainerLogFrame.Stream.init -> void
+Neotales.Docker.ContainerLogSource
+Neotales.Docker.ContainerLogSource.StandardError = 2 -> Neotales.Docker.ContainerLogSource
+Neotales.Docker.ContainerLogSource.StandardInput = 0 -> Neotales.Docker.ContainerLogSource
+Neotales.Docker.ContainerLogSource.StandardOutput = 1 -> Neotales.Docker.ContainerLogSource
+Neotales.Docker.ContainerLogsParameters
+Neotales.Docker.ContainerLogsParameters.ContainerLogsParameters() -> void
+Neotales.Docker.ContainerLogsParameters.Follow.get -> bool?
+Neotales.Docker.ContainerLogsParameters.Follow.init -> void
+Neotales.Docker.ContainerLogsParameters.Since.get -> System.DateTimeOffset?
+Neotales.Docker.ContainerLogsParameters.Since.init -> void
+Neotales.Docker.ContainerLogsParameters.StandardError.get -> bool?
+Neotales.Docker.ContainerLogsParameters.StandardError.init -> void
+Neotales.Docker.ContainerLogsParameters.StandardOutput.get -> bool?
+Neotales.Docker.ContainerLogsParameters.StandardOutput.init -> void
+Neotales.Docker.ContainerLogsParameters.Tail.get -> int?
+Neotales.Docker.ContainerLogsParameters.Tail.init -> void
+Neotales.Docker.ContainerLogsParameters.Timestamps.get -> bool?
+Neotales.Docker.ContainerLogsParameters.Timestamps.init -> void
+Neotales.Docker.ContainerLogsParameters.Until.get -> System.DateTimeOffset?
+Neotales.Docker.ContainerLogsParameters.Until.init -> void
+Neotales.Docker.ContainerMountSummary
+Neotales.Docker.ContainerMountSummary.ContainerMountSummary() -> void
+Neotales.Docker.ContainerMountSummary.Name.get -> string!
+Neotales.Docker.ContainerMountSummary.Name.init -> void
+Neotales.Docker.ContainerMountSummary.Type.get -> string!
+Neotales.Docker.ContainerMountSummary.Type.init -> void
+Neotales.Docker.ContainerNetworkSettingsResponse
+Neotales.Docker.ContainerNetworkSettingsResponse.ContainerNetworkSettingsResponse() -> void
+Neotales.Docker.ContainerNetworkSettingsResponse.Ports.get -> System.Collections.Generic.IReadOnlyDictionary<string!, System.Collections.Generic.IReadOnlyList<Neotales.Docker.ContainerPortBinding!>?>!
+Neotales.Docker.ContainerNetworkSettingsResponse.Ports.init -> void
+Neotales.Docker.ContainerPathStatResponse
+Neotales.Docker.ContainerPathStatResponse.ContainerPathStatResponse() -> void
+Neotales.Docker.ContainerPathStatResponse.LinkTarget.get -> string!
+Neotales.Docker.ContainerPathStatResponse.LinkTarget.init -> void
+Neotales.Docker.ContainerPathStatResponse.Mode.get -> uint
+Neotales.Docker.ContainerPathStatResponse.Mode.init -> void
+Neotales.Docker.ContainerPathStatResponse.ModifiedAt.get -> System.DateTimeOffset
+Neotales.Docker.ContainerPathStatResponse.ModifiedAt.init -> void
+Neotales.Docker.ContainerPathStatResponse.Name.get -> string!
+Neotales.Docker.ContainerPathStatResponse.Name.init -> void
+Neotales.Docker.ContainerPathStatResponse.Size.get -> long
+Neotales.Docker.ContainerPathStatResponse.Size.init -> void
+Neotales.Docker.ContainerPortBinding
+Neotales.Docker.ContainerPortBinding.ContainerPortBinding() -> void
+Neotales.Docker.ContainerPortBinding.HostIp.get -> string?
+Neotales.Docker.ContainerPortBinding.HostIp.init -> void
+Neotales.Docker.ContainerPortBinding.HostPort.get -> string?
+Neotales.Docker.ContainerPortBinding.HostPort.init -> void
+Neotales.Docker.ContainerProcessesParameters
+Neotales.Docker.ContainerProcessesParameters.ContainerProcessesParameters() -> void
+Neotales.Docker.ContainerProcessesParameters.PsArguments.get -> string?
+Neotales.Docker.ContainerProcessesParameters.PsArguments.init -> void
+Neotales.Docker.ContainerProcessesResponse
+Neotales.Docker.ContainerProcessesResponse.ContainerProcessesResponse() -> void
+Neotales.Docker.ContainerProcessesResponse.Processes.get -> System.Collections.Generic.IReadOnlyList<System.Collections.Generic.IReadOnlyList<string!>!>!
+Neotales.Docker.ContainerProcessesResponse.Processes.init -> void
+Neotales.Docker.ContainerProcessesResponse.Titles.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Neotales.Docker.ContainerProcessesResponse.Titles.init -> void
+Neotales.Docker.ContainerPruneParameters
+Neotales.Docker.ContainerPruneParameters.ContainerPruneParameters() -> void
+Neotales.Docker.ContainerPruneParameters.Filters.get -> System.Collections.Generic.IReadOnlyDictionary<string!, System.Collections.Generic.IReadOnlyList<string!>!>?
+Neotales.Docker.ContainerPruneParameters.Filters.init -> void
+Neotales.Docker.ContainerPruneResponse
+Neotales.Docker.ContainerPruneResponse.ContainerPruneResponse() -> void
+Neotales.Docker.ContainerPruneResponse.ContainersDeleted.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Neotales.Docker.ContainerPruneResponse.ContainersDeleted.init -> void
+Neotales.Docker.ContainerPruneResponse.SpaceReclaimed.get -> long
+Neotales.Docker.ContainerPruneResponse.SpaceReclaimed.init -> void
+Neotales.Docker.ContainerRemoveParameters
+Neotales.Docker.ContainerRemoveParameters.ContainerRemoveParameters() -> void
+Neotales.Docker.ContainerRemoveParameters.Force.get -> bool?
+Neotales.Docker.ContainerRemoveParameters.Force.init -> void
+Neotales.Docker.ContainerRemoveParameters.RemoveLinks.get -> bool?
+Neotales.Docker.ContainerRemoveParameters.RemoveLinks.init -> void
+Neotales.Docker.ContainerRemoveParameters.RemoveVolumes.get -> bool?
+Neotales.Docker.ContainerRemoveParameters.RemoveVolumes.init -> void
+Neotales.Docker.ContainerResizeParameters
+Neotales.Docker.ContainerResizeParameters.ContainerResizeParameters() -> void
+Neotales.Docker.ContainerResizeParameters.Height.get -> uint?
+Neotales.Docker.ContainerResizeParameters.Height.init -> void
+Neotales.Docker.ContainerResizeParameters.Width.get -> uint?
+Neotales.Docker.ContainerResizeParameters.Width.init -> void
+Neotales.Docker.ContainerRestartParameters
+Neotales.Docker.ContainerRestartParameters.ContainerRestartParameters() -> void
+Neotales.Docker.ContainerRestartParameters.WaitBeforeKillSeconds.get -> uint?
+Neotales.Docker.ContainerRestartParameters.WaitBeforeKillSeconds.init -> void
+Neotales.Docker.ContainerRestartPolicy
+Neotales.Docker.ContainerRestartPolicy.ContainerRestartPolicy() -> void
+Neotales.Docker.ContainerRestartPolicy.MaximumRetryCount.get -> int?
+Neotales.Docker.ContainerRestartPolicy.MaximumRetryCount.init -> void
+Neotales.Docker.ContainerRestartPolicy.Name.get -> string?
+Neotales.Docker.ContainerRestartPolicy.Name.init -> void
+Neotales.Docker.ContainersListParameters
+Neotales.Docker.ContainersListParameters.All.get -> bool?
+Neotales.Docker.ContainersListParameters.All.init -> void
+Neotales.Docker.ContainersListParameters.ContainersListParameters() -> void
+Neotales.Docker.ContainersListParameters.Filters.get -> System.Collections.Generic.IReadOnlyDictionary<string!, System.Collections.Generic.IReadOnlyList<string!>!>?
+Neotales.Docker.ContainersListParameters.Filters.init -> void
+Neotales.Docker.ContainersListParameters.Limit.get -> long?
+Neotales.Docker.ContainersListParameters.Limit.init -> void
+Neotales.Docker.ContainersListParameters.Size.get -> bool?
+Neotales.Docker.ContainersListParameters.Size.init -> void
+Neotales.Docker.ContainerStartParameters
+Neotales.Docker.ContainerStartParameters.Checkpoint.get -> string?
+Neotales.Docker.ContainerStartParameters.Checkpoint.init -> void
+Neotales.Docker.ContainerStartParameters.CheckpointDirectory.get -> string?
+Neotales.Docker.ContainerStartParameters.CheckpointDirectory.init -> void
+Neotales.Docker.ContainerStartParameters.ContainerStartParameters() -> void
+Neotales.Docker.ContainerStartParameters.DetachKeys.get -> string?
+Neotales.Docker.ContainerStartParameters.DetachKeys.init -> void
+Neotales.Docker.ContainerStateResponse
+Neotales.Docker.ContainerStateResponse.ContainerStateResponse() -> void
+Neotales.Docker.ContainerStateResponse.Error.get -> string!
+Neotales.Docker.ContainerStateResponse.Error.init -> void
+Neotales.Docker.ContainerStateResponse.ExitCode.get -> long
+Neotales.Docker.ContainerStateResponse.ExitCode.init -> void
+Neotales.Docker.ContainerStateResponse.Health.get -> Neotales.Docker.ContainerHealthResponse?
+Neotales.Docker.ContainerStateResponse.Health.init -> void
+Neotales.Docker.ContainerStateResponse.ProcessId.get -> long
+Neotales.Docker.ContainerStateResponse.ProcessId.init -> void
+Neotales.Docker.ContainerStateResponse.Running.get -> bool
+Neotales.Docker.ContainerStateResponse.Running.init -> void
+Neotales.Docker.ContainerStateResponse.Status.get -> string!
+Neotales.Docker.ContainerStateResponse.Status.init -> void
+Neotales.Docker.ContainerStatsParameters
+Neotales.Docker.ContainerStatsParameters.ContainerStatsParameters() -> void
+Neotales.Docker.ContainerStatsParameters.OneShot.get -> bool?
+Neotales.Docker.ContainerStatsParameters.OneShot.init -> void
+Neotales.Docker.ContainerStatsParameters.Stream.get -> bool?
+Neotales.Docker.ContainerStatsParameters.Stream.init -> void
+Neotales.Docker.ContainerStatsResponse
+Neotales.Docker.ContainerStatsResponse.BlockIoStats.get -> System.Text.Json.JsonElement
+Neotales.Docker.ContainerStatsResponse.BlockIoStats.init -> void
+Neotales.Docker.ContainerStatsResponse.ContainerStatsResponse() -> void
+Neotales.Docker.ContainerStatsResponse.CpuStats.get -> System.Text.Json.JsonElement
+Neotales.Docker.ContainerStatsResponse.CpuStats.init -> void
+Neotales.Docker.ContainerStatsResponse.Id.get -> string!
+Neotales.Docker.ContainerStatsResponse.Id.init -> void
+Neotales.Docker.ContainerStatsResponse.MemoryStats.get -> System.Text.Json.JsonElement
+Neotales.Docker.ContainerStatsResponse.MemoryStats.init -> void
+Neotales.Docker.ContainerStatsResponse.Name.get -> string!
+Neotales.Docker.ContainerStatsResponse.Name.init -> void
+Neotales.Docker.ContainerStatsResponse.Networks.get -> System.Text.Json.JsonElement
+Neotales.Docker.ContainerStatsResponse.Networks.init -> void
+Neotales.Docker.ContainerStatsResponse.PidsStats.get -> System.Text.Json.JsonElement
+Neotales.Docker.ContainerStatsResponse.PidsStats.init -> void
+Neotales.Docker.ContainerStatsResponse.PreviousCpuStats.get -> System.Text.Json.JsonElement
+Neotales.Docker.ContainerStatsResponse.PreviousCpuStats.init -> void
+Neotales.Docker.ContainerStatsResponse.Read.get -> System.DateTimeOffset
+Neotales.Docker.ContainerStatsResponse.Read.init -> void
+Neotales.Docker.ContainerStopParameters
+Neotales.Docker.ContainerStopParameters.ContainerStopParameters() -> void
+Neotales.Docker.ContainerStopParameters.Signal.get -> string?
+Neotales.Docker.ContainerStopParameters.Signal.init -> void
+Neotales.Docker.ContainerStopParameters.WaitBeforeKillSeconds.get -> uint?
+Neotales.Docker.ContainerStopParameters.WaitBeforeKillSeconds.init -> void
+Neotales.Docker.ContainerThrottleDevice
+Neotales.Docker.ContainerThrottleDevice.ContainerThrottleDevice() -> void
+Neotales.Docker.ContainerThrottleDevice.Path.get -> string?
+Neotales.Docker.ContainerThrottleDevice.Path.init -> void
+Neotales.Docker.ContainerThrottleDevice.Rate.get -> long?
+Neotales.Docker.ContainerThrottleDevice.Rate.init -> void
+Neotales.Docker.ContainerUlimit
+Neotales.Docker.ContainerUlimit.ContainerUlimit() -> void
+Neotales.Docker.ContainerUlimit.Hard.get -> long
+Neotales.Docker.ContainerUlimit.Hard.init -> void
+Neotales.Docker.ContainerUlimit.Name.get -> string?
+Neotales.Docker.ContainerUlimit.Name.init -> void
+Neotales.Docker.ContainerUlimit.Soft.get -> long
+Neotales.Docker.ContainerUlimit.Soft.init -> void
+Neotales.Docker.ContainerUpdateParameters
+Neotales.Docker.ContainerUpdateParameters.ContainerUpdateParameters() -> void
+Neotales.Docker.ContainerUpdateParameters.CpuShares.get -> long?
+Neotales.Docker.ContainerUpdateParameters.CpuShares.init -> void
+Neotales.Docker.ContainerUpdateParameters.Memory.get -> long?
+Neotales.Docker.ContainerUpdateParameters.Memory.init -> void
+Neotales.Docker.ContainerUpdateResponse
+Neotales.Docker.ContainerUpdateResponse.ContainerUpdateResponse() -> void
+Neotales.Docker.ContainerUpdateResponse.Warnings.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Neotales.Docker.ContainerUpdateResponse.Warnings.init -> void
+Neotales.Docker.ContainerWaitError
+Neotales.Docker.ContainerWaitError.ContainerWaitError() -> void
+Neotales.Docker.ContainerWaitError.Message.get -> string?
+Neotales.Docker.ContainerWaitError.Message.init -> void
+Neotales.Docker.ContainerWaitParameters
+Neotales.Docker.ContainerWaitParameters.Condition.get -> string?
+Neotales.Docker.ContainerWaitParameters.Condition.init -> void
+Neotales.Docker.ContainerWaitParameters.ContainerWaitParameters() -> void
+Neotales.Docker.ContainerWaitResponse
+Neotales.Docker.ContainerWaitResponse.ContainerWaitResponse() -> void
+Neotales.Docker.ContainerWaitResponse.Error.get -> Neotales.Docker.ContainerWaitError?
+Neotales.Docker.ContainerWaitResponse.Error.init -> void
+Neotales.Docker.ContainerWaitResponse.StatusCode.get -> long
+Neotales.Docker.ContainerWaitResponse.StatusCode.init -> void
+Neotales.Docker.ContainerWeightDevice
+Neotales.Docker.ContainerWeightDevice.ContainerWeightDevice() -> void
+Neotales.Docker.ContainerWeightDevice.Path.get -> string?
+Neotales.Docker.ContainerWeightDevice.Path.init -> void
+Neotales.Docker.ContainerWeightDevice.Weight.get -> long?
+Neotales.Docker.ContainerWeightDevice.Weight.init -> void
+Neotales.Docker.CreateContainerParameters
+Neotales.Docker.CreateContainerParameters.AttachStandardError.get -> bool?
+Neotales.Docker.CreateContainerParameters.AttachStandardError.init -> void
+Neotales.Docker.CreateContainerParameters.AttachStandardOutput.get -> bool?
+Neotales.Docker.CreateContainerParameters.AttachStandardOutput.init -> void
+Neotales.Docker.CreateContainerParameters.AttachStdin.get -> bool?
+Neotales.Docker.CreateContainerParameters.AttachStdin.init -> void
+Neotales.Docker.CreateContainerParameters.Command.get -> System.Collections.Generic.IReadOnlyList<string!>?
+Neotales.Docker.CreateContainerParameters.Command.init -> void
+Neotales.Docker.CreateContainerParameters.CreateContainerParameters() -> void
+Neotales.Docker.CreateContainerParameters.Domainname.get -> string?
+Neotales.Docker.CreateContainerParameters.Domainname.init -> void
+Neotales.Docker.CreateContainerParameters.Entrypoint.get -> System.Collections.Generic.IReadOnlyList<string!>?
+Neotales.Docker.CreateContainerParameters.Entrypoint.init -> void
+Neotales.Docker.CreateContainerParameters.Environment.get -> System.Collections.Generic.IReadOnlyList<string!>?
+Neotales.Docker.CreateContainerParameters.Environment.init -> void
+Neotales.Docker.CreateContainerParameters.ExposedPorts.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+Neotales.Docker.CreateContainerParameters.ExposedPorts.init -> void
+Neotales.Docker.CreateContainerParameters.Healthcheck.get -> Neotales.Docker.ContainerHealthConfig?
+Neotales.Docker.CreateContainerParameters.Healthcheck.init -> void
+Neotales.Docker.CreateContainerParameters.HostConfig.get -> Neotales.Docker.ContainerHostConfig?
+Neotales.Docker.CreateContainerParameters.HostConfig.init -> void
+Neotales.Docker.CreateContainerParameters.Hostname.get -> string?
+Neotales.Docker.CreateContainerParameters.Hostname.init -> void
+Neotales.Docker.CreateContainerParameters.Image.get -> string!
+Neotales.Docker.CreateContainerParameters.Image.init -> void
+Neotales.Docker.CreateContainerParameters.Labels.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>?
+Neotales.Docker.CreateContainerParameters.Labels.init -> void
+Neotales.Docker.CreateContainerParameters.MacAddress.get -> string?
+Neotales.Docker.CreateContainerParameters.MacAddress.init -> void
+Neotales.Docker.CreateContainerParameters.Name.get -> string?
+Neotales.Docker.CreateContainerParameters.Name.init -> void
+Neotales.Docker.CreateContainerParameters.OpenStdin.get -> bool?
+Neotales.Docker.CreateContainerParameters.OpenStdin.init -> void
+Neotales.Docker.CreateContainerParameters.Platform.get -> string?
+Neotales.Docker.CreateContainerParameters.Platform.init -> void
+Neotales.Docker.CreateContainerParameters.StopSignal.get -> string?
+Neotales.Docker.CreateContainerParameters.StopSignal.init -> void
+Neotales.Docker.CreateContainerParameters.Tty.get -> bool?
+Neotales.Docker.CreateContainerParameters.Tty.init -> void
+Neotales.Docker.CreateContainerParameters.User.get -> string?
+Neotales.Docker.CreateContainerParameters.User.init -> void
+Neotales.Docker.CreateContainerParameters.WorkingDirectory.get -> string?
+Neotales.Docker.CreateContainerParameters.WorkingDirectory.init -> void
+Neotales.Docker.CreateContainerResponse
+Neotales.Docker.CreateContainerResponse.CreateContainerResponse() -> void
+Neotales.Docker.CreateContainerResponse.Id.get -> string!
+Neotales.Docker.CreateContainerResponse.Id.init -> void
+Neotales.Docker.CreateContainerResponse.Warnings.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Neotales.Docker.CreateContainerResponse.Warnings.init -> void
+Neotales.Docker.DistributionInspectResponse
+Neotales.Docker.DistributionInspectResponse.Descriptor.get -> Neotales.Docker.DockerImageDescriptor?
+Neotales.Docker.DistributionInspectResponse.Descriptor.init -> void
+Neotales.Docker.DistributionInspectResponse.DistributionInspectResponse() -> void
+Neotales.Docker.DistributionInspectResponse.Platforms.get -> System.Collections.Generic.IReadOnlyList<System.Text.Json.JsonElement>!
+Neotales.Docker.DistributionInspectResponse.Platforms.init -> void
+Neotales.Docker.DockerApiException
+Neotales.Docker.DockerApiException.ResponseBody.get -> string!
+Neotales.Docker.DockerApiException.StatusCode.get -> System.Net.HttpStatusCode
+Neotales.Docker.DockerAttachment
+Neotales.Docker.DockerAttachment.Dispose() -> void
+Neotales.Docker.DockerAttachment.DisposeAsync() -> System.Threading.Tasks.ValueTask
+Neotales.Docker.DockerAttachment.DockerAttachment(System.IO.Stream! stream, bool multiplexed) -> void
+Neotales.Docker.DockerAttachment.FlushAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Neotales.Docker.DockerAttachment.IsMultiplexed.get -> bool
+Neotales.Docker.DockerAttachment.ReadOutputAsync(System.Memory<byte> buffer, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Neotales.Docker.DockerStreamReadResult>
+Neotales.Docker.DockerAttachment.WriteAsync(System.ReadOnlyMemory<byte> buffer, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask
+Neotales.Docker.DockerClient
+Neotales.Docker.DockerClient.Configs.get -> Neotales.Docker.IConfigOperations!
+Neotales.Docker.DockerClient.Containers.get -> Neotales.Docker.IContainerOperations!
+Neotales.Docker.DockerClient.CreateRegistrySession(string! serverAddress, Neotales.Docker.IRegistryCredentialProvider! provider) -> Neotales.Docker.DockerRegistrySession!
+Neotales.Docker.DockerClient.Dispose() -> void
+Neotales.Docker.DockerClient.Distribution.get -> Neotales.Docker.IDistributionOperations!
+Neotales.Docker.DockerClient.DockerClient(Neotales.Docker.DockerClientOptions! options) -> void
+Neotales.Docker.DockerClient.Exec.get -> Neotales.Docker.IExecOperations!
+Neotales.Docker.DockerClient.Images.get -> Neotales.Docker.IImageOperations!
+Neotales.Docker.DockerClient.Inspect.get -> Neotales.Docker.IInspectOperations!
+Neotales.Docker.DockerClient.Networks.get -> Neotales.Docker.INetworkOperations!
+Neotales.Docker.DockerClient.Options.get -> Neotales.Docker.DockerClientOptions!
+Neotales.Docker.DockerClient.Plugins.get -> Neotales.Docker.IPluginOperations!
+Neotales.Docker.DockerClient.Secrets.get -> Neotales.Docker.ISecretOperations!
+Neotales.Docker.DockerClient.Sessions.get -> Neotales.Docker.ISessionOperations!
+Neotales.Docker.DockerClient.Swarm.get -> Neotales.Docker.ISwarmOperations!
+Neotales.Docker.DockerClient.System.get -> Neotales.Docker.ISystemOperations!
+Neotales.Docker.DockerClient.Tasks.get -> Neotales.Docker.ITaskOperations!
+Neotales.Docker.DockerClient.Volumes.get -> Neotales.Docker.IVolumeOperations!
+Neotales.Docker.DockerClientBuilder
+Neotales.Docker.DockerClientBuilder.Build() -> Neotales.Docker.DockerClient!
+Neotales.Docker.DockerClientBuilder.DockerClientBuilder() -> void
+Neotales.Docker.DockerClientBuilder.WithApiVersion(System.Version? apiVersion) -> Neotales.Docker.DockerClientBuilder!
+Neotales.Docker.DockerClientBuilder.WithContext(string! contextName, string? configDirectory = null) -> Neotales.Docker.DockerClientBuilder!
+Neotales.Docker.DockerClientBuilder.WithContextResolution(Neotales.Docker.DockerContextResolverOptions! options) -> Neotales.Docker.DockerClientBuilder!
+Neotales.Docker.DockerClientBuilder.WithEndpoint(System.Uri! endpoint) -> Neotales.Docker.DockerClientBuilder!
+Neotales.Docker.DockerClientBuilder.WithNativeSshConfigurationFile(string? configurationFile) -> Neotales.Docker.DockerClientBuilder!
+Neotales.Docker.DockerClientBuilder.WithTimeout(System.TimeSpan timeout) -> Neotales.Docker.DockerClientBuilder!
+Neotales.Docker.DockerClientOptions
+Neotales.Docker.DockerClientOptions.<Clone>$() -> Neotales.Docker.DockerClientOptions!
+Neotales.Docker.DockerClientOptions.ApiVersion.get -> System.Version?
+Neotales.Docker.DockerClientOptions.ApiVersion.init -> void
+Neotales.Docker.DockerClientOptions.CertificatePath.get -> string?
+Neotales.Docker.DockerClientOptions.CertificatePath.init -> void
+Neotales.Docker.DockerClientOptions.DockerClientOptions() -> void
+Neotales.Docker.DockerClientOptions.Endpoint.get -> System.Uri!
+Neotales.Docker.DockerClientOptions.Endpoint.init -> void
+Neotales.Docker.DockerClientOptions.Equals(Neotales.Docker.DockerClientOptions? other) -> bool
+Neotales.Docker.DockerClientOptions.NativeSshConfigurationFile.get -> string?
+Neotales.Docker.DockerClientOptions.NativeSshConfigurationFile.init -> void
+Neotales.Docker.DockerClientOptions.Proxy.get -> System.Net.IWebProxy?
+Neotales.Docker.DockerClientOptions.Proxy.init -> void
+Neotales.Docker.DockerClientOptions.Timeout.get -> System.TimeSpan
+Neotales.Docker.DockerClientOptions.Timeout.init -> void
+Neotales.Docker.DockerClientOptions.UseTls.get -> bool
+Neotales.Docker.DockerClientOptions.UseTls.init -> void
+Neotales.Docker.DockerConfigCredential
+Neotales.Docker.DockerConfigCredential.DockerConfigCredential(string! server, string! username, string! secret) -> void
+Neotales.Docker.DockerConfigCredential.Secret.get -> string!
+Neotales.Docker.DockerConfigCredential.Server.get -> string!
+Neotales.Docker.DockerConfigCredential.Username.get -> string!
+Neotales.Docker.DockerConfigCredentials
+Neotales.Docker.DockerConfigCredentials.ConfigDirectory.get -> string!
+Neotales.Docker.DockerConfigCredentials.ConfigPath.get -> string!
+Neotales.Docker.DockerConfigCredentials.DockerConfigCredentials(string? configDirectory = null) -> void
+Neotales.Docker.DockerConfigCredentials.Get(string? server) -> Neotales.Docker.DockerConfigCredential?
+Neotales.Docker.DockerConfigCredentials.Logout(string? server) -> Neotales.Docker.DockerConfigLogoutResult!
+Neotales.Docker.DockerConfigCredentials.Store(string? server, string! username, string! secret) -> void
+Neotales.Docker.DockerConfigLogoutResult
+Neotales.Docker.DockerConfigLogoutResult.DockerConfigLogoutResult(string! server, bool hadEntry, bool hadHelper, string? warning) -> void
+Neotales.Docker.DockerConfigLogoutResult.HadEntry.get -> bool
+Neotales.Docker.DockerConfigLogoutResult.HadHelper.get -> bool
+Neotales.Docker.DockerConfigLogoutResult.Server.get -> string!
+Neotales.Docker.DockerConfigLogoutResult.Warning.get -> string?
+Neotales.Docker.DockerConfigurationException
+Neotales.Docker.DockerConfigurationException.DockerConfigurationException(string! message) -> void
+Neotales.Docker.DockerContext
+Neotales.Docker.DockerContext.<Clone>$() -> Neotales.Docker.DockerContext!
+Neotales.Docker.DockerContext.CertificatePath.get -> string?
+Neotales.Docker.DockerContext.CertificatePath.init -> void
+Neotales.Docker.DockerContext.Deconstruct(out string! Name, out System.Uri! Endpoint, out string? Description, out bool UseTls, out string? CertificatePath) -> void
+Neotales.Docker.DockerContext.Description.get -> string?
+Neotales.Docker.DockerContext.Description.init -> void
+Neotales.Docker.DockerContext.DockerContext(string! Name, System.Uri! Endpoint, string? Description, bool UseTls, string? CertificatePath) -> void
+Neotales.Docker.DockerContext.Endpoint.get -> System.Uri!
+Neotales.Docker.DockerContext.Endpoint.init -> void
+Neotales.Docker.DockerContext.Equals(Neotales.Docker.DockerContext? other) -> bool
+Neotales.Docker.DockerContext.Name.get -> string!
+Neotales.Docker.DockerContext.Name.init -> void
+Neotales.Docker.DockerContext.UseTls.get -> bool
+Neotales.Docker.DockerContext.UseTls.init -> void
+Neotales.Docker.DockerContextResolver
+Neotales.Docker.DockerContextResolverOptions
+Neotales.Docker.DockerContextResolverOptions.<Clone>$() -> Neotales.Docker.DockerContextResolverOptions!
+Neotales.Docker.DockerContextResolverOptions.CertificatePath.get -> string?
+Neotales.Docker.DockerContextResolverOptions.CertificatePath.init -> void
+Neotales.Docker.DockerContextResolverOptions.ConfigDirectory.get -> string?
+Neotales.Docker.DockerContextResolverOptions.ConfigDirectory.init -> void
+Neotales.Docker.DockerContextResolverOptions.ContextName.get -> string?
+Neotales.Docker.DockerContextResolverOptions.ContextName.init -> void
+Neotales.Docker.DockerContextResolverOptions.DockerContextResolverOptions() -> void
+Neotales.Docker.DockerContextResolverOptions.DockerHost.get -> string?
+Neotales.Docker.DockerContextResolverOptions.DockerHost.init -> void
+Neotales.Docker.DockerContextResolverOptions.Equals(Neotales.Docker.DockerContextResolverOptions? other) -> bool
+Neotales.Docker.DockerContextResolverOptions.UseEnvironment.get -> bool
+Neotales.Docker.DockerContextResolverOptions.UseEnvironment.init -> void
+Neotales.Docker.DockerContextResolverOptions.UseTls.get -> bool?
+Neotales.Docker.DockerContextResolverOptions.UseTls.init -> void
+Neotales.Docker.DockerContextStore
+Neotales.Docker.DockerContextTlsFiles
+Neotales.Docker.DockerContextTlsFiles.<Clone>$() -> Neotales.Docker.DockerContextTlsFiles!
+Neotales.Docker.DockerContextTlsFiles.CaFile.get -> string?
+Neotales.Docker.DockerContextTlsFiles.CaFile.init -> void
+Neotales.Docker.DockerContextTlsFiles.CertificateFile.get -> string?
+Neotales.Docker.DockerContextTlsFiles.CertificateFile.init -> void
+Neotales.Docker.DockerContextTlsFiles.Deconstruct(out string? CaFile, out string? CertificateFile, out string? KeyFile) -> void
+Neotales.Docker.DockerContextTlsFiles.DockerContextTlsFiles(string? CaFile, string? CertificateFile, string? KeyFile) -> void
+Neotales.Docker.DockerContextTlsFiles.Equals(Neotales.Docker.DockerContextTlsFiles? other) -> bool
+Neotales.Docker.DockerContextTlsFiles.KeyFile.get -> string?
+Neotales.Docker.DockerContextTlsFiles.KeyFile.init -> void
+Neotales.Docker.DockerDiskUsageResponse
+Neotales.Docker.DockerDiskUsageResponse.BuildCache.get -> System.Collections.Generic.IReadOnlyList<Neotales.Docker.BuildCacheRecord!>!
+Neotales.Docker.DockerDiskUsageResponse.BuildCache.init -> void
+Neotales.Docker.DockerDiskUsageResponse.Containers.get -> System.Collections.Generic.IReadOnlyList<Neotales.Docker.ContainerListResponse!>!
+Neotales.Docker.DockerDiskUsageResponse.Containers.init -> void
+Neotales.Docker.DockerDiskUsageResponse.DockerDiskUsageResponse() -> void
+Neotales.Docker.DockerDiskUsageResponse.Images.get -> System.Collections.Generic.IReadOnlyList<Neotales.Docker.ImagesListResponse!>!
+Neotales.Docker.DockerDiskUsageResponse.Images.init -> void
+Neotales.Docker.DockerDiskUsageResponse.LayersSize.get -> long
+Neotales.Docker.DockerDiskUsageResponse.LayersSize.init -> void
+Neotales.Docker.DockerDiskUsageResponse.Volumes.get -> System.Collections.Generic.IReadOnlyList<System.Text.Json.JsonElement>!
+Neotales.Docker.DockerDiskUsageResponse.Volumes.init -> void
+Neotales.Docker.DockerEndpointResolution
+Neotales.Docker.DockerEndpointResolution.<Clone>$() -> Neotales.Docker.DockerEndpointResolution!
+Neotales.Docker.DockerEndpointResolution.CertificatePath.get -> string?
+Neotales.Docker.DockerEndpointResolution.CertificatePath.init -> void
+Neotales.Docker.DockerEndpointResolution.ContextName.get -> string?
+Neotales.Docker.DockerEndpointResolution.ContextName.init -> void
+Neotales.Docker.DockerEndpointResolution.Deconstruct(out System.Uri! Endpoint, out bool UseTls, out string? CertificatePath, out Neotales.Docker.DockerEndpointSource Source, out string? ContextName) -> void
+Neotales.Docker.DockerEndpointResolution.DockerEndpointResolution(System.Uri! Endpoint, bool UseTls, string? CertificatePath, Neotales.Docker.DockerEndpointSource Source, string? ContextName) -> void
+Neotales.Docker.DockerEndpointResolution.Endpoint.get -> System.Uri!
+Neotales.Docker.DockerEndpointResolution.Endpoint.init -> void
+Neotales.Docker.DockerEndpointResolution.Equals(Neotales.Docker.DockerEndpointResolution? other) -> bool
+Neotales.Docker.DockerEndpointResolution.Source.get -> Neotales.Docker.DockerEndpointSource
+Neotales.Docker.DockerEndpointResolution.Source.init -> void
+Neotales.Docker.DockerEndpointResolution.UseTls.get -> bool
+Neotales.Docker.DockerEndpointResolution.UseTls.init -> void
+Neotales.Docker.DockerEndpointSource
+Neotales.Docker.DockerEndpointSource.Context = 2 -> Neotales.Docker.DockerEndpointSource
+Neotales.Docker.DockerEndpointSource.Default = 0 -> Neotales.Docker.DockerEndpointSource
+Neotales.Docker.DockerEndpointSource.DockerHost = 1 -> Neotales.Docker.DockerEndpointSource
+Neotales.Docker.DockerEventActor
+Neotales.Docker.DockerEventActor.Attributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+Neotales.Docker.DockerEventActor.Attributes.init -> void
+Neotales.Docker.DockerEventActor.DockerEventActor() -> void
+Neotales.Docker.DockerEventActor.Id.get -> string!
+Neotales.Docker.DockerEventActor.Id.init -> void
+Neotales.Docker.DockerEventResponse
+Neotales.Docker.DockerEventResponse.Action.get -> string!
+Neotales.Docker.DockerEventResponse.Action.init -> void
+Neotales.Docker.DockerEventResponse.Actor.get -> Neotales.Docker.DockerEventActor!
+Neotales.Docker.DockerEventResponse.Actor.init -> void
+Neotales.Docker.DockerEventResponse.DockerEventResponse() -> void
+Neotales.Docker.DockerEventResponse.Scope.get -> string!
+Neotales.Docker.DockerEventResponse.Scope.init -> void
+Neotales.Docker.DockerEventResponse.Time.get -> long
+Neotales.Docker.DockerEventResponse.Time.init -> void
+Neotales.Docker.DockerEventResponse.TimeNanoseconds.get -> long
+Neotales.Docker.DockerEventResponse.TimeNanoseconds.init -> void
+Neotales.Docker.DockerEventResponse.Type.get -> string!
+Neotales.Docker.DockerEventResponse.Type.init -> void
+Neotales.Docker.DockerEventsParameters
+Neotales.Docker.DockerEventsParameters.DockerEventsParameters() -> void
+Neotales.Docker.DockerEventsParameters.Filters.get -> System.Collections.Generic.IReadOnlyDictionary<string!, System.Collections.Generic.IReadOnlyList<string!>!>?
+Neotales.Docker.DockerEventsParameters.Filters.init -> void
+Neotales.Docker.DockerEventsParameters.Since.get -> string?
+Neotales.Docker.DockerEventsParameters.Since.init -> void
+Neotales.Docker.DockerEventsParameters.Until.get -> string?
+Neotales.Docker.DockerEventsParameters.Until.init -> void
+Neotales.Docker.DockerImageDescriptor
+Neotales.Docker.DockerImageDescriptor.Digest.get -> string!
+Neotales.Docker.DockerImageDescriptor.Digest.init -> void
+Neotales.Docker.DockerImageDescriptor.DockerImageDescriptor() -> void
+Neotales.Docker.DockerImageDescriptor.MediaType.get -> string!
+Neotales.Docker.DockerImageDescriptor.MediaType.init -> void
+Neotales.Docker.DockerImageDescriptor.Size.get -> long
+Neotales.Docker.DockerImageDescriptor.Size.init -> void
+Neotales.Docker.DockerInspectObjectType
+Neotales.Docker.DockerInspectObjectType.Config = 9 -> Neotales.Docker.DockerInspectObjectType
+Neotales.Docker.DockerInspectObjectType.Container = 0 -> Neotales.Docker.DockerInspectObjectType
+Neotales.Docker.DockerInspectObjectType.Image = 1 -> Neotales.Docker.DockerInspectObjectType
+Neotales.Docker.DockerInspectObjectType.Network = 2 -> Neotales.Docker.DockerInspectObjectType
+Neotales.Docker.DockerInspectObjectType.Node = 4 -> Neotales.Docker.DockerInspectObjectType
+Neotales.Docker.DockerInspectObjectType.Plugin = 7 -> Neotales.Docker.DockerInspectObjectType
+Neotales.Docker.DockerInspectObjectType.Secret = 8 -> Neotales.Docker.DockerInspectObjectType
+Neotales.Docker.DockerInspectObjectType.Service = 5 -> Neotales.Docker.DockerInspectObjectType
+Neotales.Docker.DockerInspectObjectType.Task = 6 -> Neotales.Docker.DockerInspectObjectType
+Neotales.Docker.DockerInspectObjectType.Volume = 3 -> Neotales.Docker.DockerInspectObjectType
+Neotales.Docker.DockerInspectParameters
+Neotales.Docker.DockerInspectParameters.DockerInspectParameters() -> void
+Neotales.Docker.DockerInspectParameters.IncludeSize.get -> bool
+Neotales.Docker.DockerInspectParameters.IncludeSize.init -> void
+Neotales.Docker.DockerInspectResponse
+Neotales.Docker.DockerInspectResponse.<Clone>$() -> Neotales.Docker.DockerInspectResponse!
+Neotales.Docker.DockerInspectResponse.Deconstruct(out string! Id, out Neotales.Docker.DockerInspectObjectType ObjectType, out System.Text.Json.JsonElement Value) -> void
+Neotales.Docker.DockerInspectResponse.DockerInspectResponse(string! Id, Neotales.Docker.DockerInspectObjectType ObjectType, System.Text.Json.JsonElement Value) -> void
+Neotales.Docker.DockerInspectResponse.Equals(Neotales.Docker.DockerInspectResponse? other) -> bool
+Neotales.Docker.DockerInspectResponse.Id.get -> string!
+Neotales.Docker.DockerInspectResponse.Id.init -> void
+Neotales.Docker.DockerInspectResponse.ObjectType.get -> Neotales.Docker.DockerInspectObjectType
+Neotales.Docker.DockerInspectResponse.ObjectType.init -> void
+Neotales.Docker.DockerInspectResponse.Value.get -> System.Text.Json.JsonElement
+Neotales.Docker.DockerInspectResponse.Value.init -> void
+Neotales.Docker.DockerProgressReporter
+Neotales.Docker.DockerProgressState
+Neotales.Docker.DockerProgressState.Completed = 1 -> Neotales.Docker.DockerProgressState
+Neotales.Docker.DockerProgressState.Failed = 2 -> Neotales.Docker.DockerProgressState
+Neotales.Docker.DockerProgressState.Running = 0 -> Neotales.Docker.DockerProgressState
+Neotales.Docker.DockerProgressUpdate
+Neotales.Docker.DockerProgressUpdate.<Clone>$() -> Neotales.Docker.DockerProgressUpdate!
+Neotales.Docker.DockerProgressUpdate.Deconstruct(out string! OperationId, out string! Operation, out string! Resource, out string? ItemId, out string? Message, out string? Detail, out Neotales.Docker.DockerProgressState State, out string? Error) -> void
+Neotales.Docker.DockerProgressUpdate.Detail.get -> string?
+Neotales.Docker.DockerProgressUpdate.Detail.init -> void
+Neotales.Docker.DockerProgressUpdate.DockerProgressUpdate(string! OperationId, string! Operation, string! Resource, string? ItemId, string? Message, string? Detail, Neotales.Docker.DockerProgressState State, string? Error) -> void
+Neotales.Docker.DockerProgressUpdate.Equals(Neotales.Docker.DockerProgressUpdate? other) -> bool
+Neotales.Docker.DockerProgressUpdate.Error.get -> string?
+Neotales.Docker.DockerProgressUpdate.Error.init -> void
+Neotales.Docker.DockerProgressUpdate.IsTerminal.get -> bool
+Neotales.Docker.DockerProgressUpdate.ItemId.get -> string?
+Neotales.Docker.DockerProgressUpdate.ItemId.init -> void
+Neotales.Docker.DockerProgressUpdate.Message.get -> string?
+Neotales.Docker.DockerProgressUpdate.Message.init -> void
+Neotales.Docker.DockerProgressUpdate.Operation.get -> string!
+Neotales.Docker.DockerProgressUpdate.Operation.init -> void
+Neotales.Docker.DockerProgressUpdate.OperationId.get -> string!
+Neotales.Docker.DockerProgressUpdate.OperationId.init -> void
+Neotales.Docker.DockerProgressUpdate.Resource.get -> string!
+Neotales.Docker.DockerProgressUpdate.Resource.init -> void
+Neotales.Docker.DockerProgressUpdate.Scope.get -> string?
+Neotales.Docker.DockerProgressUpdate.Scope.init -> void
+Neotales.Docker.DockerProgressUpdate.State.get -> Neotales.Docker.DockerProgressState
+Neotales.Docker.DockerProgressUpdate.State.init -> void
+Neotales.Docker.DockerRegistrySession
+Neotales.Docker.DockerRegistrySession.CreatePullParameters(string! image, string? tag = null, string? platform = null) -> Neotales.Docker.ImagePullParameters!
+Neotales.Docker.DockerRegistrySession.CreatePushParameters(string? tag = null) -> Neotales.Docker.ImagePushParameters!
+Neotales.Docker.DockerRegistrySession.Dispose() -> void
+Neotales.Docker.DockerRegistrySession.DisposeAsync() -> System.Threading.Tasks.ValueTask
+Neotales.Docker.DockerRegistrySession.IsLoggedIn.get -> bool
+Neotales.Docker.DockerRegistrySession.LoginAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Neotales.Docker.RegistryAuthenticationResponse!>!
+Neotales.Docker.DockerRegistrySession.Logout() -> void
+Neotales.Docker.DockerRegistrySession.ServerAddress.get -> string!
+Neotales.Docker.DockerResourceInspectionExtensions
+Neotales.Docker.DockerResourceVersion
+Neotales.Docker.DockerResourceVersion.DockerResourceVersion() -> void
+Neotales.Docker.DockerResourceVersion.Index.get -> long
+Neotales.Docker.DockerResourceVersion.Index.init -> void
+Neotales.Docker.DockerStreamReadResult
+Neotales.Docker.DockerStreamReadResult.Count.get -> int
+Neotales.Docker.DockerStreamReadResult.Count.init -> void
+Neotales.Docker.DockerStreamReadResult.Deconstruct(out Neotales.Docker.ContainerLogSource Stream, out int Count) -> void
+Neotales.Docker.DockerStreamReadResult.DockerStreamReadResult() -> void
+Neotales.Docker.DockerStreamReadResult.DockerStreamReadResult(Neotales.Docker.ContainerLogSource Stream, int Count) -> void
+Neotales.Docker.DockerStreamReadResult.Equals(Neotales.Docker.DockerStreamReadResult other) -> bool
+Neotales.Docker.DockerStreamReadResult.IsEndOfStream.get -> bool
+Neotales.Docker.DockerStreamReadResult.Stream.get -> Neotales.Docker.ContainerLogSource
+Neotales.Docker.DockerStreamReadResult.Stream.init -> void
+Neotales.Docker.DockerSwarmInfo
+Neotales.Docker.DockerSwarmInfo.ControlAvailable.get -> bool
+Neotales.Docker.DockerSwarmInfo.ControlAvailable.init -> void
+Neotales.Docker.DockerSwarmInfo.DockerSwarmInfo() -> void
+Neotales.Docker.DockerSwarmInfo.LocalNodeState.get -> string!
+Neotales.Docker.DockerSwarmInfo.LocalNodeState.init -> void
+Neotales.Docker.DockerSwarmInfo.NodeId.get -> string!
+Neotales.Docker.DockerSwarmInfo.NodeId.init -> void
+Neotales.Docker.DockerSystemInfoResponse
+Neotales.Docker.DockerSystemInfoResponse.Architecture.get -> string!
+Neotales.Docker.DockerSystemInfoResponse.Architecture.init -> void
+Neotales.Docker.DockerSystemInfoResponse.CgroupDriver.get -> string!
+Neotales.Docker.DockerSystemInfoResponse.CgroupDriver.init -> void
+Neotales.Docker.DockerSystemInfoResponse.CgroupVersion.get -> string!
+Neotales.Docker.DockerSystemInfoResponse.CgroupVersion.init -> void
+Neotales.Docker.DockerSystemInfoResponse.Containers.get -> long
+Neotales.Docker.DockerSystemInfoResponse.Containers.init -> void
+Neotales.Docker.DockerSystemInfoResponse.ContainersPaused.get -> long
+Neotales.Docker.DockerSystemInfoResponse.ContainersPaused.init -> void
+Neotales.Docker.DockerSystemInfoResponse.ContainersRunning.get -> long
+Neotales.Docker.DockerSystemInfoResponse.ContainersRunning.init -> void
+Neotales.Docker.DockerSystemInfoResponse.ContainersStopped.get -> long
+Neotales.Docker.DockerSystemInfoResponse.ContainersStopped.init -> void
+Neotales.Docker.DockerSystemInfoResponse.CpuCount.get -> long
+Neotales.Docker.DockerSystemInfoResponse.CpuCount.init -> void
+Neotales.Docker.DockerSystemInfoResponse.Debug.get -> bool
+Neotales.Docker.DockerSystemInfoResponse.Debug.init -> void
+Neotales.Docker.DockerSystemInfoResponse.DefaultRuntime.get -> string!
+Neotales.Docker.DockerSystemInfoResponse.DefaultRuntime.init -> void
+Neotales.Docker.DockerSystemInfoResponse.DockerRootDirectory.get -> string!
+Neotales.Docker.DockerSystemInfoResponse.DockerRootDirectory.init -> void
+Neotales.Docker.DockerSystemInfoResponse.DockerSystemInfoResponse() -> void
+Neotales.Docker.DockerSystemInfoResponse.Driver.get -> string!
+Neotales.Docker.DockerSystemInfoResponse.Driver.init -> void
+Neotales.Docker.DockerSystemInfoResponse.DriverStatus.get -> System.Text.Json.JsonElement
+Neotales.Docker.DockerSystemInfoResponse.DriverStatus.init -> void
+Neotales.Docker.DockerSystemInfoResponse.ExperimentalBuild.get -> bool
+Neotales.Docker.DockerSystemInfoResponse.ExperimentalBuild.init -> void
+Neotales.Docker.DockerSystemInfoResponse.Id.get -> string!
+Neotales.Docker.DockerSystemInfoResponse.Id.init -> void
+Neotales.Docker.DockerSystemInfoResponse.Images.get -> long
+Neotales.Docker.DockerSystemInfoResponse.Images.init -> void
+Neotales.Docker.DockerSystemInfoResponse.InitBinary.get -> string!
+Neotales.Docker.DockerSystemInfoResponse.InitBinary.init -> void
+Neotales.Docker.DockerSystemInfoResponse.KernelVersion.get -> string!
+Neotales.Docker.DockerSystemInfoResponse.KernelVersion.init -> void
+Neotales.Docker.DockerSystemInfoResponse.LiveRestoreEnabled.get -> bool
+Neotales.Docker.DockerSystemInfoResponse.LiveRestoreEnabled.init -> void
+Neotales.Docker.DockerSystemInfoResponse.LoggingDriver.get -> string!
+Neotales.Docker.DockerSystemInfoResponse.LoggingDriver.init -> void
+Neotales.Docker.DockerSystemInfoResponse.MemoryTotal.get -> long
+Neotales.Docker.DockerSystemInfoResponse.MemoryTotal.init -> void
+Neotales.Docker.DockerSystemInfoResponse.Name.get -> string!
+Neotales.Docker.DockerSystemInfoResponse.Name.init -> void
+Neotales.Docker.DockerSystemInfoResponse.OperatingSystem.get -> string!
+Neotales.Docker.DockerSystemInfoResponse.OperatingSystem.init -> void
+Neotales.Docker.DockerSystemInfoResponse.OsType.get -> string!
+Neotales.Docker.DockerSystemInfoResponse.OsType.init -> void
+Neotales.Docker.DockerSystemInfoResponse.Plugins.get -> System.Text.Json.JsonElement
+Neotales.Docker.DockerSystemInfoResponse.Plugins.init -> void
+Neotales.Docker.DockerSystemInfoResponse.RegistryConfig.get -> System.Text.Json.JsonElement
+Neotales.Docker.DockerSystemInfoResponse.RegistryConfig.init -> void
+Neotales.Docker.DockerSystemInfoResponse.Runtimes.get -> System.Text.Json.JsonElement
+Neotales.Docker.DockerSystemInfoResponse.Runtimes.init -> void
+Neotales.Docker.DockerSystemInfoResponse.SecurityOptions.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Neotales.Docker.DockerSystemInfoResponse.SecurityOptions.init -> void
+Neotales.Docker.DockerSystemInfoResponse.ServerVersion.get -> string!
+Neotales.Docker.DockerSystemInfoResponse.ServerVersion.init -> void
+Neotales.Docker.DockerSystemInfoResponse.Swarm.get -> Neotales.Docker.DockerSwarmInfo?
+Neotales.Docker.DockerSystemInfoResponse.Swarm.init -> void
+Neotales.Docker.DockerTaskStatus
+Neotales.Docker.DockerTaskStatus.DockerTaskStatus() -> void
+Neotales.Docker.DockerTaskStatus.Error.get -> string?
+Neotales.Docker.DockerTaskStatus.Error.init -> void
+Neotales.Docker.DockerTaskStatus.Message.get -> string?
+Neotales.Docker.DockerTaskStatus.Message.init -> void
+Neotales.Docker.DockerTaskStatus.State.get -> string!
+Neotales.Docker.DockerTaskStatus.State.init -> void
+Neotales.Docker.DockerTaskStatus.Timestamp.get -> System.DateTimeOffset?
+Neotales.Docker.DockerTaskStatus.Timestamp.init -> void
+Neotales.Docker.DockerVersionComponent
+Neotales.Docker.DockerVersionComponent.Details.get -> System.Text.Json.JsonElement
+Neotales.Docker.DockerVersionComponent.Details.init -> void
+Neotales.Docker.DockerVersionComponent.DockerVersionComponent() -> void
+Neotales.Docker.DockerVersionComponent.Name.get -> string!
+Neotales.Docker.DockerVersionComponent.Name.init -> void
+Neotales.Docker.DockerVersionComponent.Version.get -> string!
+Neotales.Docker.DockerVersionComponent.Version.init -> void
+Neotales.Docker.DockerVersionResponse
+Neotales.Docker.DockerVersionResponse.ApiVersion.get -> string!
+Neotales.Docker.DockerVersionResponse.ApiVersion.init -> void
+Neotales.Docker.DockerVersionResponse.Architecture.get -> string!
+Neotales.Docker.DockerVersionResponse.Architecture.init -> void
+Neotales.Docker.DockerVersionResponse.BuildTime.get -> string!
+Neotales.Docker.DockerVersionResponse.BuildTime.init -> void
+Neotales.Docker.DockerVersionResponse.Components.get -> System.Collections.Generic.IReadOnlyList<Neotales.Docker.DockerVersionComponent!>!
+Neotales.Docker.DockerVersionResponse.Components.init -> void
+Neotales.Docker.DockerVersionResponse.DockerVersionResponse() -> void
+Neotales.Docker.DockerVersionResponse.GitCommit.get -> string!
+Neotales.Docker.DockerVersionResponse.GitCommit.init -> void
+Neotales.Docker.DockerVersionResponse.GoVersion.get -> string!
+Neotales.Docker.DockerVersionResponse.GoVersion.init -> void
+Neotales.Docker.DockerVersionResponse.KernelVersion.get -> string!
+Neotales.Docker.DockerVersionResponse.KernelVersion.init -> void
+Neotales.Docker.DockerVersionResponse.MinimumApiVersion.get -> string?
+Neotales.Docker.DockerVersionResponse.MinimumApiVersion.init -> void
+Neotales.Docker.DockerVersionResponse.OperatingSystem.get -> string!
+Neotales.Docker.DockerVersionResponse.OperatingSystem.init -> void
+Neotales.Docker.DockerVersionResponse.Version.get -> string!
+Neotales.Docker.DockerVersionResponse.Version.init -> void
+Neotales.Docker.ExecCreateParameters
+Neotales.Docker.ExecCreateParameters.AttachStandardError.get -> bool?
+Neotales.Docker.ExecCreateParameters.AttachStandardError.init -> void
+Neotales.Docker.ExecCreateParameters.AttachStandardInput.get -> bool?
+Neotales.Docker.ExecCreateParameters.AttachStandardInput.init -> void
+Neotales.Docker.ExecCreateParameters.AttachStandardOutput.get -> bool?
+Neotales.Docker.ExecCreateParameters.AttachStandardOutput.init -> void
+Neotales.Docker.ExecCreateParameters.Command.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Neotales.Docker.ExecCreateParameters.Command.init -> void
+Neotales.Docker.ExecCreateParameters.ExecCreateParameters() -> void
+Neotales.Docker.ExecCreateParameters.Tty.get -> bool?
+Neotales.Docker.ExecCreateParameters.Tty.init -> void
+Neotales.Docker.ExecCreateParameters.User.get -> string?
+Neotales.Docker.ExecCreateParameters.User.init -> void
+Neotales.Docker.ExecCreateParameters.WorkingDirectory.get -> string?
+Neotales.Docker.ExecCreateParameters.WorkingDirectory.init -> void
+Neotales.Docker.ExecCreateResponse
+Neotales.Docker.ExecCreateResponse.ExecCreateResponse() -> void
+Neotales.Docker.ExecCreateResponse.Id.get -> string!
+Neotales.Docker.ExecCreateResponse.Id.init -> void
+Neotales.Docker.ExecInspectResponse
+Neotales.Docker.ExecInspectResponse.ExecInspectResponse() -> void
+Neotales.Docker.ExecInspectResponse.ExitCode.get -> long
+Neotales.Docker.ExecInspectResponse.ExitCode.init -> void
+Neotales.Docker.ExecInspectResponse.Id.get -> string!
+Neotales.Docker.ExecInspectResponse.Id.init -> void
+Neotales.Docker.ExecInspectResponse.Running.get -> bool
+Neotales.Docker.ExecInspectResponse.Running.init -> void
+Neotales.Docker.ExecStartParameters
+Neotales.Docker.ExecStartParameters.Detach.get -> bool?
+Neotales.Docker.ExecStartParameters.Detach.init -> void
+Neotales.Docker.ExecStartParameters.ExecStartParameters() -> void
+Neotales.Docker.ExecStartParameters.Tty.get -> bool?
+Neotales.Docker.ExecStartParameters.Tty.init -> void
+Neotales.Docker.IConfigOperations
+Neotales.Docker.IConfigOperations.CreateConfigAsync(Neotales.Docker.ConfigCreateParameters! parameters, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Neotales.Docker.ConfigCreateResponse!>!
+Neotales.Docker.IConfigOperations.InspectConfigAsync(string! id, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Neotales.Docker.ConfigResponse!>!
+Neotales.Docker.IConfigOperations.ListConfigsAsync(Neotales.Docker.ConfigListParameters? parameters = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IList<Neotales.Docker.ConfigResponse!>!>!
+Neotales.Docker.IConfigOperations.RemoveConfigAsync(string! id, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Neotales.Docker.IConfigOperations.UpdateConfigAsync(string! id, long version, Neotales.Docker.ConfigCreateParameters! parameters, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Neotales.Docker.IContainerOperations
+Neotales.Docker.IContainerOperations.AttachContainerAsync(string! id, Neotales.Docker.ContainerAttachParameters! parameters, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Neotales.Docker.DockerAttachment!>!
+Neotales.Docker.IContainerOperations.CreateCheckpointAsync(string! id, Neotales.Docker.ContainerCheckpointCreateParameters! parameters, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Neotales.Docker.IContainerOperations.CreateContainerAsync(Neotales.Docker.CreateContainerParameters! parameters, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Neotales.Docker.CreateContainerResponse!>!
+Neotales.Docker.IContainerOperations.ExportContainerAsync(string! id, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.IO.Stream!>!
+Neotales.Docker.IContainerOperations.ExtractArchiveAsync(string! id, Neotales.Docker.ContainerArchiveExtractParameters! parameters, System.IO.Stream! archive, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Neotales.Docker.IContainerOperations.GetArchiveAsync(string! id, Neotales.Docker.ContainerArchiveParameters! parameters, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Neotales.Docker.ContainerArchiveResponse!>!
+Neotales.Docker.IContainerOperations.GetChangesAsync(string! id, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IList<Neotales.Docker.ContainerFileSystemChangeResponse!>!>!
+Neotales.Docker.IContainerOperations.GetLogsAsync(string! id, Neotales.Docker.ContainerLogsParameters! parameters, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<Neotales.Docker.ContainerLogFrame!>!
+Neotales.Docker.IContainerOperations.GetStatsAsync(string! id, Neotales.Docker.ContainerStatsParameters? parameters = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<Neotales.Docker.ContainerStatsResponse!>!
+Neotales.Docker.IContainerOperations.InspectArchiveAsync(string! id, Neotales.Docker.ContainerArchiveParameters! parameters, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Neotales.Docker.ContainerPathStatResponse!>!
+Neotales.Docker.IContainerOperations.InspectContainerAsync(string! id, Neotales.Docker.ContainerInspectParameters? parameters = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Neotales.Docker.ContainerInspectResponse!>!
+Neotales.Docker.IContainerOperations.KillContainerAsync(string! id, Neotales.Docker.ContainerKillParameters? parameters = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Neotales.Docker.IContainerOperations.ListCheckpointsAsync(string! id, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IList<Neotales.Docker.ContainerCheckpointResponse!>!>!
+Neotales.Docker.IContainerOperations.ListContainersAsync(Neotales.Docker.ContainersListParameters! parameters, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IList<Neotales.Docker.ContainerListResponse!>!>!
+Neotales.Docker.IContainerOperations.ListProcessesAsync(string! id, Neotales.Docker.ContainerProcessesParameters? parameters = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Neotales.Docker.ContainerProcessesResponse!>!
+Neotales.Docker.IContainerOperations.PauseContainerAsync(string! id, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
+Neotales.Docker.IContainerOperations.PruneContainersAsync(Neotales.Docker.ContainerPruneParameters? parameters = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Neotales.Docker.ContainerPruneResponse!>!
+Neotales.Docker.IContainerOperations.RemoveCheckpointAsync(string! id, string! checkpointId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Neotales.Docker.IContainerOperations.RemoveContainerAsync(string! id, Neotales.Docker.ContainerRemoveParameters! parameters, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Neotales.Docker.IContainerOperations.RenameContainerAsync(string! id, string! name, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Neotales.Docker.IContainerOperations.ResizeTtyAsync(string! id, Neotales.Docker.ContainerResizeParameters! parameters, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Neotales.Docker.IContainerOperations.RestartContainerAsync(string! id, Neotales.Docker.ContainerRestartParameters? parameters = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
+Neotales.Docker.IContainerOperations.StartContainerAsync(string! id, Neotales.Docker.ContainerStartParameters? parameters = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
+Neotales.Docker.IContainerOperations.StopContainerAsync(string! id, Neotales.Docker.ContainerStopParameters! parameters, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
+Neotales.Docker.IContainerOperations.UnpauseContainerAsync(string! id, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
+Neotales.Docker.IContainerOperations.UpdateContainerAsync(string! id, Neotales.Docker.ContainerUpdateParameters! parameters, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Neotales.Docker.ContainerUpdateResponse!>!
+Neotales.Docker.IContainerOperations.WaitContainerAsync(string! id, Neotales.Docker.ContainerWaitParameters? parameters = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Neotales.Docker.ContainerWaitResponse!>!
+Neotales.Docker.IDistributionOperations
+Neotales.Docker.IDistributionOperations.InspectImageAsync(string! name, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Neotales.Docker.DistributionInspectResponse!>!
+Neotales.Docker.IExecOperations
+Neotales.Docker.IExecOperations.CreateExecAsync(string! containerId, Neotales.Docker.ExecCreateParameters! parameters, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Neotales.Docker.ExecCreateResponse!>!
+Neotales.Docker.IExecOperations.InspectExecAsync(string! id, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Neotales.Docker.ExecInspectResponse!>!
+Neotales.Docker.IExecOperations.ResizeExecTtyAsync(string! id, Neotales.Docker.ContainerResizeParameters! parameters, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Neotales.Docker.IExecOperations.StartExecAsync(string! id, Neotales.Docker.ExecStartParameters? parameters = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<Neotales.Docker.ContainerLogFrame!>!
+Neotales.Docker.IExecOperations.StartExecInteractiveAsync(string! id, Neotales.Docker.ExecStartParameters? parameters = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Neotales.Docker.DockerAttachment!>!
+Neotales.Docker.IImageOperations
+Neotales.Docker.IImageOperations.BuildImageAsync(System.IO.Stream! context, Neotales.Docker.ImageBuildParameters! parameters, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<Neotales.Docker.ImageBuildResponse!>!
+Neotales.Docker.IImageOperations.CommitContainerChangesAsync(Neotales.Docker.ImageCommitParameters! parameters, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Neotales.Docker.ImageCommitResponse!>!
+Neotales.Docker.IImageOperations.DeleteImageAsync(string! name, Neotales.Docker.ImageDeleteParameters! parameters, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IList<Neotales.Docker.ImageDeleteResponse!>!>!
+Neotales.Docker.IImageOperations.GetImageHistoryAsync(string! name, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IList<Neotales.Docker.ImageHistoryResponse!>!>!
+Neotales.Docker.IImageOperations.ImportImageAsync(Neotales.Docker.ImageImportParameters! parameters, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<Neotales.Docker.ImagePullResponse!>!
+Neotales.Docker.IImageOperations.InspectImageAsync(string! name, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Neotales.Docker.ImageInspectResponse!>!
+Neotales.Docker.IImageOperations.ListImagesAsync(Neotales.Docker.ImagesListParameters! parameters, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IList<Neotales.Docker.ImagesListResponse!>!>!
+Neotales.Docker.IImageOperations.LoadImageAsync(System.IO.Stream! archive, Neotales.Docker.ImageLoadParameters! parameters, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<Neotales.Docker.ImageLoadResponse!>!
+Neotales.Docker.IImageOperations.PruneImagesAsync(Neotales.Docker.ImagePruneParameters? parameters = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Neotales.Docker.ImagePruneResponse!>!
+Neotales.Docker.IImageOperations.PullImageAsync(Neotales.Docker.ImagePullParameters! parameters, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<Neotales.Docker.ImagePullResponse!>!
+Neotales.Docker.IImageOperations.PushImageAsync(string! name, Neotales.Docker.ImagePushParameters? parameters = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<Neotales.Docker.ImagePullResponse!>!
+Neotales.Docker.IImageOperations.SaveImagesAsync(Neotales.Docker.ImageSaveParameters! parameters, System.IO.Stream! destination, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Neotales.Docker.IImageOperations.SearchImagesAsync(Neotales.Docker.ImagesSearchParameters! parameters, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IList<Neotales.Docker.ImageSearchResponse!>!>!
+Neotales.Docker.IImageOperations.TagImageAsync(string! name, Neotales.Docker.ImageTagParameters! parameters, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Neotales.Docker.IInspectOperations
+Neotales.Docker.IInspectOperations.InspectAsync(string! id, Neotales.Docker.DockerInspectObjectType objectType, Neotales.Docker.DockerInspectParameters? parameters = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Neotales.Docker.DockerInspectResponse!>!
+Neotales.Docker.ImageBuildParameters
+Neotales.Docker.ImageBuildParameters.BuildArguments.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>?
+Neotales.Docker.ImageBuildParameters.BuildArguments.init -> void
+Neotales.Docker.ImageBuildParameters.CacheFrom.get -> System.Collections.Generic.IReadOnlyList<string!>?
+Neotales.Docker.ImageBuildParameters.CacheFrom.init -> void
+Neotales.Docker.ImageBuildParameters.Dockerfile.get -> string?
+Neotales.Docker.ImageBuildParameters.Dockerfile.init -> void
+Neotales.Docker.ImageBuildParameters.ForceRemoveIntermediateContainers.get -> bool?
+Neotales.Docker.ImageBuildParameters.ForceRemoveIntermediateContainers.init -> void
+Neotales.Docker.ImageBuildParameters.ImageBuildParameters() -> void
+Neotales.Docker.ImageBuildParameters.Labels.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>?
+Neotales.Docker.ImageBuildParameters.Labels.init -> void
+Neotales.Docker.ImageBuildParameters.NoCache.get -> bool?
+Neotales.Docker.ImageBuildParameters.NoCache.init -> void
+Neotales.Docker.ImageBuildParameters.Platform.get -> string?
+Neotales.Docker.ImageBuildParameters.Platform.init -> void
+Neotales.Docker.ImageBuildParameters.Pull.get -> bool?
+Neotales.Docker.ImageBuildParameters.Pull.init -> void
+Neotales.Docker.ImageBuildParameters.Quiet.get -> bool?
+Neotales.Docker.ImageBuildParameters.Quiet.init -> void
+Neotales.Docker.ImageBuildParameters.RegistryCredentials.get -> System.Collections.Generic.IReadOnlyDictionary<string!, Neotales.Docker.RegistryAuthentication!>?
+Neotales.Docker.ImageBuildParameters.RegistryCredentials.init -> void
+Neotales.Docker.ImageBuildParameters.RemoveIntermediateContainers.get -> bool?
+Neotales.Docker.ImageBuildParameters.RemoveIntermediateContainers.init -> void
+Neotales.Docker.ImageBuildParameters.Tag.get -> string?
+Neotales.Docker.ImageBuildParameters.Tag.init -> void
+Neotales.Docker.ImageBuildParameters.Target.get -> string?
+Neotales.Docker.ImageBuildParameters.Target.init -> void
+Neotales.Docker.ImageBuildResponse
+Neotales.Docker.ImageBuildResponse.Error.get -> string?
+Neotales.Docker.ImageBuildResponse.Error.init -> void
+Neotales.Docker.ImageBuildResponse.ImageBuildResponse() -> void
+Neotales.Docker.ImageBuildResponse.Status.get -> string?
+Neotales.Docker.ImageBuildResponse.Status.init -> void
+Neotales.Docker.ImageBuildResponse.Stream.get -> string?
+Neotales.Docker.ImageBuildResponse.Stream.init -> void
+Neotales.Docker.ImageCommitConfiguration
+Neotales.Docker.ImageCommitConfiguration.Command.get -> System.Collections.Generic.IReadOnlyList<string!>?
+Neotales.Docker.ImageCommitConfiguration.Command.init -> void
+Neotales.Docker.ImageCommitConfiguration.Environment.get -> System.Collections.Generic.IReadOnlyList<string!>?
+Neotales.Docker.ImageCommitConfiguration.Environment.init -> void
+Neotales.Docker.ImageCommitConfiguration.ImageCommitConfiguration() -> void
+Neotales.Docker.ImageCommitParameters
+Neotales.Docker.ImageCommitParameters.Configuration.get -> Neotales.Docker.ImageCommitConfiguration?
+Neotales.Docker.ImageCommitParameters.Configuration.init -> void
+Neotales.Docker.ImageCommitParameters.Container.get -> string!
+Neotales.Docker.ImageCommitParameters.Container.init -> void
+Neotales.Docker.ImageCommitParameters.ImageCommitParameters() -> void
+Neotales.Docker.ImageCommitParameters.Pause.get -> bool?
+Neotales.Docker.ImageCommitParameters.Pause.init -> void
+Neotales.Docker.ImageCommitParameters.Repository.get -> string?
+Neotales.Docker.ImageCommitParameters.Repository.init -> void
+Neotales.Docker.ImageCommitParameters.Tag.get -> string?
+Neotales.Docker.ImageCommitParameters.Tag.init -> void
+Neotales.Docker.ImageCommitResponse
+Neotales.Docker.ImageCommitResponse.Id.get -> string!
+Neotales.Docker.ImageCommitResponse.Id.init -> void
+Neotales.Docker.ImageCommitResponse.ImageCommitResponse() -> void
+Neotales.Docker.ImageDeleteParameters
+Neotales.Docker.ImageDeleteParameters.Force.get -> bool?
+Neotales.Docker.ImageDeleteParameters.Force.init -> void
+Neotales.Docker.ImageDeleteParameters.ImageDeleteParameters() -> void
+Neotales.Docker.ImageDeleteParameters.NoPrune.get -> bool?
+Neotales.Docker.ImageDeleteParameters.NoPrune.init -> void
+Neotales.Docker.ImageDeleteResponse
+Neotales.Docker.ImageDeleteResponse.Deleted.get -> string?
+Neotales.Docker.ImageDeleteResponse.Deleted.init -> void
+Neotales.Docker.ImageDeleteResponse.ImageDeleteResponse() -> void
+Neotales.Docker.ImageDeleteResponse.Untagged.get -> string?
+Neotales.Docker.ImageDeleteResponse.Untagged.init -> void
+Neotales.Docker.ImageHistoryResponse
+Neotales.Docker.ImageHistoryResponse.Comment.get -> string!
+Neotales.Docker.ImageHistoryResponse.Comment.init -> void
+Neotales.Docker.ImageHistoryResponse.Created.get -> long
+Neotales.Docker.ImageHistoryResponse.Created.init -> void
+Neotales.Docker.ImageHistoryResponse.CreatedBy.get -> string!
+Neotales.Docker.ImageHistoryResponse.CreatedBy.init -> void
+Neotales.Docker.ImageHistoryResponse.Id.get -> string!
+Neotales.Docker.ImageHistoryResponse.Id.init -> void
+Neotales.Docker.ImageHistoryResponse.ImageHistoryResponse() -> void
+Neotales.Docker.ImageHistoryResponse.Size.get -> long
+Neotales.Docker.ImageHistoryResponse.Size.init -> void
+Neotales.Docker.ImageImportParameters
+Neotales.Docker.ImageImportParameters.ImageImportParameters() -> void
+Neotales.Docker.ImageImportParameters.Repository.get -> string?
+Neotales.Docker.ImageImportParameters.Repository.init -> void
+Neotales.Docker.ImageImportParameters.Source.get -> string!
+Neotales.Docker.ImageImportParameters.Source.init -> void
+Neotales.Docker.ImageImportParameters.Tag.get -> string?
+Neotales.Docker.ImageImportParameters.Tag.init -> void
+Neotales.Docker.ImageInspectResponse
+Neotales.Docker.ImageInspectResponse.Created.get -> System.DateTimeOffset?
+Neotales.Docker.ImageInspectResponse.Created.init -> void
+Neotales.Docker.ImageInspectResponse.Id.get -> string!
+Neotales.Docker.ImageInspectResponse.Id.init -> void
+Neotales.Docker.ImageInspectResponse.ImageInspectResponse() -> void
+Neotales.Docker.ImageInspectResponse.RepositoryTags.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Neotales.Docker.ImageInspectResponse.RepositoryTags.init -> void
+Neotales.Docker.ImageInspectResponse.Size.get -> long
+Neotales.Docker.ImageInspectResponse.Size.init -> void
+Neotales.Docker.ImageLoadParameters
+Neotales.Docker.ImageLoadParameters.ImageLoadParameters() -> void
+Neotales.Docker.ImageLoadParameters.Quiet.get -> bool?
+Neotales.Docker.ImageLoadParameters.Quiet.init -> void
+Neotales.Docker.ImageLoadResponse
+Neotales.Docker.ImageLoadResponse.Error.get -> string?
+Neotales.Docker.ImageLoadResponse.Error.init -> void
+Neotales.Docker.ImageLoadResponse.ImageLoadResponse() -> void
+Neotales.Docker.ImageLoadResponse.Stream.get -> string?
+Neotales.Docker.ImageLoadResponse.Stream.init -> void
+Neotales.Docker.ImagePruneParameters
+Neotales.Docker.ImagePruneParameters.Filters.get -> System.Collections.Generic.IReadOnlyDictionary<string!, System.Collections.Generic.IReadOnlyList<string!>!>?
+Neotales.Docker.ImagePruneParameters.Filters.init -> void
+Neotales.Docker.ImagePruneParameters.ImagePruneParameters() -> void
+Neotales.Docker.ImagePruneResponse
+Neotales.Docker.ImagePruneResponse.ImagePruneResponse() -> void
+Neotales.Docker.ImagePruneResponse.ImagesDeleted.get -> System.Collections.Generic.IReadOnlyList<Neotales.Docker.ImageDeleteResponse!>!
+Neotales.Docker.ImagePruneResponse.ImagesDeleted.init -> void
+Neotales.Docker.ImagePruneResponse.SpaceReclaimed.get -> long
+Neotales.Docker.ImagePruneResponse.SpaceReclaimed.init -> void
+Neotales.Docker.ImagePullParameters
+Neotales.Docker.ImagePullParameters.Authentication.get -> Neotales.Docker.RegistryAuthentication?
+Neotales.Docker.ImagePullParameters.Authentication.init -> void
+Neotales.Docker.ImagePullParameters.FromImage.get -> string?
+Neotales.Docker.ImagePullParameters.FromImage.init -> void
+Neotales.Docker.ImagePullParameters.ImagePullParameters() -> void
+Neotales.Docker.ImagePullParameters.Platform.get -> string?
+Neotales.Docker.ImagePullParameters.Platform.init -> void
+Neotales.Docker.ImagePullParameters.Tag.get -> string?
+Neotales.Docker.ImagePullParameters.Tag.init -> void
+Neotales.Docker.ImagePullResponse
+Neotales.Docker.ImagePullResponse.Error.get -> string?
+Neotales.Docker.ImagePullResponse.Error.init -> void
+Neotales.Docker.ImagePullResponse.Id.get -> string?
+Neotales.Docker.ImagePullResponse.Id.init -> void
+Neotales.Docker.ImagePullResponse.ImagePullResponse() -> void
+Neotales.Docker.ImagePullResponse.Progress.get -> string?
+Neotales.Docker.ImagePullResponse.Progress.init -> void
+Neotales.Docker.ImagePullResponse.Status.get -> string?
+Neotales.Docker.ImagePullResponse.Status.init -> void
+Neotales.Docker.ImagePushParameters
+Neotales.Docker.ImagePushParameters.Authentication.get -> Neotales.Docker.RegistryAuthentication?
+Neotales.Docker.ImagePushParameters.Authentication.init -> void
+Neotales.Docker.ImagePushParameters.ImagePushParameters() -> void
+Neotales.Docker.ImagePushParameters.Tag.get -> string?
+Neotales.Docker.ImagePushParameters.Tag.init -> void
+Neotales.Docker.ImageSaveParameters
+Neotales.Docker.ImageSaveParameters.ImageSaveParameters() -> void
+Neotales.Docker.ImageSaveParameters.Names.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Neotales.Docker.ImageSaveParameters.Names.init -> void
+Neotales.Docker.ImageSaveParameters.Platform.get -> string?
+Neotales.Docker.ImageSaveParameters.Platform.init -> void
+Neotales.Docker.ImageSearchResponse
+Neotales.Docker.ImageSearchResponse.Description.get -> string!
+Neotales.Docker.ImageSearchResponse.Description.init -> void
+Neotales.Docker.ImageSearchResponse.ImageSearchResponse() -> void
+Neotales.Docker.ImageSearchResponse.IsAutomated.get -> bool
+Neotales.Docker.ImageSearchResponse.IsAutomated.init -> void
+Neotales.Docker.ImageSearchResponse.IsOfficial.get -> bool
+Neotales.Docker.ImageSearchResponse.IsOfficial.init -> void
+Neotales.Docker.ImageSearchResponse.Name.get -> string!
+Neotales.Docker.ImageSearchResponse.Name.init -> void
+Neotales.Docker.ImageSearchResponse.StarCount.get -> long
+Neotales.Docker.ImageSearchResponse.StarCount.init -> void
+Neotales.Docker.ImagesListParameters
+Neotales.Docker.ImagesListParameters.All.get -> bool?
+Neotales.Docker.ImagesListParameters.All.init -> void
+Neotales.Docker.ImagesListParameters.Digests.get -> bool?
+Neotales.Docker.ImagesListParameters.Digests.init -> void
+Neotales.Docker.ImagesListParameters.Filters.get -> System.Collections.Generic.IReadOnlyDictionary<string!, System.Collections.Generic.IReadOnlyList<string!>!>?
+Neotales.Docker.ImagesListParameters.Filters.init -> void
+Neotales.Docker.ImagesListParameters.ImagesListParameters() -> void
+Neotales.Docker.ImagesListParameters.Manifests.get -> bool?
+Neotales.Docker.ImagesListParameters.Manifests.init -> void
+Neotales.Docker.ImagesListParameters.SharedSize.get -> bool?
+Neotales.Docker.ImagesListParameters.SharedSize.init -> void
+Neotales.Docker.ImagesListResponse
+Neotales.Docker.ImagesListResponse.Containers.get -> long
+Neotales.Docker.ImagesListResponse.Containers.init -> void
+Neotales.Docker.ImagesListResponse.Created.get -> long
+Neotales.Docker.ImagesListResponse.Created.init -> void
+Neotales.Docker.ImagesListResponse.Id.get -> string!
+Neotales.Docker.ImagesListResponse.Id.init -> void
+Neotales.Docker.ImagesListResponse.ImagesListResponse() -> void
+Neotales.Docker.ImagesListResponse.Labels.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+Neotales.Docker.ImagesListResponse.Labels.init -> void
+Neotales.Docker.ImagesListResponse.ParentId.get -> string!
+Neotales.Docker.ImagesListResponse.ParentId.init -> void
+Neotales.Docker.ImagesListResponse.RepositoryDigests.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Neotales.Docker.ImagesListResponse.RepositoryDigests.init -> void
+Neotales.Docker.ImagesListResponse.RepositoryTags.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Neotales.Docker.ImagesListResponse.RepositoryTags.init -> void
+Neotales.Docker.ImagesListResponse.SharedSize.get -> long
+Neotales.Docker.ImagesListResponse.SharedSize.init -> void
+Neotales.Docker.ImagesListResponse.Size.get -> long
+Neotales.Docker.ImagesListResponse.Size.init -> void
+Neotales.Docker.ImagesSearchParameters
+Neotales.Docker.ImagesSearchParameters.ImagesSearchParameters() -> void
+Neotales.Docker.ImagesSearchParameters.Limit.get -> long?
+Neotales.Docker.ImagesSearchParameters.Limit.init -> void
+Neotales.Docker.ImagesSearchParameters.Term.get -> string?
+Neotales.Docker.ImagesSearchParameters.Term.init -> void
+Neotales.Docker.ImageTagParameters
+Neotales.Docker.ImageTagParameters.Force.get -> bool?
+Neotales.Docker.ImageTagParameters.Force.init -> void
+Neotales.Docker.ImageTagParameters.ImageTagParameters() -> void
+Neotales.Docker.ImageTagParameters.Repository.get -> string?
+Neotales.Docker.ImageTagParameters.Repository.init -> void
+Neotales.Docker.ImageTagParameters.Tag.get -> string?
+Neotales.Docker.ImageTagParameters.Tag.init -> void
+Neotales.Docker.INetworkOperations
+Neotales.Docker.INetworkOperations.ConnectNetworkAsync(string! id, Neotales.Docker.NetworkConnectParameters! parameters, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Neotales.Docker.INetworkOperations.CreateNetworkAsync(Neotales.Docker.NetworkCreateParameters! parameters, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Neotales.Docker.NetworkCreateResponse!>!
+Neotales.Docker.INetworkOperations.DisconnectNetworkAsync(string! id, Neotales.Docker.NetworkDisconnectParameters! parameters, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Neotales.Docker.INetworkOperations.InspectNetworkAsync(string! id, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Neotales.Docker.NetworkResponse!>!
+Neotales.Docker.INetworkOperations.ListNetworksAsync(Neotales.Docker.NetworkListParameters? parameters = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IList<Neotales.Docker.NetworkResponse!>!>!
+Neotales.Docker.INetworkOperations.PruneNetworksAsync(Neotales.Docker.NetworkPruneParameters? parameters = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Neotales.Docker.NetworkPruneResponse!>!
+Neotales.Docker.INetworkOperations.RemoveNetworkAsync(string! id, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Neotales.Docker.IPluginOperations
+Neotales.Docker.IPluginOperations.ConfigurePluginAsync(string! name, Neotales.Docker.PluginConfigureParameters! parameters, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Neotales.Docker.IPluginOperations.CreatePluginAsync(string! name, System.IO.Stream! archive, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Neotales.Docker.IPluginOperations.DisablePluginAsync(string! name, Neotales.Docker.PluginDisableParameters? parameters = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Neotales.Docker.IPluginOperations.EnablePluginAsync(string! name, Neotales.Docker.PluginEnableParameters? parameters = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Neotales.Docker.IPluginOperations.GetPrivilegesAsync(string! remote, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IList<Neotales.Docker.PluginPrivilege!>!>!
+Neotales.Docker.IPluginOperations.InspectPluginAsync(string! name, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Neotales.Docker.PluginResponse!>!
+Neotales.Docker.IPluginOperations.InstallPluginAsync(Neotales.Docker.PluginInstallParameters! parameters, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<Neotales.Docker.PluginProgressResponse!>!
+Neotales.Docker.IPluginOperations.ListPluginsAsync(Neotales.Docker.PluginListParameters? parameters = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IList<Neotales.Docker.PluginResponse!>!>!
+Neotales.Docker.IPluginOperations.PushPluginAsync(string! name, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Neotales.Docker.IPluginOperations.RemovePluginAsync(string! name, Neotales.Docker.PluginRemoveParameters? parameters = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Neotales.Docker.IPluginOperations.UpgradePluginAsync(string! name, Neotales.Docker.PluginUpgradeParameters! parameters, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Neotales.Docker.IRegistryCredentialProvider
+Neotales.Docker.IRegistryCredentialProvider.GetCredentialsAsync(string! serverAddress, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Neotales.Docker.RegistryAuthentication?>
+Neotales.Docker.ISecretOperations
+Neotales.Docker.ISecretOperations.CreateSecretAsync(Neotales.Docker.SecretCreateParameters! parameters, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Neotales.Docker.SecretCreateResponse!>!
+Neotales.Docker.ISecretOperations.InspectSecretAsync(string! id, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Neotales.Docker.SecretResponse!>!
+Neotales.Docker.ISecretOperations.ListSecretsAsync(Neotales.Docker.SecretListParameters? parameters = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IList<Neotales.Docker.SecretResponse!>!>!
+Neotales.Docker.ISecretOperations.RemoveSecretAsync(string! id, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Neotales.Docker.ISecretOperations.UpdateSecretAsync(string! id, long version, Neotales.Docker.SecretCreateParameters! parameters, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Neotales.Docker.ISessionOperations
+Neotales.Docker.ISessionOperations.OpenSessionAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.IO.Stream!>!
+Neotales.Docker.ISwarmOperations
+Neotales.Docker.ISwarmOperations.CreateServiceAsync(Neotales.Docker.SwarmServiceCreateParameters! parameters, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Neotales.Docker.SwarmServiceCreateResponse!>!
+Neotales.Docker.ISwarmOperations.GetServiceLogsAsync(string! id, Neotales.Docker.ContainerLogsParameters! parameters, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<Neotales.Docker.ContainerLogFrame!>!
+Neotales.Docker.ISwarmOperations.GetUnlockKeyAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Neotales.Docker.SwarmUnlockResponse!>!
+Neotales.Docker.ISwarmOperations.InitializeAsync(Neotales.Docker.SwarmInitializeParameters! parameters, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string!>!
+Neotales.Docker.ISwarmOperations.InspectAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Neotales.Docker.SwarmInspectResponse!>!
+Neotales.Docker.ISwarmOperations.InspectNodeAsync(string! id, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Neotales.Docker.SwarmNodeResponse!>!
+Neotales.Docker.ISwarmOperations.InspectServiceAsync(string! id, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Neotales.Docker.SwarmServiceResponse!>!
+Neotales.Docker.ISwarmOperations.JoinAsync(Neotales.Docker.SwarmJoinParameters! parameters, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Neotales.Docker.ISwarmOperations.LeaveAsync(Neotales.Docker.SwarmLeaveParameters? parameters = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Neotales.Docker.ISwarmOperations.ListNodesAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IList<Neotales.Docker.SwarmNodeResponse!>!>!
+Neotales.Docker.ISwarmOperations.ListServicesAsync(Neotales.Docker.SwarmServiceListParameters? parameters = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IList<Neotales.Docker.SwarmServiceResponse!>!>!
+Neotales.Docker.ISwarmOperations.RemoveNodeAsync(string! id, bool? force = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Neotales.Docker.ISwarmOperations.RemoveServiceAsync(string! id, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Neotales.Docker.ISwarmOperations.RollbackServiceAsync(string! id, long version, Neotales.Docker.SwarmServiceCreateParameters! parameters, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Neotales.Docker.SwarmServiceUpdateResponse!>!
+Neotales.Docker.ISwarmOperations.UnlockAsync(Neotales.Docker.SwarmUnlockParameters! parameters, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Neotales.Docker.ISwarmOperations.UpdateAsync(long version, Neotales.Docker.SwarmUpdateParameters! parameters, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Neotales.Docker.ISwarmOperations.UpdateNodeAsync(string! id, long version, Neotales.Docker.SwarmNodeUpdateParameters! parameters, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Neotales.Docker.ISwarmOperations.UpdateServiceAsync(string! id, long version, Neotales.Docker.SwarmServiceCreateParameters! parameters, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Neotales.Docker.SwarmServiceUpdateResponse!>!
+Neotales.Docker.ISystemOperations
+Neotales.Docker.ISystemOperations.AuthenticateRegistryAsync(Neotales.Docker.RegistryAuthentication! authentication, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Neotales.Docker.RegistryAuthenticationResponse!>!
+Neotales.Docker.ISystemOperations.GetDiskUsageAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Neotales.Docker.DockerDiskUsageResponse!>!
+Neotales.Docker.ISystemOperations.GetEventsAsync(Neotales.Docker.DockerEventsParameters? parameters = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<Neotales.Docker.DockerEventResponse!>!
+Neotales.Docker.ISystemOperations.GetSystemInfoAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Neotales.Docker.DockerSystemInfoResponse!>!
+Neotales.Docker.ISystemOperations.GetVersionAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Neotales.Docker.DockerVersionResponse!>!
+Neotales.Docker.ISystemOperations.PingAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Neotales.Docker.ISystemOperations.PruneBuildCacheAsync(Neotales.Docker.BuilderPruneParameters? parameters = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Neotales.Docker.BuilderPruneResponse!>!
+Neotales.Docker.ISystemOperations.PruneSystemAsync(Neotales.Docker.SystemPruneParameters? parameters = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Neotales.Docker.SystemPruneResponse!>!
+Neotales.Docker.ITaskOperations
+Neotales.Docker.ITaskOperations.GetTaskLogsAsync(string! id, Neotales.Docker.ContainerLogsParameters! parameters, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<Neotales.Docker.ContainerLogFrame!>!
+Neotales.Docker.ITaskOperations.InspectTaskAsync(string! id, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Neotales.Docker.TaskResponse!>!
+Neotales.Docker.ITaskOperations.ListTasksAsync(Neotales.Docker.TaskListParameters? parameters = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IList<Neotales.Docker.TaskResponse!>!>!
+Neotales.Docker.IVolumeOperations
+Neotales.Docker.IVolumeOperations.CreateVolumeAsync(Neotales.Docker.VolumeCreateParameters! parameters, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Neotales.Docker.VolumeResponse!>!
+Neotales.Docker.IVolumeOperations.InspectVolumeAsync(string! name, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Neotales.Docker.VolumeResponse!>!
+Neotales.Docker.IVolumeOperations.ListVolumesAsync(Neotales.Docker.VolumeListParameters? parameters = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Neotales.Docker.VolumeListResponse!>!
+Neotales.Docker.IVolumeOperations.PruneVolumesAsync(Neotales.Docker.VolumePruneParameters? parameters = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Neotales.Docker.VolumePruneResponse!>!
+Neotales.Docker.IVolumeOperations.RemoveVolumeAsync(string! name, bool? force = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Neotales.Docker.NetworkConnectParameters
+Neotales.Docker.NetworkConnectParameters.Container.get -> string!
+Neotales.Docker.NetworkConnectParameters.Container.init -> void
+Neotales.Docker.NetworkConnectParameters.EndpointConfiguration.get -> Neotales.Docker.NetworkEndpointConfiguration?
+Neotales.Docker.NetworkConnectParameters.EndpointConfiguration.init -> void
+Neotales.Docker.NetworkConnectParameters.NetworkConnectParameters() -> void
+Neotales.Docker.NetworkCreateParameters
+Neotales.Docker.NetworkCreateParameters.Attachable.get -> bool?
+Neotales.Docker.NetworkCreateParameters.Attachable.init -> void
+Neotales.Docker.NetworkCreateParameters.Driver.get -> string?
+Neotales.Docker.NetworkCreateParameters.Driver.init -> void
+Neotales.Docker.NetworkCreateParameters.EnableIPv4.get -> bool?
+Neotales.Docker.NetworkCreateParameters.EnableIPv4.init -> void
+Neotales.Docker.NetworkCreateParameters.EnableIPv6.get -> bool?
+Neotales.Docker.NetworkCreateParameters.EnableIPv6.init -> void
+Neotales.Docker.NetworkCreateParameters.Internal.get -> bool?
+Neotales.Docker.NetworkCreateParameters.Internal.init -> void
+Neotales.Docker.NetworkCreateParameters.Ipam.get -> Neotales.Docker.NetworkIpam?
+Neotales.Docker.NetworkCreateParameters.Ipam.init -> void
+Neotales.Docker.NetworkCreateParameters.Labels.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>?
+Neotales.Docker.NetworkCreateParameters.Labels.init -> void
+Neotales.Docker.NetworkCreateParameters.Name.get -> string!
+Neotales.Docker.NetworkCreateParameters.Name.init -> void
+Neotales.Docker.NetworkCreateParameters.NetworkCreateParameters() -> void
+Neotales.Docker.NetworkCreateParameters.Options.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>?
+Neotales.Docker.NetworkCreateParameters.Options.init -> void
+Neotales.Docker.NetworkCreateResponse
+Neotales.Docker.NetworkCreateResponse.Id.get -> string!
+Neotales.Docker.NetworkCreateResponse.Id.init -> void
+Neotales.Docker.NetworkCreateResponse.NetworkCreateResponse() -> void
+Neotales.Docker.NetworkCreateResponse.Warning.get -> string?
+Neotales.Docker.NetworkCreateResponse.Warning.init -> void
+Neotales.Docker.NetworkDisconnectParameters
+Neotales.Docker.NetworkDisconnectParameters.Container.get -> string!
+Neotales.Docker.NetworkDisconnectParameters.Container.init -> void
+Neotales.Docker.NetworkDisconnectParameters.Force.get -> bool?
+Neotales.Docker.NetworkDisconnectParameters.Force.init -> void
+Neotales.Docker.NetworkDisconnectParameters.NetworkDisconnectParameters() -> void
+Neotales.Docker.NetworkEndpointConfiguration
+Neotales.Docker.NetworkEndpointConfiguration.Aliases.get -> System.Collections.Generic.IReadOnlyList<string!>?
+Neotales.Docker.NetworkEndpointConfiguration.Aliases.init -> void
+Neotales.Docker.NetworkEndpointConfiguration.Ipv4Address.get -> string?
+Neotales.Docker.NetworkEndpointConfiguration.Ipv4Address.init -> void
+Neotales.Docker.NetworkEndpointConfiguration.Ipv6Address.get -> string?
+Neotales.Docker.NetworkEndpointConfiguration.Ipv6Address.init -> void
+Neotales.Docker.NetworkEndpointConfiguration.NetworkEndpointConfiguration() -> void
+Neotales.Docker.NetworkIpam
+Neotales.Docker.NetworkIpam.Config.get -> System.Collections.Generic.IReadOnlyList<Neotales.Docker.NetworkIpamPool!>?
+Neotales.Docker.NetworkIpam.Config.init -> void
+Neotales.Docker.NetworkIpam.Driver.get -> string?
+Neotales.Docker.NetworkIpam.Driver.init -> void
+Neotales.Docker.NetworkIpam.NetworkIpam() -> void
+Neotales.Docker.NetworkIpam.Options.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>?
+Neotales.Docker.NetworkIpam.Options.init -> void
+Neotales.Docker.NetworkIpamPool
+Neotales.Docker.NetworkIpamPool.AuxiliaryAddresses.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>?
+Neotales.Docker.NetworkIpamPool.AuxiliaryAddresses.init -> void
+Neotales.Docker.NetworkIpamPool.Gateway.get -> string?
+Neotales.Docker.NetworkIpamPool.Gateway.init -> void
+Neotales.Docker.NetworkIpamPool.IpRange.get -> string?
+Neotales.Docker.NetworkIpamPool.IpRange.init -> void
+Neotales.Docker.NetworkIpamPool.NetworkIpamPool() -> void
+Neotales.Docker.NetworkIpamPool.Subnet.get -> string?
+Neotales.Docker.NetworkIpamPool.Subnet.init -> void
+Neotales.Docker.NetworkListParameters
+Neotales.Docker.NetworkListParameters.Filters.get -> System.Collections.Generic.IReadOnlyDictionary<string!, System.Collections.Generic.IReadOnlyList<string!>!>?
+Neotales.Docker.NetworkListParameters.Filters.init -> void
+Neotales.Docker.NetworkListParameters.NetworkListParameters() -> void
+Neotales.Docker.NetworkPruneParameters
+Neotales.Docker.NetworkPruneParameters.Filters.get -> System.Collections.Generic.IReadOnlyDictionary<string!, System.Collections.Generic.IReadOnlyList<string!>!>?
+Neotales.Docker.NetworkPruneParameters.Filters.init -> void
+Neotales.Docker.NetworkPruneParameters.NetworkPruneParameters() -> void
+Neotales.Docker.NetworkPruneResponse
+Neotales.Docker.NetworkPruneResponse.NetworkPruneResponse() -> void
+Neotales.Docker.NetworkPruneResponse.NetworksDeleted.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Neotales.Docker.NetworkPruneResponse.NetworksDeleted.init -> void
+Neotales.Docker.NetworkResponse
+Neotales.Docker.NetworkResponse.Driver.get -> string!
+Neotales.Docker.NetworkResponse.Driver.init -> void
+Neotales.Docker.NetworkResponse.Id.get -> string!
+Neotales.Docker.NetworkResponse.Id.init -> void
+Neotales.Docker.NetworkResponse.Labels.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>?
+Neotales.Docker.NetworkResponse.Labels.init -> void
+Neotales.Docker.NetworkResponse.Name.get -> string!
+Neotales.Docker.NetworkResponse.Name.init -> void
+Neotales.Docker.NetworkResponse.NetworkResponse() -> void
+Neotales.Docker.NetworkResponse.Scope.get -> string!
+Neotales.Docker.NetworkResponse.Scope.init -> void
+Neotales.Docker.PluginConfig
+Neotales.Docker.PluginConfig.Description.get -> string?
+Neotales.Docker.PluginConfig.Description.init -> void
+Neotales.Docker.PluginConfig.PluginConfig() -> void
+Neotales.Docker.PluginConfigureParameters
+Neotales.Docker.PluginConfigureParameters.Arguments.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Neotales.Docker.PluginConfigureParameters.Arguments.init -> void
+Neotales.Docker.PluginConfigureParameters.PluginConfigureParameters() -> void
+Neotales.Docker.PluginDisableParameters
+Neotales.Docker.PluginDisableParameters.Force.get -> bool?
+Neotales.Docker.PluginDisableParameters.Force.init -> void
+Neotales.Docker.PluginDisableParameters.PluginDisableParameters() -> void
+Neotales.Docker.PluginEnableParameters
+Neotales.Docker.PluginEnableParameters.PluginEnableParameters() -> void
+Neotales.Docker.PluginEnableParameters.Timeout.get -> long?
+Neotales.Docker.PluginEnableParameters.Timeout.init -> void
+Neotales.Docker.PluginInstallParameters
+Neotales.Docker.PluginInstallParameters.Name.get -> string?
+Neotales.Docker.PluginInstallParameters.Name.init -> void
+Neotales.Docker.PluginInstallParameters.PluginInstallParameters() -> void
+Neotales.Docker.PluginInstallParameters.Privileges.get -> System.Collections.Generic.IReadOnlyList<Neotales.Docker.PluginPrivilege!>!
+Neotales.Docker.PluginInstallParameters.Privileges.init -> void
+Neotales.Docker.PluginInstallParameters.Remote.get -> string!
+Neotales.Docker.PluginInstallParameters.Remote.init -> void
+Neotales.Docker.PluginListParameters
+Neotales.Docker.PluginListParameters.Filters.get -> System.Collections.Generic.IReadOnlyDictionary<string!, System.Collections.Generic.IReadOnlyList<string!>!>?
+Neotales.Docker.PluginListParameters.Filters.init -> void
+Neotales.Docker.PluginListParameters.PluginListParameters() -> void
+Neotales.Docker.PluginPrivilege
+Neotales.Docker.PluginPrivilege.Description.get -> string?
+Neotales.Docker.PluginPrivilege.Description.init -> void
+Neotales.Docker.PluginPrivilege.Name.get -> string!
+Neotales.Docker.PluginPrivilege.Name.init -> void
+Neotales.Docker.PluginPrivilege.PluginPrivilege() -> void
+Neotales.Docker.PluginPrivilege.Values.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Neotales.Docker.PluginPrivilege.Values.init -> void
+Neotales.Docker.PluginProgressResponse
+Neotales.Docker.PluginProgressResponse.Error.get -> string?
+Neotales.Docker.PluginProgressResponse.Error.init -> void
+Neotales.Docker.PluginProgressResponse.PluginProgressResponse() -> void
+Neotales.Docker.PluginProgressResponse.Status.get -> string?
+Neotales.Docker.PluginProgressResponse.Status.init -> void
+Neotales.Docker.PluginRemoveParameters
+Neotales.Docker.PluginRemoveParameters.Force.get -> bool?
+Neotales.Docker.PluginRemoveParameters.Force.init -> void
+Neotales.Docker.PluginRemoveParameters.PluginRemoveParameters() -> void
+Neotales.Docker.PluginResponse
+Neotales.Docker.PluginResponse.Config.get -> Neotales.Docker.PluginConfig?
+Neotales.Docker.PluginResponse.Config.init -> void
+Neotales.Docker.PluginResponse.Enabled.get -> bool
+Neotales.Docker.PluginResponse.Enabled.init -> void
+Neotales.Docker.PluginResponse.Id.get -> string!
+Neotales.Docker.PluginResponse.Id.init -> void
+Neotales.Docker.PluginResponse.Name.get -> string!
+Neotales.Docker.PluginResponse.Name.init -> void
+Neotales.Docker.PluginResponse.PluginResponse() -> void
+Neotales.Docker.PluginUpgradeParameters
+Neotales.Docker.PluginUpgradeParameters.PluginUpgradeParameters() -> void
+Neotales.Docker.PluginUpgradeParameters.Privileges.get -> System.Collections.Generic.IReadOnlyList<Neotales.Docker.PluginPrivilege!>!
+Neotales.Docker.PluginUpgradeParameters.Privileges.init -> void
+Neotales.Docker.PluginUpgradeParameters.Remote.get -> string!
+Neotales.Docker.PluginUpgradeParameters.Remote.init -> void
+Neotales.Docker.RegistryAuthentication
+Neotales.Docker.RegistryAuthentication.IdentityToken.get -> string?
+Neotales.Docker.RegistryAuthentication.IdentityToken.init -> void
+Neotales.Docker.RegistryAuthentication.Password.get -> string?
+Neotales.Docker.RegistryAuthentication.Password.init -> void
+Neotales.Docker.RegistryAuthentication.RegistryAuthentication() -> void
+Neotales.Docker.RegistryAuthentication.RegistryToken.get -> string?
+Neotales.Docker.RegistryAuthentication.RegistryToken.init -> void
+Neotales.Docker.RegistryAuthentication.ServerAddress.get -> string?
+Neotales.Docker.RegistryAuthentication.ServerAddress.init -> void
+Neotales.Docker.RegistryAuthentication.Username.get -> string?
+Neotales.Docker.RegistryAuthentication.Username.init -> void
+Neotales.Docker.RegistryAuthenticationResponse
+Neotales.Docker.RegistryAuthenticationResponse.IdentityToken.get -> string?
+Neotales.Docker.RegistryAuthenticationResponse.IdentityToken.init -> void
+Neotales.Docker.RegistryAuthenticationResponse.RegistryAuthenticationResponse() -> void
+Neotales.Docker.RegistryAuthenticationResponse.Status.get -> string!
+Neotales.Docker.RegistryAuthenticationResponse.Status.init -> void
+Neotales.Docker.SecretCreateParameters
+Neotales.Docker.SecretCreateParameters.Data.get -> byte[]?
+Neotales.Docker.SecretCreateParameters.Data.init -> void
+Neotales.Docker.SecretCreateParameters.Driver.get -> Neotales.Docker.SwarmDriverSpec?
+Neotales.Docker.SecretCreateParameters.Driver.init -> void
+Neotales.Docker.SecretCreateParameters.Labels.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>?
+Neotales.Docker.SecretCreateParameters.Labels.init -> void
+Neotales.Docker.SecretCreateParameters.Name.get -> string!
+Neotales.Docker.SecretCreateParameters.Name.init -> void
+Neotales.Docker.SecretCreateParameters.SecretCreateParameters() -> void
+Neotales.Docker.SecretCreateResponse
+Neotales.Docker.SecretCreateResponse.Id.get -> string!
+Neotales.Docker.SecretCreateResponse.Id.init -> void
+Neotales.Docker.SecretCreateResponse.SecretCreateResponse() -> void
+Neotales.Docker.SecretListParameters
+Neotales.Docker.SecretListParameters.SecretListParameters() -> void
+Neotales.Docker.SecretResponse
+Neotales.Docker.SecretResponse.CreatedAt.get -> System.DateTimeOffset?
+Neotales.Docker.SecretResponse.Id.get -> string!
+Neotales.Docker.SecretResponse.Id.init -> void
+Neotales.Docker.SecretResponse.SecretResponse() -> void
+Neotales.Docker.SecretResponse.Specification.get -> Neotales.Docker.SecretCreateParameters?
+Neotales.Docker.SecretResponse.Specification.init -> void
+Neotales.Docker.SecretResponse.UpdatedAt.get -> System.DateTimeOffset?
+Neotales.Docker.SecretResponse.Version.get -> Neotales.Docker.DockerResourceVersion?
+Neotales.Docker.SecretResponse.Version.init -> void
+Neotales.Docker.SwarmDriverSpec
+Neotales.Docker.SwarmDriverSpec.Name.get -> string!
+Neotales.Docker.SwarmDriverSpec.Name.init -> void
+Neotales.Docker.SwarmDriverSpec.Options.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>?
+Neotales.Docker.SwarmDriverSpec.Options.init -> void
+Neotales.Docker.SwarmDriverSpec.SwarmDriverSpec() -> void
+Neotales.Docker.SwarmInitializeParameters
+Neotales.Docker.SwarmInitializeParameters.AdvertiseAddress.get -> string?
+Neotales.Docker.SwarmInitializeParameters.AdvertiseAddress.init -> void
+Neotales.Docker.SwarmInitializeParameters.ListenAddress.get -> string!
+Neotales.Docker.SwarmInitializeParameters.ListenAddress.init -> void
+Neotales.Docker.SwarmInitializeParameters.SwarmInitializeParameters() -> void
+Neotales.Docker.SwarmInspectResponse
+Neotales.Docker.SwarmInspectResponse.Id.get -> string!
+Neotales.Docker.SwarmInspectResponse.Id.init -> void
+Neotales.Docker.SwarmInspectResponse.JoinTokens.get -> Neotales.Docker.SwarmJoinTokens?
+Neotales.Docker.SwarmInspectResponse.JoinTokens.init -> void
+Neotales.Docker.SwarmInspectResponse.Specification.get -> System.Text.Json.JsonElement
+Neotales.Docker.SwarmInspectResponse.Specification.init -> void
+Neotales.Docker.SwarmInspectResponse.SwarmInspectResponse() -> void
+Neotales.Docker.SwarmInspectResponse.Version.get -> Neotales.Docker.DockerResourceVersion?
+Neotales.Docker.SwarmInspectResponse.Version.init -> void
+Neotales.Docker.SwarmJoinParameters
+Neotales.Docker.SwarmJoinParameters.AdvertiseAddress.get -> string?
+Neotales.Docker.SwarmJoinParameters.AdvertiseAddress.init -> void
+Neotales.Docker.SwarmJoinParameters.JoinToken.get -> string!
+Neotales.Docker.SwarmJoinParameters.JoinToken.init -> void
+Neotales.Docker.SwarmJoinParameters.ListenAddress.get -> string?
+Neotales.Docker.SwarmJoinParameters.ListenAddress.init -> void
+Neotales.Docker.SwarmJoinParameters.RemoteAddress.get -> string?
+Neotales.Docker.SwarmJoinParameters.RemoteAddresses.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Neotales.Docker.SwarmJoinParameters.RemoteAddresses.init -> void
+Neotales.Docker.SwarmJoinParameters.SwarmJoinParameters() -> void
+Neotales.Docker.SwarmJoinTokens
+Neotales.Docker.SwarmJoinTokens.Manager.get -> string!
+Neotales.Docker.SwarmJoinTokens.Manager.init -> void
+Neotales.Docker.SwarmJoinTokens.SwarmJoinTokens() -> void
+Neotales.Docker.SwarmJoinTokens.Worker.get -> string!
+Neotales.Docker.SwarmJoinTokens.Worker.init -> void
+Neotales.Docker.SwarmLeaveParameters
+Neotales.Docker.SwarmLeaveParameters.Force.get -> bool?
+Neotales.Docker.SwarmLeaveParameters.Force.init -> void
+Neotales.Docker.SwarmLeaveParameters.SwarmLeaveParameters() -> void
+Neotales.Docker.SwarmNodeResponse
+Neotales.Docker.SwarmNodeResponse.Description.get -> System.Text.Json.JsonElement
+Neotales.Docker.SwarmNodeResponse.Id.get -> string!
+Neotales.Docker.SwarmNodeResponse.Id.init -> void
+Neotales.Docker.SwarmNodeResponse.ManagerStatus.get -> System.Text.Json.JsonElement
+Neotales.Docker.SwarmNodeResponse.Specification.get -> System.Text.Json.JsonElement
+Neotales.Docker.SwarmNodeResponse.Specification.init -> void
+Neotales.Docker.SwarmNodeResponse.Status.get -> System.Text.Json.JsonElement
+Neotales.Docker.SwarmNodeResponse.SwarmNodeResponse() -> void
+Neotales.Docker.SwarmNodeResponse.Version.get -> Neotales.Docker.DockerResourceVersion?
+Neotales.Docker.SwarmNodeResponse.Version.init -> void
+Neotales.Docker.SwarmNodeUpdateParameters
+Neotales.Docker.SwarmNodeUpdateParameters.Availability.get -> string?
+Neotales.Docker.SwarmNodeUpdateParameters.Availability.init -> void
+Neotales.Docker.SwarmNodeUpdateParameters.Labels.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>?
+Neotales.Docker.SwarmNodeUpdateParameters.Labels.init -> void
+Neotales.Docker.SwarmNodeUpdateParameters.Role.get -> string?
+Neotales.Docker.SwarmNodeUpdateParameters.Role.init -> void
+Neotales.Docker.SwarmNodeUpdateParameters.SwarmNodeUpdateParameters() -> void
+Neotales.Docker.SwarmResourceListParameters
+Neotales.Docker.SwarmResourceListParameters.Filters.get -> System.Collections.Generic.IReadOnlyDictionary<string!, System.Collections.Generic.IReadOnlyList<string!>!>?
+Neotales.Docker.SwarmResourceListParameters.Filters.init -> void
+Neotales.Docker.SwarmResourceListParameters.SwarmResourceListParameters() -> void
+Neotales.Docker.SwarmServiceCreateParameters
+Neotales.Docker.SwarmServiceCreateParameters.EndpointSpec.get -> System.Text.Json.JsonElement?
+Neotales.Docker.SwarmServiceCreateParameters.EndpointSpec.init -> void
+Neotales.Docker.SwarmServiceCreateParameters.Labels.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>?
+Neotales.Docker.SwarmServiceCreateParameters.Labels.init -> void
+Neotales.Docker.SwarmServiceCreateParameters.Mode.get -> System.Text.Json.JsonElement?
+Neotales.Docker.SwarmServiceCreateParameters.Mode.init -> void
+Neotales.Docker.SwarmServiceCreateParameters.Name.get -> string!
+Neotales.Docker.SwarmServiceCreateParameters.Name.init -> void
+Neotales.Docker.SwarmServiceCreateParameters.Networks.get -> System.Text.Json.JsonElement?
+Neotales.Docker.SwarmServiceCreateParameters.Networks.init -> void
+Neotales.Docker.SwarmServiceCreateParameters.RollbackConfig.get -> System.Text.Json.JsonElement?
+Neotales.Docker.SwarmServiceCreateParameters.RollbackConfig.init -> void
+Neotales.Docker.SwarmServiceCreateParameters.SwarmServiceCreateParameters() -> void
+Neotales.Docker.SwarmServiceCreateParameters.TaskTemplate.get -> System.Text.Json.JsonElement?
+Neotales.Docker.SwarmServiceCreateParameters.TaskTemplate.init -> void
+Neotales.Docker.SwarmServiceCreateParameters.UpdateConfig.get -> System.Text.Json.JsonElement?
+Neotales.Docker.SwarmServiceCreateParameters.UpdateConfig.init -> void
+Neotales.Docker.SwarmServiceCreateResponse
+Neotales.Docker.SwarmServiceCreateResponse.Id.get -> string!
+Neotales.Docker.SwarmServiceCreateResponse.Id.init -> void
+Neotales.Docker.SwarmServiceCreateResponse.SwarmServiceCreateResponse() -> void
+Neotales.Docker.SwarmServiceListParameters
+Neotales.Docker.SwarmServiceListParameters.Filters.get -> System.Collections.Generic.IReadOnlyDictionary<string!, System.Collections.Generic.IReadOnlyList<string!>!>?
+Neotales.Docker.SwarmServiceListParameters.Filters.init -> void
+Neotales.Docker.SwarmServiceListParameters.SwarmServiceListParameters() -> void
+Neotales.Docker.SwarmServiceResponse
+Neotales.Docker.SwarmServiceResponse.Endpoint.get -> System.Text.Json.JsonElement?
+Neotales.Docker.SwarmServiceResponse.Endpoint.init -> void
+Neotales.Docker.SwarmServiceResponse.Id.get -> string!
+Neotales.Docker.SwarmServiceResponse.Id.init -> void
+Neotales.Docker.SwarmServiceResponse.ServiceStatus.get -> System.Text.Json.JsonElement?
+Neotales.Docker.SwarmServiceResponse.ServiceStatus.init -> void
+Neotales.Docker.SwarmServiceResponse.Specification.get -> System.Text.Json.JsonElement
+Neotales.Docker.SwarmServiceResponse.Specification.init -> void
+Neotales.Docker.SwarmServiceResponse.SwarmServiceResponse() -> void
+Neotales.Docker.SwarmServiceResponse.Version.get -> Neotales.Docker.DockerResourceVersion?
+Neotales.Docker.SwarmServiceResponse.Version.init -> void
+Neotales.Docker.SwarmServiceUpdateResponse
+Neotales.Docker.SwarmServiceUpdateResponse.SwarmServiceUpdateResponse() -> void
+Neotales.Docker.SwarmServiceUpdateResponse.Warnings.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Neotales.Docker.SwarmServiceUpdateResponse.Warnings.init -> void
+Neotales.Docker.SwarmUnlockParameters
+Neotales.Docker.SwarmUnlockParameters.SwarmUnlockParameters() -> void
+Neotales.Docker.SwarmUnlockParameters.UnlockKey.get -> string!
+Neotales.Docker.SwarmUnlockParameters.UnlockKey.init -> void
+Neotales.Docker.SwarmUnlockResponse
+Neotales.Docker.SwarmUnlockResponse.SwarmUnlockResponse() -> void
+Neotales.Docker.SwarmUnlockResponse.UnlockKey.get -> string!
+Neotales.Docker.SwarmUnlockResponse.UnlockKey.init -> void
+Neotales.Docker.SwarmUpdateParameters
+Neotales.Docker.SwarmUpdateParameters.Labels.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>?
+Neotales.Docker.SwarmUpdateParameters.Labels.init -> void
+Neotales.Docker.SwarmUpdateParameters.Name.get -> string?
+Neotales.Docker.SwarmUpdateParameters.Name.init -> void
+Neotales.Docker.SwarmUpdateParameters.SwarmUpdateParameters() -> void
+Neotales.Docker.SystemPruneParameters
+Neotales.Docker.SystemPruneParameters.All.get -> bool?
+Neotales.Docker.SystemPruneParameters.All.init -> void
+Neotales.Docker.SystemPruneParameters.Filters.get -> System.Collections.Generic.IReadOnlyDictionary<string!, System.Collections.Generic.IReadOnlyList<string!>!>?
+Neotales.Docker.SystemPruneParameters.Filters.init -> void
+Neotales.Docker.SystemPruneParameters.SystemPruneParameters() -> void
+Neotales.Docker.SystemPruneParameters.Volumes.get -> bool?
+Neotales.Docker.SystemPruneParameters.Volumes.init -> void
+Neotales.Docker.SystemPruneResponse
+Neotales.Docker.SystemPruneResponse.ContainersDeleted.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Neotales.Docker.SystemPruneResponse.ContainersDeleted.init -> void
+Neotales.Docker.SystemPruneResponse.ImagesDeleted.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Neotales.Docker.SystemPruneResponse.ImagesDeleted.init -> void
+Neotales.Docker.SystemPruneResponse.NetworksDeleted.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Neotales.Docker.SystemPruneResponse.NetworksDeleted.init -> void
+Neotales.Docker.SystemPruneResponse.SpaceReclaimed.get -> long
+Neotales.Docker.SystemPruneResponse.SpaceReclaimed.init -> void
+Neotales.Docker.SystemPruneResponse.SystemPruneResponse() -> void
+Neotales.Docker.SystemPruneResponse.VolumesDeleted.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Neotales.Docker.SystemPruneResponse.VolumesDeleted.init -> void
+Neotales.Docker.TaskListParameters
+Neotales.Docker.TaskListParameters.Filters.get -> System.Collections.Generic.IReadOnlyDictionary<string!, System.Collections.Generic.IReadOnlyList<string!>!>?
+Neotales.Docker.TaskListParameters.Filters.init -> void
+Neotales.Docker.TaskListParameters.TaskListParameters() -> void
+Neotales.Docker.TaskResponse
+Neotales.Docker.TaskResponse.DesiredState.get -> string!
+Neotales.Docker.TaskResponse.DesiredState.init -> void
+Neotales.Docker.TaskResponse.Id.get -> string!
+Neotales.Docker.TaskResponse.Id.init -> void
+Neotales.Docker.TaskResponse.NodeId.get -> string!
+Neotales.Docker.TaskResponse.NodeId.init -> void
+Neotales.Docker.TaskResponse.ServiceId.get -> string!
+Neotales.Docker.TaskResponse.ServiceId.init -> void
+Neotales.Docker.TaskResponse.Slot.get -> long
+Neotales.Docker.TaskResponse.Slot.init -> void
+Neotales.Docker.TaskResponse.Specification.get -> System.Text.Json.JsonElement?
+Neotales.Docker.TaskResponse.Specification.init -> void
+Neotales.Docker.TaskResponse.Status.get -> Neotales.Docker.DockerTaskStatus?
+Neotales.Docker.TaskResponse.Status.init -> void
+Neotales.Docker.TaskResponse.TaskResponse() -> void
+Neotales.Docker.VolumeCreateParameters
+Neotales.Docker.VolumeCreateParameters.Driver.get -> string?
+Neotales.Docker.VolumeCreateParameters.Driver.init -> void
+Neotales.Docker.VolumeCreateParameters.DriverOptions.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>?
+Neotales.Docker.VolumeCreateParameters.DriverOptions.init -> void
+Neotales.Docker.VolumeCreateParameters.Labels.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>?
+Neotales.Docker.VolumeCreateParameters.Labels.init -> void
+Neotales.Docker.VolumeCreateParameters.Name.get -> string?
+Neotales.Docker.VolumeCreateParameters.Name.init -> void
+Neotales.Docker.VolumeCreateParameters.VolumeCreateParameters() -> void
+Neotales.Docker.VolumeListParameters
+Neotales.Docker.VolumeListParameters.Filters.get -> System.Collections.Generic.IReadOnlyDictionary<string!, System.Collections.Generic.IReadOnlyList<string!>!>?
+Neotales.Docker.VolumeListParameters.Filters.init -> void
+Neotales.Docker.VolumeListParameters.VolumeListParameters() -> void
+Neotales.Docker.VolumeListResponse
+Neotales.Docker.VolumeListResponse.VolumeListResponse() -> void
+Neotales.Docker.VolumeListResponse.Volumes.get -> System.Collections.Generic.IReadOnlyList<Neotales.Docker.VolumeResponse!>!
+Neotales.Docker.VolumeListResponse.Volumes.init -> void
+Neotales.Docker.VolumeListResponse.Warnings.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Neotales.Docker.VolumeListResponse.Warnings.init -> void
+Neotales.Docker.VolumePruneParameters
+Neotales.Docker.VolumePruneParameters.Filters.get -> System.Collections.Generic.IReadOnlyDictionary<string!, System.Collections.Generic.IReadOnlyList<string!>!>?
+Neotales.Docker.VolumePruneParameters.Filters.init -> void
+Neotales.Docker.VolumePruneParameters.VolumePruneParameters() -> void
+Neotales.Docker.VolumePruneResponse
+Neotales.Docker.VolumePruneResponse.SpaceReclaimed.get -> long
+Neotales.Docker.VolumePruneResponse.SpaceReclaimed.init -> void
+Neotales.Docker.VolumePruneResponse.VolumePruneResponse() -> void
+Neotales.Docker.VolumePruneResponse.VolumesDeleted.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Neotales.Docker.VolumePruneResponse.VolumesDeleted.init -> void
+Neotales.Docker.VolumeResponse
+Neotales.Docker.VolumeResponse.Driver.get -> string!
+Neotales.Docker.VolumeResponse.Driver.init -> void
+Neotales.Docker.VolumeResponse.Labels.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>?
+Neotales.Docker.VolumeResponse.Labels.init -> void
+Neotales.Docker.VolumeResponse.MountPoint.get -> string!
+Neotales.Docker.VolumeResponse.MountPoint.init -> void
+Neotales.Docker.VolumeResponse.Name.get -> string!
+Neotales.Docker.VolumeResponse.Name.init -> void
+Neotales.Docker.VolumeResponse.Scope.get -> string!
+Neotales.Docker.VolumeResponse.Scope.init -> void
+Neotales.Docker.VolumeResponse.VolumeResponse() -> void
+override Neotales.Docker.DockerClientOptions.Equals(object? obj) -> bool
+override Neotales.Docker.DockerClientOptions.GetHashCode() -> int
+override Neotales.Docker.DockerClientOptions.ToString() -> string!
+override Neotales.Docker.DockerConfigCredential.ToString() -> string!
+override Neotales.Docker.DockerContext.Equals(object? obj) -> bool
+override Neotales.Docker.DockerContext.GetHashCode() -> int
+override Neotales.Docker.DockerContext.ToString() -> string!
+override Neotales.Docker.DockerContextResolverOptions.Equals(object? obj) -> bool
+override Neotales.Docker.DockerContextResolverOptions.GetHashCode() -> int
+override Neotales.Docker.DockerContextResolverOptions.ToString() -> string!
+override Neotales.Docker.DockerContextTlsFiles.Equals(object? obj) -> bool
+override Neotales.Docker.DockerContextTlsFiles.GetHashCode() -> int
+override Neotales.Docker.DockerContextTlsFiles.ToString() -> string!
+override Neotales.Docker.DockerEndpointResolution.Equals(object? obj) -> bool
+override Neotales.Docker.DockerEndpointResolution.GetHashCode() -> int
+override Neotales.Docker.DockerEndpointResolution.ToString() -> string!
+override Neotales.Docker.DockerInspectResponse.Equals(object? obj) -> bool
+override Neotales.Docker.DockerInspectResponse.GetHashCode() -> int
+override Neotales.Docker.DockerInspectResponse.ToString() -> string!
+override Neotales.Docker.DockerProgressUpdate.Equals(object? obj) -> bool
+override Neotales.Docker.DockerProgressUpdate.GetHashCode() -> int
+override Neotales.Docker.DockerProgressUpdate.ToString() -> string!
+override Neotales.Docker.DockerRegistrySession.ToString() -> string!
+override Neotales.Docker.DockerStreamReadResult.GetHashCode() -> int
+static Neotales.Docker.BuildContextArchive.CreateArchive(string! root, System.Collections.Generic.IReadOnlyCollection<string!>? explicitIncludes = null) -> System.IO.MemoryStream!
+static Neotales.Docker.BuildContextArchive.CreateArchiveFileAsync(string! root, System.Collections.Generic.IReadOnlyCollection<string!>? explicitIncludes, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<string!>!
+static Neotales.Docker.BuildContextArchive.DeleteArchive(string! archivePath) -> void
+static Neotales.Docker.BuildContextArchive.EnumerateContextFiles(string! root, System.Collections.Generic.IReadOnlyCollection<string!>? explicitIncludes = null) -> System.Collections.Generic.IReadOnlyList<string!>!
+static Neotales.Docker.DockerClientOptions.operator !=(Neotales.Docker.DockerClientOptions? left, Neotales.Docker.DockerClientOptions? right) -> bool
+static Neotales.Docker.DockerClientOptions.operator ==(Neotales.Docker.DockerClientOptions? left, Neotales.Docker.DockerClientOptions? right) -> bool
+static Neotales.Docker.DockerConfigCredentials.DisplayServer(string? server) -> string!
+static Neotales.Docker.DockerConfigCredentials.RegistryKey(string? server) -> string!
+static Neotales.Docker.DockerConfigCredentials.ResolveDirectory(string? configDirectory) -> string!
+static Neotales.Docker.DockerContext.operator !=(Neotales.Docker.DockerContext? left, Neotales.Docker.DockerContext? right) -> bool
+static Neotales.Docker.DockerContext.operator ==(Neotales.Docker.DockerContext? left, Neotales.Docker.DockerContext? right) -> bool
+static Neotales.Docker.DockerContextResolver.Get(string! name, Neotales.Docker.DockerContextResolverOptions? options = null) -> Neotales.Docker.DockerContext?
+static Neotales.Docker.DockerContextResolver.List(Neotales.Docker.DockerContextResolverOptions? options = null) -> System.Collections.Generic.IReadOnlyList<Neotales.Docker.DockerContext!>!
+static Neotales.Docker.DockerContextResolver.Resolve(Neotales.Docker.DockerContextResolverOptions? options = null) -> Neotales.Docker.DockerEndpointResolution!
+static Neotales.Docker.DockerContextResolverOptions.operator !=(Neotales.Docker.DockerContextResolverOptions? left, Neotales.Docker.DockerContextResolverOptions? right) -> bool
+static Neotales.Docker.DockerContextResolverOptions.operator ==(Neotales.Docker.DockerContextResolverOptions? left, Neotales.Docker.DockerContextResolverOptions? right) -> bool
+static Neotales.Docker.DockerContextStore.Create(string! name, string? endpoint, string? description, bool skipTlsVerify, string? fromContext, Neotales.Docker.DockerContextTlsFiles? tls, Neotales.Docker.DockerContextResolverOptions? options = null) -> void
+static Neotales.Docker.DockerContextStore.Export(string! name, System.IO.Stream! destination, Neotales.Docker.DockerContextResolverOptions? options = null) -> void
+static Neotales.Docker.DockerContextStore.Import(string! name, System.IO.Stream! archive, Neotales.Docker.DockerContextResolverOptions? options = null) -> void
+static Neotales.Docker.DockerContextStore.Remove(string! name, Neotales.Docker.DockerContextResolverOptions? options = null) -> void
+static Neotales.Docker.DockerContextStore.Update(string! name, string? endpoint = null, string? description = null, Neotales.Docker.DockerContextTlsFiles? tls = null, bool? skipTlsVerify = null, Neotales.Docker.DockerContextResolverOptions? options = null) -> void
+static Neotales.Docker.DockerContextStore.Use(string! name, Neotales.Docker.DockerContextResolverOptions? options = null) -> void
+static Neotales.Docker.DockerContextTlsFiles.operator !=(Neotales.Docker.DockerContextTlsFiles? left, Neotales.Docker.DockerContextTlsFiles? right) -> bool
+static Neotales.Docker.DockerContextTlsFiles.operator ==(Neotales.Docker.DockerContextTlsFiles? left, Neotales.Docker.DockerContextTlsFiles? right) -> bool
+static Neotales.Docker.DockerEndpointResolution.operator !=(Neotales.Docker.DockerEndpointResolution? left, Neotales.Docker.DockerEndpointResolution? right) -> bool
+static Neotales.Docker.DockerEndpointResolution.operator ==(Neotales.Docker.DockerEndpointResolution? left, Neotales.Docker.DockerEndpointResolution? right) -> bool
+static Neotales.Docker.DockerInspectResponse.operator !=(Neotales.Docker.DockerInspectResponse? left, Neotales.Docker.DockerInspectResponse? right) -> bool
+static Neotales.Docker.DockerInspectResponse.operator ==(Neotales.Docker.DockerInspectResponse? left, Neotales.Docker.DockerInspectResponse? right) -> bool
+static Neotales.Docker.DockerProgressReporter.ReportAsync<T>(System.Collections.Generic.IAsyncEnumerable<T>! updates, System.IProgress<T>! progress, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+static Neotales.Docker.DockerProgressUpdate.Completed(string! operationId, string! operation, string! resource) -> Neotales.Docker.DockerProgressUpdate!
+static Neotales.Docker.DockerProgressUpdate.FromBuild(string! operationId, string! resource, Neotales.Docker.ImageBuildResponse! response) -> Neotales.Docker.DockerProgressUpdate!
+static Neotales.Docker.DockerProgressUpdate.FromImage(string! operationId, string! operation, string! resource, Neotales.Docker.ImagePullResponse! response) -> Neotales.Docker.DockerProgressUpdate!
+static Neotales.Docker.DockerProgressUpdate.operator !=(Neotales.Docker.DockerProgressUpdate? left, Neotales.Docker.DockerProgressUpdate? right) -> bool
+static Neotales.Docker.DockerProgressUpdate.operator ==(Neotales.Docker.DockerProgressUpdate? left, Neotales.Docker.DockerProgressUpdate? right) -> bool
+static Neotales.Docker.DockerResourceInspectionExtensions.TryInspectContainerAsync(this Neotales.Docker.IContainerOperations! operations, string! id, Neotales.Docker.ContainerInspectParameters? parameters = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Neotales.Docker.ContainerInspectResponse?>!
+static Neotales.Docker.DockerResourceInspectionExtensions.TryInspectImageAsync(this Neotales.Docker.IImageOperations! operations, string! name, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Neotales.Docker.ImageInspectResponse?>!
+static Neotales.Docker.DockerStreamReadResult.operator !=(Neotales.Docker.DockerStreamReadResult left, Neotales.Docker.DockerStreamReadResult right) -> bool
+static Neotales.Docker.DockerStreamReadResult.operator ==(Neotales.Docker.DockerStreamReadResult left, Neotales.Docker.DockerStreamReadResult right) -> bool
+~override Neotales.Docker.DockerStreamReadResult.Equals(object obj) -> bool
+~override Neotales.Docker.DockerStreamReadResult.ToString() -> string
