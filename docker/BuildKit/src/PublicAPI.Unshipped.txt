@@ -1,0 +1,213 @@
+#nullable enable
+abstract Neotales.Docker.BuildKit.BuildxResolution.<Clone>$() -> Neotales.Docker.BuildKit.BuildxResolution!
+Neotales.Docker.BuildKit.BuildKitCacheExport
+Neotales.Docker.BuildKit.BuildKitCacheExport.Attributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+Neotales.Docker.BuildKit.BuildKitCacheExport.BuildKitCacheExport(string! type, System.Collections.Generic.IReadOnlyDictionary<string!, string!>! attributes) -> void
+Neotales.Docker.BuildKit.BuildKitCacheExport.Type.get -> string!
+Neotales.Docker.BuildKit.BuildKitCapability
+Neotales.Docker.BuildKit.BuildKitCapability.Package.get -> string!
+Neotales.Docker.BuildKit.BuildKitCapability.Revision.get -> string!
+Neotales.Docker.BuildKit.BuildKitCapability.Version.get -> string!
+Neotales.Docker.BuildKit.BuildKitClient
+Neotales.Docker.BuildKit.BuildKitClient.Dispose() -> void
+Neotales.Docker.BuildKit.BuildKitClient.DisposeAsync() -> System.Threading.Tasks.ValueTask
+Neotales.Docker.BuildKit.BuildKitClient.Endpoint.get -> Neotales.Docker.BuildKit.BuildKitEndpoint!
+Neotales.Docker.BuildKit.BuildKitClient.OpenSessionAsync(Neotales.Docker.BuildKit.BuildKitSessionOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Neotales.Docker.BuildKit.BuildKitSession!>!
+Neotales.Docker.BuildKit.BuildKitClient.ProbeAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Neotales.Docker.BuildKit.BuildKitCapability!>!
+Neotales.Docker.BuildKit.BuildKitClient.SolveDockerfileAsync(Neotales.Docker.BuildKit.BuildKitSession! session, Neotales.Docker.BuildKit.BuildKitSolveOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Neotales.Docker.BuildKit.BuildKitSolveResult!>!
+Neotales.Docker.BuildKit.BuildKitClient.WatchStatusAsync(string! reference, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<Neotales.Docker.BuildKit.BuildKitStatusUpdate!>!
+Neotales.Docker.BuildKit.BuildKitConfigurationException
+Neotales.Docker.BuildKit.BuildKitConfigurationException.BuildKitConfigurationException(string! message) -> void
+Neotales.Docker.BuildKit.BuildKitEndpoint
+Neotales.Docker.BuildKit.BuildKitEndpoint.Address.get -> string!
+Neotales.Docker.BuildKit.BuildKitEndpoint.HttpTarget.get -> System.Uri!
+Neotales.Docker.BuildKit.BuildKitEndpoint.UnixSocketPath.get -> string?
+Neotales.Docker.BuildKit.BuildKitException
+Neotales.Docker.BuildKit.BuildKitException.BuildKitException(string! message) -> void
+Neotales.Docker.BuildKit.BuildKitException.BuildKitException(string! message, System.Exception! innerException) -> void
+Neotales.Docker.BuildKit.BuildKitExportCapture
+Neotales.Docker.BuildKit.BuildKitExportCapture.BuildKitExportCapture() -> void
+Neotales.Docker.BuildKit.BuildKitExportCapture.GetArchive(int exporterIndex = 0) -> byte[]!
+Neotales.Docker.BuildKit.BuildKitExportCapture.WaitForArchiveAsync(int exporterIndex = 0, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<byte[]!>!
+Neotales.Docker.BuildKit.BuildKitImageExport
+Neotales.Docker.BuildKit.BuildKitImageExport.Attributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+Neotales.Docker.BuildKit.BuildKitImageExport.BuildKitImageExport(string! type, System.Collections.Generic.IReadOnlyDictionary<string!, string!>! attributes) -> void
+Neotales.Docker.BuildKit.BuildKitImageExport.Type.get -> string!
+Neotales.Docker.BuildKit.BuildKitLocalFiles
+Neotales.Docker.BuildKit.BuildKitLocalFiles.Add(string! directory, string! relativePath, byte[]! content) -> void
+Neotales.Docker.BuildKit.BuildKitLocalFiles.BuildKitLocalFiles() -> void
+Neotales.Docker.BuildKit.BuildKitLocalFiles.TryRead(string! directory, string! relativePath, out System.ReadOnlyMemory<byte> content) -> bool
+Neotales.Docker.BuildKit.BuildKitPlatform
+Neotales.Docker.BuildKit.BuildKitPlatform.<Clone>$() -> Neotales.Docker.BuildKit.BuildKitPlatform!
+Neotales.Docker.BuildKit.BuildKitPlatform.Architecture.get -> string!
+Neotales.Docker.BuildKit.BuildKitPlatform.Equals(Neotales.Docker.BuildKit.BuildKitPlatform? other) -> bool
+Neotales.Docker.BuildKit.BuildKitPlatform.Os.get -> string!
+Neotales.Docker.BuildKit.BuildKitPlatform.Variant.get -> string?
+Neotales.Docker.BuildKit.BuildKitSecret
+Neotales.Docker.BuildKit.BuildKitSecret.BuildKitSecret(string! id, System.ReadOnlySpan<byte> value) -> void
+Neotales.Docker.BuildKit.BuildKitSecret.Id.get -> string!
+Neotales.Docker.BuildKit.BuildKitSecret.Value.get -> System.ReadOnlyMemory<byte>
+Neotales.Docker.BuildKit.BuildKitSession
+Neotales.Docker.BuildKit.BuildKitSession.Completion.get -> System.Threading.Tasks.Task!
+Neotales.Docker.BuildKit.BuildKitSession.DisposeAsync() -> System.Threading.Tasks.ValueTask
+Neotales.Docker.BuildKit.BuildKitSession.Id.get -> string!
+Neotales.Docker.BuildKit.BuildKitSessionOptions
+Neotales.Docker.BuildKit.BuildKitSessionOptions.<Clone>$() -> Neotales.Docker.BuildKit.BuildKitSessionOptions!
+Neotales.Docker.BuildKit.BuildKitSessionOptions.BuildKitSessionOptions() -> void
+Neotales.Docker.BuildKit.BuildKitSessionOptions.Equals(Neotales.Docker.BuildKit.BuildKitSessionOptions? other) -> bool
+Neotales.Docker.BuildKit.BuildKitSessionOptions.ExportCapture.get -> Neotales.Docker.BuildKit.BuildKitExportCapture?
+Neotales.Docker.BuildKit.BuildKitSessionOptions.ExportCapture.init -> void
+Neotales.Docker.BuildKit.BuildKitSessionOptions.Files.get -> Neotales.Docker.BuildKit.BuildKitLocalFiles?
+Neotales.Docker.BuildKit.BuildKitSessionOptions.Files.init -> void
+Neotales.Docker.BuildKit.BuildKitSessionOptions.Secrets.get -> System.Collections.Generic.IReadOnlyList<Neotales.Docker.BuildKit.BuildKitSecret!>!
+Neotales.Docker.BuildKit.BuildKitSessionOptions.Secrets.init -> void
+Neotales.Docker.BuildKit.BuildKitSessionOptions.SshMounts.get -> System.Collections.Generic.IReadOnlyList<Neotales.Docker.BuildKit.BuildKitSshMount!>!
+Neotales.Docker.BuildKit.BuildKitSessionOptions.SshMounts.init -> void
+Neotales.Docker.BuildKit.BuildKitSolveOptions
+Neotales.Docker.BuildKit.BuildKitSolveOptions.<Clone>$() -> Neotales.Docker.BuildKit.BuildKitSolveOptions!
+Neotales.Docker.BuildKit.BuildKitSolveOptions.BuildKitSolveOptions() -> void
+Neotales.Docker.BuildKit.BuildKitSolveOptions.CacheExports.get -> System.Collections.Generic.IReadOnlyList<Neotales.Docker.BuildKit.BuildKitCacheExport!>!
+Neotales.Docker.BuildKit.BuildKitSolveOptions.CacheExports.init -> void
+Neotales.Docker.BuildKit.BuildKitSolveOptions.Equals(Neotales.Docker.BuildKit.BuildKitSolveOptions? other) -> bool
+Neotales.Docker.BuildKit.BuildKitSolveOptions.FrontendAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+Neotales.Docker.BuildKit.BuildKitSolveOptions.FrontendAttributes.init -> void
+Neotales.Docker.BuildKit.BuildKitSolveOptions.ImageExports.get -> System.Collections.Generic.IReadOnlyList<Neotales.Docker.BuildKit.BuildKitImageExport!>!
+Neotales.Docker.BuildKit.BuildKitSolveOptions.ImageExports.init -> void
+Neotales.Docker.BuildKit.BuildKitSolveOptions.Platforms.get -> System.Collections.Generic.IReadOnlyList<Neotales.Docker.BuildKit.BuildKitPlatform!>!
+Neotales.Docker.BuildKit.BuildKitSolveOptions.Platforms.init -> void
+Neotales.Docker.BuildKit.BuildKitSolveOptions.Reference.get -> string?
+Neotales.Docker.BuildKit.BuildKitSolveOptions.Reference.init -> void
+Neotales.Docker.BuildKit.BuildKitSolveResult
+Neotales.Docker.BuildKit.BuildKitSolveResult.ExporterResponse.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+Neotales.Docker.BuildKit.BuildKitSolveResult.Platforms.get -> System.Collections.Generic.IReadOnlyList<Neotales.Docker.BuildKit.BuildKitPlatform!>!
+Neotales.Docker.BuildKit.BuildKitSolveResult.Reference.get -> string!
+Neotales.Docker.BuildKit.BuildKitSshMount
+Neotales.Docker.BuildKit.BuildKitSshMount.BuildKitSshMount(string! id, System.Collections.Generic.IReadOnlyList<string!>! paths) -> void
+Neotales.Docker.BuildKit.BuildKitSshMount.Id.get -> string!
+Neotales.Docker.BuildKit.BuildKitSshMount.Paths.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Neotales.Docker.BuildKit.BuildKitStatusUpdate
+Neotales.Docker.BuildKit.BuildKitStatusUpdate.<Clone>$() -> Neotales.Docker.BuildKit.BuildKitStatusUpdate!
+Neotales.Docker.BuildKit.BuildKitStatusUpdate.BuildKitStatusUpdate() -> void
+Neotales.Docker.BuildKit.BuildKitStatusUpdate.Current.get -> long?
+Neotales.Docker.BuildKit.BuildKitStatusUpdate.Current.init -> void
+Neotales.Docker.BuildKit.BuildKitStatusUpdate.Equals(Neotales.Docker.BuildKit.BuildKitStatusUpdate? other) -> bool
+Neotales.Docker.BuildKit.BuildKitStatusUpdate.Error.get -> string?
+Neotales.Docker.BuildKit.BuildKitStatusUpdate.Error.init -> void
+Neotales.Docker.BuildKit.BuildKitStatusUpdate.Kind.get -> string!
+Neotales.Docker.BuildKit.BuildKitStatusUpdate.Kind.init -> void
+Neotales.Docker.BuildKit.BuildKitStatusUpdate.Name.get -> string?
+Neotales.Docker.BuildKit.BuildKitStatusUpdate.Name.init -> void
+Neotales.Docker.BuildKit.BuildKitStatusUpdate.Text.get -> string?
+Neotales.Docker.BuildKit.BuildKitStatusUpdate.Text.init -> void
+Neotales.Docker.BuildKit.BuildKitStatusUpdate.Total.get -> long?
+Neotales.Docker.BuildKit.BuildKitStatusUpdate.Total.init -> void
+Neotales.Docker.BuildKit.BuildKitStatusUpdate.Vertex.get -> string?
+Neotales.Docker.BuildKit.BuildKitStatusUpdate.Vertex.init -> void
+Neotales.Docker.BuildKit.BuildxBuilder
+Neotales.Docker.BuildKit.BuildxBuilder.<Clone>$() -> Neotales.Docker.BuildKit.BuildxBuilder!
+Neotales.Docker.BuildKit.BuildxBuilder.BuildxBuilder(string! Name, string! Driver, System.Collections.Generic.IReadOnlyList<Neotales.Docker.BuildKit.BuildxNode!>! Nodes) -> void
+Neotales.Docker.BuildKit.BuildxBuilder.Deconstruct(out string! Name, out string! Driver, out System.Collections.Generic.IReadOnlyList<Neotales.Docker.BuildKit.BuildxNode!>! Nodes) -> void
+Neotales.Docker.BuildKit.BuildxBuilder.Driver.get -> string!
+Neotales.Docker.BuildKit.BuildxBuilder.Driver.init -> void
+Neotales.Docker.BuildKit.BuildxBuilder.Equals(Neotales.Docker.BuildKit.BuildxBuilder? other) -> bool
+Neotales.Docker.BuildKit.BuildxBuilder.Name.get -> string!
+Neotales.Docker.BuildKit.BuildxBuilder.Name.init -> void
+Neotales.Docker.BuildKit.BuildxBuilder.Nodes.get -> System.Collections.Generic.IReadOnlyList<Neotales.Docker.BuildKit.BuildxNode!>!
+Neotales.Docker.BuildKit.BuildxBuilder.Nodes.init -> void
+Neotales.Docker.BuildKit.BuildxBuilderStore
+Neotales.Docker.BuildKit.BuildxNode
+Neotales.Docker.BuildKit.BuildxNode.<Clone>$() -> Neotales.Docker.BuildKit.BuildxNode!
+Neotales.Docker.BuildKit.BuildxNode.BuildxNode(string! Name, string! Endpoint) -> void
+Neotales.Docker.BuildKit.BuildxNode.Deconstruct(out string! Name, out string! Endpoint) -> void
+Neotales.Docker.BuildKit.BuildxNode.Endpoint.get -> string!
+Neotales.Docker.BuildKit.BuildxNode.Endpoint.init -> void
+Neotales.Docker.BuildKit.BuildxNode.Equals(Neotales.Docker.BuildKit.BuildxNode? other) -> bool
+Neotales.Docker.BuildKit.BuildxNode.Name.get -> string!
+Neotales.Docker.BuildKit.BuildxNode.Name.init -> void
+Neotales.Docker.BuildKit.BuildxResolution
+Neotales.Docker.BuildKit.BuildxResolution.BuildxResolution(Neotales.Docker.BuildKit.BuildxResolution! original) -> void
+Neotales.Docker.BuildKit.BuildxResolution.Ready
+Neotales.Docker.BuildKit.BuildxResolution.Ready.Deconstruct(out Neotales.Docker.BuildKit.BuildKitEndpoint! Endpoint, out System.Collections.Generic.IReadOnlyList<Neotales.Docker.BuildKit.BuildKitEndpoint!>! Endpoints) -> void
+Neotales.Docker.BuildKit.BuildxResolution.Ready.Endpoint.get -> Neotales.Docker.BuildKit.BuildKitEndpoint!
+Neotales.Docker.BuildKit.BuildxResolution.Ready.Endpoint.init -> void
+Neotales.Docker.BuildKit.BuildxResolution.Ready.Endpoints.get -> System.Collections.Generic.IReadOnlyList<Neotales.Docker.BuildKit.BuildKitEndpoint!>!
+Neotales.Docker.BuildKit.BuildxResolution.Ready.Endpoints.init -> void
+Neotales.Docker.BuildKit.BuildxResolution.Ready.Equals(Neotales.Docker.BuildKit.BuildxResolution.Ready? other) -> bool
+Neotales.Docker.BuildKit.BuildxResolution.Ready.Ready(Neotales.Docker.BuildKit.BuildKitEndpoint! Endpoint, System.Collections.Generic.IReadOnlyList<Neotales.Docker.BuildKit.BuildKitEndpoint!>! Endpoints) -> void
+Neotales.Docker.BuildKit.BuildxResolution.Unsupported
+Neotales.Docker.BuildKit.BuildxResolution.Unsupported.Deconstruct(out string! Driver, out string! Reason) -> void
+Neotales.Docker.BuildKit.BuildxResolution.Unsupported.Driver.get -> string!
+Neotales.Docker.BuildKit.BuildxResolution.Unsupported.Driver.init -> void
+Neotales.Docker.BuildKit.BuildxResolution.Unsupported.Equals(Neotales.Docker.BuildKit.BuildxResolution.Unsupported? other) -> bool
+Neotales.Docker.BuildKit.BuildxResolution.Unsupported.Reason.get -> string!
+Neotales.Docker.BuildKit.BuildxResolution.Unsupported.Reason.init -> void
+Neotales.Docker.BuildKit.BuildxResolution.Unsupported.Unsupported(string! Driver, string! Reason) -> void
+override Neotales.Docker.BuildKit.BuildKitCapability.ToString() -> string!
+override Neotales.Docker.BuildKit.BuildKitClient.ToString() -> string!
+override Neotales.Docker.BuildKit.BuildKitEndpoint.ToString() -> string!
+override Neotales.Docker.BuildKit.BuildKitPlatform.Equals(object? obj) -> bool
+override Neotales.Docker.BuildKit.BuildKitPlatform.GetHashCode() -> int
+override Neotales.Docker.BuildKit.BuildKitPlatform.ToString() -> string!
+override Neotales.Docker.BuildKit.BuildKitSecret.ToString() -> string!
+override Neotales.Docker.BuildKit.BuildKitSessionOptions.Equals(object? obj) -> bool
+override Neotales.Docker.BuildKit.BuildKitSessionOptions.GetHashCode() -> int
+override Neotales.Docker.BuildKit.BuildKitSessionOptions.ToString() -> string!
+override Neotales.Docker.BuildKit.BuildKitSolveOptions.Equals(object? obj) -> bool
+override Neotales.Docker.BuildKit.BuildKitSolveOptions.GetHashCode() -> int
+override Neotales.Docker.BuildKit.BuildKitSolveOptions.ToString() -> string!
+override Neotales.Docker.BuildKit.BuildKitStatusUpdate.Equals(object? obj) -> bool
+override Neotales.Docker.BuildKit.BuildKitStatusUpdate.GetHashCode() -> int
+override Neotales.Docker.BuildKit.BuildKitStatusUpdate.ToString() -> string!
+override Neotales.Docker.BuildKit.BuildxBuilder.Equals(object? obj) -> bool
+override Neotales.Docker.BuildKit.BuildxBuilder.GetHashCode() -> int
+override Neotales.Docker.BuildKit.BuildxBuilder.ToString() -> string!
+override Neotales.Docker.BuildKit.BuildxNode.Equals(object? obj) -> bool
+override Neotales.Docker.BuildKit.BuildxNode.GetHashCode() -> int
+override Neotales.Docker.BuildKit.BuildxNode.ToString() -> string!
+override Neotales.Docker.BuildKit.BuildxResolution.Equals(object? obj) -> bool
+override Neotales.Docker.BuildKit.BuildxResolution.GetHashCode() -> int
+override Neotales.Docker.BuildKit.BuildxResolution.Ready.<Clone>$() -> Neotales.Docker.BuildKit.BuildxResolution.Ready!
+override Neotales.Docker.BuildKit.BuildxResolution.Ready.Equals(object? obj) -> bool
+override Neotales.Docker.BuildKit.BuildxResolution.Ready.GetHashCode() -> int
+override Neotales.Docker.BuildKit.BuildxResolution.Ready.ToString() -> string!
+override Neotales.Docker.BuildKit.BuildxResolution.ToString() -> string!
+override Neotales.Docker.BuildKit.BuildxResolution.Unsupported.<Clone>$() -> Neotales.Docker.BuildKit.BuildxResolution.Unsupported!
+override Neotales.Docker.BuildKit.BuildxResolution.Unsupported.Equals(object? obj) -> bool
+override Neotales.Docker.BuildKit.BuildxResolution.Unsupported.GetHashCode() -> int
+override Neotales.Docker.BuildKit.BuildxResolution.Unsupported.ToString() -> string!
+override sealed Neotales.Docker.BuildKit.BuildxResolution.Ready.Equals(Neotales.Docker.BuildKit.BuildxResolution? other) -> bool
+override sealed Neotales.Docker.BuildKit.BuildxResolution.Unsupported.Equals(Neotales.Docker.BuildKit.BuildxResolution? other) -> bool
+static Neotales.Docker.BuildKit.BuildKitClient.Connect(Neotales.Docker.BuildKit.BuildKitEndpoint! endpoint) -> Neotales.Docker.BuildKit.BuildKitClient!
+static Neotales.Docker.BuildKit.BuildKitEndpoint.Parse(string! address, bool allowDeveloperBuilder = false) -> Neotales.Docker.BuildKit.BuildKitEndpoint!
+static Neotales.Docker.BuildKit.BuildKitImageExport.Docker(string? name = null) -> Neotales.Docker.BuildKit.BuildKitImageExport!
+static Neotales.Docker.BuildKit.BuildKitImageExport.Index(string! name) -> Neotales.Docker.BuildKit.BuildKitImageExport!
+static Neotales.Docker.BuildKit.BuildKitImageExport.Oci(string? name = null) -> Neotales.Docker.BuildKit.BuildKitImageExport!
+static Neotales.Docker.BuildKit.BuildKitLocalFiles.Dockerfile(string! source) -> Neotales.Docker.BuildKit.BuildKitLocalFiles!
+static Neotales.Docker.BuildKit.BuildKitPlatform.operator !=(Neotales.Docker.BuildKit.BuildKitPlatform? left, Neotales.Docker.BuildKit.BuildKitPlatform? right) -> bool
+static Neotales.Docker.BuildKit.BuildKitPlatform.operator ==(Neotales.Docker.BuildKit.BuildKitPlatform? left, Neotales.Docker.BuildKit.BuildKitPlatform? right) -> bool
+static Neotales.Docker.BuildKit.BuildKitPlatform.Parse(string! value) -> Neotales.Docker.BuildKit.BuildKitPlatform!
+static Neotales.Docker.BuildKit.BuildKitPlatform.ParseList(string! value) -> System.Collections.Generic.IReadOnlyList<Neotales.Docker.BuildKit.BuildKitPlatform!>!
+static Neotales.Docker.BuildKit.BuildKitPlatform.ParseList(System.Collections.Generic.IReadOnlyList<string!>! values) -> System.Collections.Generic.IReadOnlyList<Neotales.Docker.BuildKit.BuildKitPlatform!>!
+static Neotales.Docker.BuildKit.BuildKitSessionOptions.operator !=(Neotales.Docker.BuildKit.BuildKitSessionOptions? left, Neotales.Docker.BuildKit.BuildKitSessionOptions? right) -> bool
+static Neotales.Docker.BuildKit.BuildKitSessionOptions.operator ==(Neotales.Docker.BuildKit.BuildKitSessionOptions? left, Neotales.Docker.BuildKit.BuildKitSessionOptions? right) -> bool
+static Neotales.Docker.BuildKit.BuildKitSolveOptions.operator !=(Neotales.Docker.BuildKit.BuildKitSolveOptions? left, Neotales.Docker.BuildKit.BuildKitSolveOptions? right) -> bool
+static Neotales.Docker.BuildKit.BuildKitSolveOptions.operator ==(Neotales.Docker.BuildKit.BuildKitSolveOptions? left, Neotales.Docker.BuildKit.BuildKitSolveOptions? right) -> bool
+static Neotales.Docker.BuildKit.BuildKitStatusUpdate.operator !=(Neotales.Docker.BuildKit.BuildKitStatusUpdate? left, Neotales.Docker.BuildKit.BuildKitStatusUpdate? right) -> bool
+static Neotales.Docker.BuildKit.BuildKitStatusUpdate.operator ==(Neotales.Docker.BuildKit.BuildKitStatusUpdate? left, Neotales.Docker.BuildKit.BuildKitStatusUpdate? right) -> bool
+static Neotales.Docker.BuildKit.BuildxBuilder.operator !=(Neotales.Docker.BuildKit.BuildxBuilder? left, Neotales.Docker.BuildKit.BuildxBuilder? right) -> bool
+static Neotales.Docker.BuildKit.BuildxBuilder.operator ==(Neotales.Docker.BuildKit.BuildxBuilder? left, Neotales.Docker.BuildKit.BuildxBuilder? right) -> bool
+static Neotales.Docker.BuildKit.BuildxBuilderStore.List(string! instancesDirectory) -> System.Collections.Generic.IReadOnlyList<Neotales.Docker.BuildKit.BuildxBuilder!>!
+static Neotales.Docker.BuildKit.BuildxBuilderStore.Read(string! instancesDirectory, string! name) -> Neotales.Docker.BuildKit.BuildxBuilder!
+static Neotales.Docker.BuildKit.BuildxBuilderStore.Resolve(Neotales.Docker.BuildKit.BuildxBuilder! builder) -> Neotales.Docker.BuildKit.BuildxResolution!
+static Neotales.Docker.BuildKit.BuildxBuilderStore.Resolve(string! instancesDirectory, string! name) -> Neotales.Docker.BuildKit.BuildxResolution!
+static Neotales.Docker.BuildKit.BuildxNode.operator !=(Neotales.Docker.BuildKit.BuildxNode? left, Neotales.Docker.BuildKit.BuildxNode? right) -> bool
+static Neotales.Docker.BuildKit.BuildxNode.operator ==(Neotales.Docker.BuildKit.BuildxNode? left, Neotales.Docker.BuildKit.BuildxNode? right) -> bool
+static Neotales.Docker.BuildKit.BuildxResolution.operator !=(Neotales.Docker.BuildKit.BuildxResolution? left, Neotales.Docker.BuildKit.BuildxResolution? right) -> bool
+static Neotales.Docker.BuildKit.BuildxResolution.operator ==(Neotales.Docker.BuildKit.BuildxResolution? left, Neotales.Docker.BuildKit.BuildxResolution? right) -> bool
+static Neotales.Docker.BuildKit.BuildxResolution.Ready.operator !=(Neotales.Docker.BuildKit.BuildxResolution.Ready? left, Neotales.Docker.BuildKit.BuildxResolution.Ready? right) -> bool
+static Neotales.Docker.BuildKit.BuildxResolution.Ready.operator ==(Neotales.Docker.BuildKit.BuildxResolution.Ready? left, Neotales.Docker.BuildKit.BuildxResolution.Ready? right) -> bool
+static Neotales.Docker.BuildKit.BuildxResolution.Unsupported.operator !=(Neotales.Docker.BuildKit.BuildxResolution.Unsupported? left, Neotales.Docker.BuildKit.BuildxResolution.Unsupported? right) -> bool
+static Neotales.Docker.BuildKit.BuildxResolution.Unsupported.operator ==(Neotales.Docker.BuildKit.BuildxResolution.Unsupported? left, Neotales.Docker.BuildKit.BuildxResolution.Unsupported? right) -> bool
+virtual Neotales.Docker.BuildKit.BuildxResolution.EqualityContract.get -> System.Type!
+virtual Neotales.Docker.BuildKit.BuildxResolution.Equals(Neotales.Docker.BuildKit.BuildxResolution? other) -> bool
+virtual Neotales.Docker.BuildKit.BuildxResolution.PrintMembers(System.Text.StringBuilder! builder) -> bool

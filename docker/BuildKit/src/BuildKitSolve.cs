@@ -1,0 +1,134 @@
+namespace Neotales.Docker.BuildKit
+{
+
+    /// <summary>
+    /// Reads and writes the protobuf shapes a solve request and its response are made of.
+    /// </summary>
+    internal static class BuildKitSolve
+    {
+        /// <summary>
+        /// Encodes the `SolveRequest` that one Dockerfile solve is made of.
+        /// </summary>
+        /// <param name="reference">The solve reference the statuses are correlated by.</param>
+        /// <param name="sessionId">The session id buildkitd assigned, which it echoes in every
+        ///     response.</param>
+        /// <param name="options">The options for the operation. A null value means the
+        ///     defaults.</param>
+        /// <returns>The value the Engine returned.</returns>
+        internal static byte[] Dockerfile(
+            string reference,
+            string sessionId,
+            BuildKitSolveOptions? options = null)
+        {
+            var platforms = options?.Platforms ?? [];
+            RequireIndexExporter(platforms, options?.ImageExports ?? []);
+
+            var output = new List<byte>();
+            Protobuf.AppendString(output, 1, reference);
+            Protobuf.AppendString(output, 5, sessionId);
+            Protobuf.AppendString(output, 6, "dockerfile.v0");
+            var attributes = new Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                ["filename"] = "Dockerfile",
+            };
+            foreach (var attribute in options?.FrontendAttributes
+                ?? new Dictionary<string, string>(StringComparer.Ordinal))
+                attributes[attribute.Key] = attribute.Value;
+
+            // The platform list is the one attribute this type owns, so it wins over
+            // a hand-written entry rather than sending the daemon two answers.
+            if (platforms.Count > 0)
+                attributes["platform"] = string.Join(',', platforms);
+
+            foreach (var attribute in attributes.OrderBy(pair => pair.Key, StringComparer.Ordinal))
+                AppendMapEntry(output, 7, attribute.Key, attribute.Value);
+
+            AppendCache(output, options?.CacheExports ?? []);
+            AppendImageExports(output, options?.ImageExports ?? []);
+            return [.. output];
+        }
+
+        /// <summary>
+        /// Refuses a solve whose exporters cannot carry the platforms it asked for.
+        /// </summary>
+        /// <param name="platforms">The platforms the solve asked for, which decide whether the
+        ///     result can be an index.</param>
+        /// <param name="exports">The exporters this solve asked for.</param>
+        internal static void RequireIndexExporter(
+            IReadOnlyList<BuildKitPlatform> platforms,
+            IReadOnlyList<BuildKitImageExport> exports)
+        {
+            if (platforms.Count < 2)
+                return;
+
+            if (exports.Any(export => BuildKitImageExport.CarriesIndex(export.Type)))
+                return;
+
+            var requested = string.Join(',', platforms);
+            throw new BuildKitConfigurationException(
+                $"Platforms '{requested}' need an index exporter. Request an image or " +
+                "oci exporter: the docker exporter refuses a manifest list.");
+        }
+
+        /// <summary>
+        /// Decodes a solve response's exporter results into a name and value map.
+        /// </summary>
+        /// <param name="message">The protobuf message to read.</param>
+        /// <returns>The value the Engine returned.</returns>
+        internal static IReadOnlyDictionary<string, string> ReadResponse(ReadOnlySpan<byte> message)
+            => Protobuf.ReadStringMap(message, 1);
+
+        private static void AppendCache(List<byte> output, IReadOnlyList<BuildKitCacheExport> exports)
+        {
+            if (exports.Count == 0)
+                return;
+
+            var cache = new List<byte>();
+            foreach (var export in exports)
+            {
+                var entry = new List<byte>();
+                Protobuf.AppendString(entry, 1, export.Type);
+                foreach (var attribute in export.Attributes
+                    .OrderBy(pair => pair.Key, StringComparer.Ordinal))
+                    AppendMapEntry(entry, 2, attribute.Key, attribute.Value);
+
+                Protobuf.AppendBytes(cache, 4, [.. entry]);
+            }
+
+            Protobuf.AppendBytes(output, 8, [.. cache]);
+        }
+
+        private static void AppendImageExports(
+            List<byte> output,
+            IReadOnlyList<BuildKitImageExport> exports)
+        {
+            if (exports.Count == 0)
+                return;
+
+            var capture = false;
+            foreach (var export in exports)
+            {
+                var entry = new List<byte>();
+                Protobuf.AppendString(entry, 1, export.Type);
+                foreach (var attribute in export.Attributes
+                    .OrderBy(pair => pair.Key, StringComparer.Ordinal))
+                    AppendMapEntry(entry, 2, attribute.Key, attribute.Value);
+
+                Protobuf.AppendBytes(output, 13, [.. entry]);
+                if (BuildKitImageExport.RequiresSessionCapture(export.Type))
+                    capture = true;
+            }
+
+            if (capture)
+                Protobuf.AppendVarintField(output, 14, 1);
+        }
+
+        private static void AppendMapEntry(List<byte> output, int field, string key, string value)
+        {
+            var entry = new List<byte>();
+            Protobuf.AppendString(entry, 1, key);
+            Protobuf.AppendString(entry, 2, value);
+            Protobuf.AppendBytes(output, field, [.. entry]);
+        }
+    }
+}

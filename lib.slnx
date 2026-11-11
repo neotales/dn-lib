@@ -44,4 +44,6 @@
   <Project Path="oci/Distribution/test/Neotales.Oci.Distribution.Tests.csproj" />
   <Project Path="docker/Docker/src/Neotales.Docker.csproj" />
   <Project Path="docker/Docker/test/Neotales.Docker.Tests.csproj" />
+  <Project Path="docker/BuildKit/src/Neotales.Docker.BuildKit.csproj" />
+  <Project Path="docker/BuildKit/test/Neotales.Docker.BuildKit.Tests.csproj" />
 </Solution>

@@ -1,0 +1,113 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The BuildKit client. Everything the repository supplies comes from eng: the
+    framework through $(Fx), the package metadata, the analyzers, MinVer scoped
+    to this group, and the pack gate. This file states only what is specific to
+    this package.
+  -->
+
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Analyzer exceptions">
+    <!--
+      Rules that ask for a change to a name a consumer sees, or that do not
+      understand a case-sensitive protocol. Each is turned off here with its
+      reason rather than acted on silently during a move; each is a ticket.
+
+        IDE0028        the local file directories are built with an explicit
+                       `StringComparer.Ordinal`, and a collection expression would
+                       silently take the default comparer instead. The comparer is
+                       the point: a DiffCopy path is a byte path on the wire, and
+                       two paths that differ only in case are two different files
+                       to BuildKit.
+                       (2 sites: BuildKitLocalFiles' directory map and its
+                       per-directory file map.)
+    -->
+    <!--
+      What this surviving code fires today, measured by rebuilding with the list
+      cleared. A code at zero is a line to delete; a code well below its count
+      has narrowed and its reason may no longer hold.
+
+        IDE0028 2
+    -->
+    <NoWarn>$(NoWarn);IDE0028</NoWarn>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Identity">
+    <!--
+      eng/Pack.props supplies the licence, the readme, the icon, the changelog,
+      the symbols, the source link and the package validation, because those are
+      the same for every package here. Two fields cannot be shared: they are what
+      this package is, and no other package can state them. pack-check reads both
+      off the artifact.
+
+      The description says what the package does and, just as importantly, what
+      it does not do, because a consumer decides whether to install from this
+      text on nuget.org without ever reading the readme.
+
+      RepositoryUrl is absent, and nothing supplies it. It used to be defaulted
+      from a literal naming this repository's forge, which is private
+      infrastructure: the value reached every published package, and removing
+      it from the file changed nothing until PublishRepositoryUrl was turned off
+      too, because the SDK writes the remote in regardless.
+      
+      A project url comes back when these packages have a public home. It does
+      not come back by writing a private host into a package, and a comment here
+      saying otherwise would be the third version of this note to be wrong.
+    -->
+    <Description>A BuildKit client for an explicit buildkitd: the gRPC session, a minimal HTTP/2 and HPACK implementation, file and secret synchronisation, ssh agent relay for ssh mounts, remote Buildx builder metadata, and a solve request with its status stream.
+
+It speaks the BuildKit session protocol directly rather than shelling out to `buildx`, so it works against a buildkitd the caller already has, including one reached over ssh.
+
+It is not a Dockerfile parser and not a builder: it sends a solve request the caller has already described and reports the statuses that come back. It does not go through the Engine `POST /build` path, and it does not read a bake file. Those are Neotales.Docker and Neotales.Docker.Bake.</Description>
+    <PackageTags>docker buildkit buildx grpc hpack session container builder dotnet</PackageTags>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <!--
+      The framework is $(Fx), which eng/Directory.Build.props declares once for
+      the repository. The project file names the variable rather than the version
+      so the retarget is one edit in one place, and so no project file carries a
+      framework literal that can drift from the others.
+    -->
+    <TargetFramework>$(Fx)</TargetFramework>
+    <!--
+      The assembly is Neotales.Docker.BuildKit and the namespace is
+      Neotales.Docker.BuildKit, which is what the client already exposed.
+      RootNamespace is what keeps the folder and namespace rule (IDE0130)
+      satisfied without renaming a published namespace in a move.
+    -->
+    <RootNamespace>Neotales.Docker.BuildKit</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!--
+      A cross group reference, and a working branch is the one place a
+      ProjectReference is allowed to cross a group: the packages are unreleased,
+      so there is no released version for a PackageReference to point at. The
+      strict dependency gate reports this as an error, which is what it should do,
+      and it becomes a PackageReference with a version in
+      eng/Directory.Packages.props once the ssh area has been released.
+
+      Neotales.Ssh is the reason an ssh mount relays the host's agent socket
+      rather than serving a key in process: the key reader this package was
+      written against is internal to Neotales.Ssh and has no public surface.
+      Recorded as item 1 of .agents/findings-docker-rest.md.
+    -->
+    <ProjectReference Include="../../../ssh/Ssh/src/Neotales.Ssh.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!--
+      The tests assert the HPACK encoder and decoder, the protobuf framing and
+      the session's file sync bookkeeping, none of which is reachable from
+      outside the assembly, so the attribute is on the library rather than the
+      reverse: a test may see internals, a consumer may not.
+    -->
+    <InternalsVisibleTo Include="Neotales.Docker.BuildKit.Tests" />
+  </ItemGroup>
+
+</Project>
