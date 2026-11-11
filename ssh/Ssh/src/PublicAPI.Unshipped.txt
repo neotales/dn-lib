@@ -1,0 +1,156 @@
+#nullable enable
+const Neotales.Ssh.SshAgentProtocol.DefaultMaxCommentBytes = 16384 -> int
+const Neotales.Ssh.SshAgentProtocol.DefaultMaxExtensionContentsBytes = 65536 -> int
+const Neotales.Ssh.SshAgentProtocol.DefaultMaxExtensionNameBytes = 256 -> int
+const Neotales.Ssh.SshAgentProtocol.DefaultMaxFrameBytes = 1048576 -> int
+const Neotales.Ssh.SshAgentProtocol.DefaultMaxIdentityCount = 1024 -> int
+const Neotales.Ssh.SshAgentProtocol.DefaultMaxKeyBlobBytes = 262144 -> int
+const Neotales.Ssh.SshAgentProtocol.MaxCommentBytes = 65536 -> int
+const Neotales.Ssh.SshAgentProtocol.MaxExtensionContentsBytes = 262144 -> int
+const Neotales.Ssh.SshAgentProtocol.MaxExtensionCount = 256 -> int
+const Neotales.Ssh.SshAgentProtocol.MaxExtensionNameBytes = 1024 -> int
+const Neotales.Ssh.SshAgentProtocol.MaxFrameBytes = 16777216 -> int
+const Neotales.Ssh.SshAgentProtocol.MaxIdentityCount = 4096 -> int
+const Neotales.Ssh.SshAgentProtocol.MaxKeyBlobBytes = 262144 -> int
+const Neotales.Ssh.SshAgentProtocol.MaxSessionBindings = 16 -> int
+const Neotales.Ssh.SshAgentProtocol.MaxSessionIdBytes = 128 -> int
+Neotales.Ssh.ISshClientGssApiPolicy
+Neotales.Ssh.ISshClientGssApiPolicy.CreateInitialPayloadAsync(Neotales.Ssh.SshClientGssApiRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<byte[]?>
+Neotales.Ssh.ISshClientKeySigner
+Neotales.Ssh.ISshClientKeySigner.Algorithm.get -> string!
+Neotales.Ssh.ISshClientKeySigner.PublicKeyBlob.get -> System.ReadOnlyMemory<byte>
+Neotales.Ssh.ISshClientKeySigner.SignAsync(System.ReadOnlyMemory<byte> data, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<byte[]!>
+Neotales.Ssh.ISshProxyCommandTransport
+Neotales.Ssh.ISshProxyCommandTransport.OpenAsync(string! command, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<System.IO.Stream!>
+Neotales.Ssh.ISshSecurityKeyProvider
+Neotales.Ssh.ISshSecurityKeyProvider.Sign(string! application, System.ReadOnlySpan<byte> challenge, bool noTouchRequired) -> Neotales.Ssh.SshSecurityKeyAssertion!
+Neotales.Ssh.ISshSecurityKeyProvider.SupportsNoTouchRequired.get -> bool
+Neotales.Ssh.ISshServerSessionPolicy
+Neotales.Ssh.ISshServerSessionPolicy.AuthorizeAsync(Neotales.Ssh.SshServerSessionRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<bool>
+Neotales.Ssh.SshAgentProtocol
+Neotales.Ssh.SshAuthMethod
+Neotales.Ssh.SshAuthMethod.GssApi = 3 -> Neotales.Ssh.SshAuthMethod
+Neotales.Ssh.SshAuthMethod.Hostbased = 4 -> Neotales.Ssh.SshAuthMethod
+Neotales.Ssh.SshAuthMethod.KeyboardInteractive = 2 -> Neotales.Ssh.SshAuthMethod
+Neotales.Ssh.SshAuthMethod.None = 5 -> Neotales.Ssh.SshAuthMethod
+Neotales.Ssh.SshAuthMethod.Password = 0 -> Neotales.Ssh.SshAuthMethod
+Neotales.Ssh.SshAuthMethod.PublicKey = 1 -> Neotales.Ssh.SshAuthMethod
+Neotales.Ssh.SshClientGssApiRequest
+Neotales.Ssh.SshClientGssApiRequest.<Clone>$() -> Neotales.Ssh.SshClientGssApiRequest!
+Neotales.Ssh.SshClientGssApiRequest.Deconstruct(out string! Username, out string! Service, out string! Method) -> void
+Neotales.Ssh.SshClientGssApiRequest.Equals(Neotales.Ssh.SshClientGssApiRequest? other) -> bool
+Neotales.Ssh.SshClientGssApiRequest.Method.get -> string!
+Neotales.Ssh.SshClientGssApiRequest.Method.init -> void
+Neotales.Ssh.SshClientGssApiRequest.Service.get -> string!
+Neotales.Ssh.SshClientGssApiRequest.Service.init -> void
+Neotales.Ssh.SshClientGssApiRequest.SshClientGssApiRequest(string! Username, string! Service, string! Method) -> void
+Neotales.Ssh.SshClientGssApiRequest.Username.get -> string!
+Neotales.Ssh.SshClientGssApiRequest.Username.init -> void
+Neotales.Ssh.SshDirectTcpOptions
+Neotales.Ssh.SshDirectTcpOptions.OriginHost.get -> string!
+Neotales.Ssh.SshDirectTcpOptions.OriginPort.get -> int
+Neotales.Ssh.SshDirectTcpOptions.SshDirectTcpOptions(string! originHost = "127.0.0.1", int originPort = 0) -> void
+Neotales.Ssh.SshEnvPatternMatcher
+Neotales.Ssh.SshEnvRejectedException
+Neotales.Ssh.SshEnvRejectedException.Name.get -> string!
+Neotales.Ssh.SshEnvRejectedException.SshEnvRejectedException(string! name) -> void
+Neotales.Ssh.SshErrorCode
+Neotales.Ssh.SshErrorCode.Authentication = 4 -> Neotales.Ssh.SshErrorCode
+Neotales.Ssh.SshErrorCode.Cancelled = 1 -> Neotales.Ssh.SshErrorCode
+Neotales.Ssh.SshErrorCode.Configuration = 10 -> Neotales.Ssh.SshErrorCode
+Neotales.Ssh.SshErrorCode.Connection = 3 -> Neotales.Ssh.SshErrorCode
+Neotales.Ssh.SshErrorCode.EnvironmentRejected = 8 -> Neotales.Ssh.SshErrorCode
+Neotales.Ssh.SshErrorCode.HostKey = 5 -> Neotales.Ssh.SshErrorCode
+Neotales.Ssh.SshErrorCode.Protocol = 6 -> Neotales.Ssh.SshErrorCode
+Neotales.Ssh.SshErrorCode.RemoteCommand = 7 -> Neotales.Ssh.SshErrorCode
+Neotales.Ssh.SshErrorCode.TimedOut = 2 -> Neotales.Ssh.SshErrorCode
+Neotales.Ssh.SshErrorCode.Unknown = 0 -> Neotales.Ssh.SshErrorCode
+Neotales.Ssh.SshErrorCode.Unsupported = 9 -> Neotales.Ssh.SshErrorCode
+Neotales.Ssh.SshExecResult
+Neotales.Ssh.SshExecResult.CoreDumped.get -> bool
+Neotales.Ssh.SshExecResult.ErrorMessage.get -> string?
+Neotales.Ssh.SshExecResult.ExitCode.get -> int?
+Neotales.Ssh.SshExecResult.Language.get -> string?
+Neotales.Ssh.SshExecResult.Signal.get -> string?
+Neotales.Ssh.SshExecResult.SshExecResult(int? exitCode, string? signal, bool coreDumped, string? errorMessage, string? language, string! stdout, string! stderr) -> void
+Neotales.Ssh.SshExecResult.SshExecResult(int? exitCode, string? signal, string! stdout, string! stderr) -> void
+Neotales.Ssh.SshExecResult.Stderr.get -> string!
+Neotales.Ssh.SshExecResult.Stdout.get -> string!
+Neotales.Ssh.SshKeyboardInteractivePrompt
+Neotales.Ssh.SshKeyboardInteractivePrompt.Echo.get -> bool
+Neotales.Ssh.SshKeyboardInteractivePrompt.SshKeyboardInteractivePrompt(string! text, bool echo) -> void
+Neotales.Ssh.SshKeyboardInteractivePrompt.Text.get -> string!
+Neotales.Ssh.SshOutputLimitExceededException
+Neotales.Ssh.SshOutputLimitExceededException.MaximumBytes.get -> int
+Neotales.Ssh.SshOutputLimitExceededException.Output.get -> string!
+Neotales.Ssh.SshOutputLimitExceededException.SshOutputLimitExceededException(string! output, int maximumBytes) -> void
+Neotales.Ssh.SshRemoteException
+Neotales.Ssh.SshRemoteException.ExitCode.get -> int?
+Neotales.Ssh.SshRemoteException.Signal.get -> string?
+Neotales.Ssh.SshRemoteException.SshRemoteException(string! message, int? exitCode, string? signal, string! stderr) -> void
+Neotales.Ssh.SshRemoteException.Stderr.get -> string!
+Neotales.Ssh.SshSecurityKeyAssertion
+Neotales.Ssh.SshSecurityKeyAssertion.Counter.get -> uint
+Neotales.Ssh.SshSecurityKeyAssertion.Flags.get -> byte
+Neotales.Ssh.SshSecurityKeyAssertion.Signature.get -> byte[]!
+Neotales.Ssh.SshSecurityKeyAssertion.SshSecurityKeyAssertion(byte flags, uint counter, byte[]! signature, bool userPresenceChecked) -> void
+Neotales.Ssh.SshSecurityKeyAssertion.UserPresenceChecked.get -> bool
+Neotales.Ssh.SshServerSessionRequest
+Neotales.Ssh.SshServerSessionRequest.<Clone>$() -> Neotales.Ssh.SshServerSessionRequest!
+Neotales.Ssh.SshServerSessionRequest.Command.get -> string?
+Neotales.Ssh.SshServerSessionRequest.Command.init -> void
+Neotales.Ssh.SshServerSessionRequest.Deconstruct(out string! Username, out string! RequestType, out string? Command, out string? Subsystem, out System.Collections.Generic.IReadOnlyDictionary<string!, string!>! Environment, out Neotales.Ssh.SshTerminalOptions? Terminal) -> void
+Neotales.Ssh.SshServerSessionRequest.Environment.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+Neotales.Ssh.SshServerSessionRequest.Environment.init -> void
+Neotales.Ssh.SshServerSessionRequest.Equals(Neotales.Ssh.SshServerSessionRequest? other) -> bool
+Neotales.Ssh.SshServerSessionRequest.RequestType.get -> string!
+Neotales.Ssh.SshServerSessionRequest.RequestType.init -> void
+Neotales.Ssh.SshServerSessionRequest.SshServerSessionRequest(string! Username, string! RequestType, string? Command, string? Subsystem, System.Collections.Generic.IReadOnlyDictionary<string!, string!>! Environment, Neotales.Ssh.SshTerminalOptions? Terminal) -> void
+Neotales.Ssh.SshServerSessionRequest.Subsystem.get -> string?
+Neotales.Ssh.SshServerSessionRequest.Subsystem.init -> void
+Neotales.Ssh.SshServerSessionRequest.Terminal.get -> Neotales.Ssh.SshTerminalOptions?
+Neotales.Ssh.SshServerSessionRequest.Terminal.init -> void
+Neotales.Ssh.SshServerSessionRequest.Username.get -> string!
+Neotales.Ssh.SshServerSessionRequest.Username.init -> void
+Neotales.Ssh.SshSessionEnvPlan
+Neotales.Ssh.SshSessionEnvPlan.SshSessionEnvPlan(System.Collections.Generic.IReadOnlyDictionary<string!, string!>! variables, bool strictEnv) -> void
+Neotales.Ssh.SshSessionEnvPlan.StrictEnv.get -> bool
+Neotales.Ssh.SshSessionEnvPlan.Variables.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+Neotales.Ssh.SshSessionOptions
+Neotales.Ssh.SshSessionOptions.Env.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+Neotales.Ssh.SshSessionOptions.MaxCombinedOutputBytes.get -> int
+Neotales.Ssh.SshSessionOptions.MaxStderrBytes.get -> int
+Neotales.Ssh.SshSessionOptions.MaxStdoutBytes.get -> int
+Neotales.Ssh.SshSessionOptions.SshSessionOptions(System.Collections.Generic.IReadOnlyDictionary<string!, string!>? env = null, bool? strictEnv = null, Neotales.Ssh.SshTerminalOptions? terminal = null, int maxStdoutBytes = 16777216, int maxStderrBytes = 16777216, int maxCombinedOutputBytes = 16777216) -> void
+Neotales.Ssh.SshSessionOptions.StrictEnv.get -> bool?
+Neotales.Ssh.SshSessionOptions.Terminal.get -> Neotales.Ssh.SshTerminalOptions?
+Neotales.Ssh.SshTerminalMode
+Neotales.Ssh.SshTerminalMode.Equals(Neotales.Ssh.SshTerminalMode other) -> bool
+Neotales.Ssh.SshTerminalMode.Opcode.get -> byte
+Neotales.Ssh.SshTerminalMode.SshTerminalMode(byte opcode, long value) -> void
+Neotales.Ssh.SshTerminalMode.SshTerminalMode() -> void
+Neotales.Ssh.SshTerminalMode.Value.get -> uint
+Neotales.Ssh.SshTerminalOptions
+Neotales.Ssh.SshTerminalOptions.Columns.get -> int
+Neotales.Ssh.SshTerminalOptions.HeightPixels.get -> int
+Neotales.Ssh.SshTerminalOptions.Modes.get -> System.Collections.Generic.IReadOnlyList<Neotales.Ssh.SshTerminalMode>!
+Neotales.Ssh.SshTerminalOptions.Rows.get -> int
+Neotales.Ssh.SshTerminalOptions.SshTerminalOptions(string! terminalType = "xterm-256color", int columns = 80, int rows = 24, int widthPixels = 0, int heightPixels = 0, System.Collections.Generic.IEnumerable<Neotales.Ssh.SshTerminalMode>? modes = null) -> void
+Neotales.Ssh.SshTerminalOptions.TerminalType.get -> string!
+Neotales.Ssh.SshTerminalOptions.WidthPixels.get -> int
+override Neotales.Ssh.SshClientGssApiRequest.Equals(object? obj) -> bool
+override Neotales.Ssh.SshClientGssApiRequest.GetHashCode() -> int
+override Neotales.Ssh.SshClientGssApiRequest.ToString() -> string!
+override Neotales.Ssh.SshServerSessionRequest.Equals(object? obj) -> bool
+override Neotales.Ssh.SshServerSessionRequest.GetHashCode() -> int
+override Neotales.Ssh.SshServerSessionRequest.ToString() -> string!
+~override Neotales.Ssh.SshTerminalMode.Equals(object obj) -> bool
+override Neotales.Ssh.SshTerminalMode.GetHashCode() -> int
+~override Neotales.Ssh.SshTerminalMode.ToString() -> string
+static Neotales.Ssh.SshClientGssApiRequest.operator !=(Neotales.Ssh.SshClientGssApiRequest? left, Neotales.Ssh.SshClientGssApiRequest? right) -> bool
+static Neotales.Ssh.SshClientGssApiRequest.operator ==(Neotales.Ssh.SshClientGssApiRequest? left, Neotales.Ssh.SshClientGssApiRequest? right) -> bool
+static Neotales.Ssh.SshEnvPatternMatcher.IsMatch(string! pattern, string! key) -> bool
+static Neotales.Ssh.SshServerSessionRequest.operator !=(Neotales.Ssh.SshServerSessionRequest? left, Neotales.Ssh.SshServerSessionRequest? right) -> bool
+static Neotales.Ssh.SshServerSessionRequest.operator ==(Neotales.Ssh.SshServerSessionRequest? left, Neotales.Ssh.SshServerSessionRequest? right) -> bool
+static Neotales.Ssh.SshTerminalMode.operator !=(Neotales.Ssh.SshTerminalMode left, Neotales.Ssh.SshTerminalMode right) -> bool
+static Neotales.Ssh.SshTerminalMode.operator ==(Neotales.Ssh.SshTerminalMode left, Neotales.Ssh.SshTerminalMode right) -> bool

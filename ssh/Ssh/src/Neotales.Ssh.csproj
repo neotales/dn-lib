@@ -1,0 +1,108 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The managed SSH implementation. Everything the repository supplies comes from
+    eng: the framework through $(Fx), the package metadata, the analyzers, MinVer
+    scoped to this group, and the pack gate. This file states only what is
+    specific to this package.
+  -->
+
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Identity">
+    <!--
+      eng/Pack.props supplies the licence, the readme, the icon, the changelog,
+      the symbols, the source link and the package validation, because those are
+      the same for every package here. Two fields cannot be shared: they are what
+      this package is, and no other package can state them. pack-check reads both
+      off the artifact.
+
+      The description says what the package does and, just as importantly, what
+      it does not do, because a consumer decides whether to install from this
+      text on nuget.org without ever reading the readme.
+    -->
+    <Description>A managed SSH building block library for .NET: the SSH transport, authentication, channels and SFTP, the OpenSSH private key, public key, certificate, known_hosts and client configuration formats, an SSH agent client and server, and a managed SSH server.
+
+It uses Go-style session environment planning behaviour for SendEnv and SetEnv, and strict environment request handling on the server side.
+
+It is not a command line ssh client, it does not shell out to an OpenSSH binary, and it does not implement the server side of the SSH file transfer helpers that run a local program against a remote scp. Interoperation with OpenSSH and Win32-OpenSSH is recorded in the compatibility table linked from the readme, and a lane that could not run is an exclusion with a reason rather than a pass.</Description>
+    <PackageTags>ssh ssh2 sftp scp ssh-agent known-hosts authorized-keys openconfig config sendenv setenv key-exchange dotnet</PackageTags>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <!--
+      The framework is $(Fx), which eng/Directory.Build.props declares once for
+      the repository. The project file names the variable rather than the version
+      so the retarget is one edit in one place, and so no project file carries a
+      framework literal that can drift from the others.
+    -->
+    <TargetFramework>$(Fx)</TargetFramework>
+    <!--
+      The assembly is Neotales.Ssh and the public namespace is Neotales.Ssh,
+      which is what the folder says, so the namespace and the folder agree
+      without an override. The whole library is one namespace, because the
+      transport, the formats, the client and the server share one vocabulary of
+      channel numbers, identifiers and error codes, and splitting the namespace
+      would make every one of those types a qualified name.
+    -->
+    <RootNamespace>Neotales.Ssh</RootNamespace>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Analyzer exceptions">
+    <!--
+      Two rules fire on the key derivation two legacy private key formats
+      specify, and neither is a choice this package made.
+
+        CA5350  DerivePuttyMaterial and VerifyPuttyMac use SHA-1 and HMAC-SHA1
+                (five diagnostics over four call sites). The PuTTY .ppk format
+                derives its key and verifies its MAC with SHA-1, and there is no
+                stronger option in it: a different digest produces a different
+                key, so the file would not open. The weak algorithm is the
+                file format's, and the format is what a consumer has to read.
+
+        CA5351  OpenSslBytesToKey uses MD5 (one diagnostic, one call site). The
+                `DEK-Info` legacy encrypted PEM format derives its key with
+                iterated MD5, for the same reason and with the same conclusion.
+
+      A private key in either format is already protected by whatever the format
+      protects it with, and both are being read rather than written for new
+      material: nothing here selects either algorithm for a key the caller has
+      not already chosen a format for. New material goes into the
+      `openssh-key-v1` container, which uses bcrypt.
+
+      Delete the corresponding entry in the pull request that resolves it, which
+      means dropping support for the format.
+    -->
+    <NoWarn>$(NoWarn);CA5350;CA5351</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!--
+      Both references are cross group, and a working branch is the one place a
+      ProjectReference is allowed to cross a group: the packages are unreleased,
+      so there is no released version for a PackageReference to point at. The
+      strict dependency gate reports both as errors, which is what it should do,
+      and they become PackageReferences with versions in
+      eng/Directory.Packages.props once std and crypto have been released.
+
+      Neotales.Core supplies the result type the client and server use to report an
+      expected failure, and Neotales.Crypto supplies the primitives the SSH key
+      exchange and the OpenSSH key formats are built on.
+    -->
+    <ProjectReference Include="../../../std/Core/src/Neotales.Core.csproj" />
+    <ProjectReference Include="../../../crypto/Crypto/src/Neotales.Crypto.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!--
+      The build and the tests assert the transport's packet bounds, the handshake
+      timeouts and the lifetime of the key exchange state, none of which is
+      reachable from outside the assembly, so the attribute is on the library
+      rather than the reverse: a test may see internals, a consumer may not.
+    -->
+    <InternalsVisibleTo Include="Neotales.Ssh.Tests" />
+  </ItemGroup>
+
+</Project>
