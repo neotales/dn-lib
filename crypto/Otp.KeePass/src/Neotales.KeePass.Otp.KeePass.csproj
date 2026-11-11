@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The KeePassXC OTP entry representation, the bridge between a KDBX entry and
+    the format-independent OTP secret in Neotales.KeePass.Otp. Ported from
+    lib/keepass/Otp.KeePass in the source tree.
+  -->
+
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <TargetFramework>$(Fx)</TargetFramework>
+    <RootNamespace>Neotales.KeePass.Otp</RootNamespace>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Identity">
+    <!--
+      No RepositoryUrl is set here, and nothing supplies one. It used to be
+      defaulted from a literal naming this repository's private forge, which
+      reached every published package. A project url returns when there is a
+      public home for these packages; it does not return by naming a private
+      host in an artifact.
+    -->
+    <Description>Reads and writes the KeePassXC OTP entry fields, otpauth and totp Key-Uri and Data fields, as the Neotales.KeePass.Otp secret.
+
+It is the adapter between a KDBX entry and the format-independent OTP types, and it is deliberately small: a KDBX entry carries the secret as text, and this package turns that text into a secret and back without the caller parsing a field.
+
+Not supported: the KeePass legacy otpauth key-derivation scheme, the KeePassXC BinaryKey and BinarySeed encodings, and any database version before KDBX 4.</Description>
+    <PackageTags>crypto kee pass otp totp hotp kdbx key-uri two-factor 2fa mfa authenticator dotnet</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!--
+      Both references are inside this group, so they are project references and
+      the three packages release together under the keepass tag.
+    -->
+    <ProjectReference Include="../../Keepass/src/Neotales.KeePass.csproj" />
+    <ProjectReference Include="../../Otp/src/Neotales.KeePass.Otp.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,8 @@
+#nullable enable
+
+Neotales.KeePass.Otp.KeePassXcOtp
+const Neotales.KeePass.Otp.KeePassXcOtp.FieldName = "otp" -> string!
+static Neotales.KeePass.Otp.KeePassXcOtp.IsPresent(Neotales.KeePass.KeePassEntry! entry) -> bool
+static Neotales.KeePass.Otp.KeePassXcOtp.Read(Neotales.KeePass.KeePassEntry! entry) -> Neotales.KeePass.Otp.OtpUri?
+static Neotales.KeePass.Otp.KeePassXcOtp.Remove(Neotales.KeePass.KeePassEntry! entry) -> bool
+static Neotales.KeePass.Otp.KeePassXcOtp.Write(Neotales.KeePass.KeePassEntry! entry, Neotales.KeePass.Otp.OtpUri! otp) -> void
