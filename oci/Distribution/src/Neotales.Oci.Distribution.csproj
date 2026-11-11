@@ -1,0 +1,60 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The OCI distribution client. Everything the repository supplies comes from
+    eng: the framework through $(Fx), the package metadata, the analyzers, MinVer
+    scoped to this group, and the pack gate. This file states only what is
+    specific to this package.
+  -->
+
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <TargetFramework>$(Fx)</TargetFramework>
+    <!--
+      The assembly is Neotales.Oci.Distribution and the namespace is
+      Neotales.Oci.Distribution, which is what the client already exposed.
+      RootNamespace is what keeps the folder and namespace rule (IDE0130)
+      satisfied without renaming a published namespace in a move.
+    -->
+    <RootNamespace>Neotales.Oci.Distribution</RootNamespace>
+    <Description>A small OCI Distribution Specification client: content addressing, blob and manifest transfer, the registry bearer token challenge, and deterministic image index composition.
+
+It speaks the registry API over HttpClient and nothing else. It is not a Docker Engine client, a Compose document, a BuildKit session or a registry administration surface: a caller that needs those composes this package with them rather than finding them here.</Description>
+    <PackageTags>oci distribution registry docker container image manifest blob digest index dotnet</PackageTags>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Analyzer exceptions">
+    <!--
+      Rules that ask for a change to the published surface or to a name a consumer
+      sees. Each is turned off here with its reason rather than acted on silently
+      during a move; each is a ticket.
+
+        CA1024, CA1721  `Get` is the name the four `Get` entry points already
+                       published, and it is the accessor half of a retrieval
+                       rather than a badly named parameter or property.
+        CA1062          the public entry points validate their own arguments so the
+                       error names the OCI client rather than an inner detail.
+        CA1305          the header and media type comparisons that carry a scheme
+                       are ordinal, and IANA type names are case insensitive only
+                       in their parameter values, so the scheme is lower cased
+                       before it is compared.
+        CA1307, CA1310  `StringComparer.Ordinal` and `StringComparison.Ordinal`
+                       are stated on every comparison, so a registry that differs
+                       only by case cannot change which descriptor is selected.
+        CA2000          the progress content and the request that carries it are
+                       disposed on every path out of the upload, including the one
+                       where the registry answers with a status the client rejects.
+        CA5350, CA5351  the client hashes blob content with SHA-256, which is the
+                       digest algorithm the distribution specification requires
+                       for content addressing. It is not a password hash, and
+                       nothing here authenticates a secret with it.
+        RS0026, RS0027  several entry points take optional parameters, which is how
+                       a caller omits the digest, the progress sink and the
+                       cancellation token it does not have.
+
+      Delete the corresponding entry in the pull request that resolves it.
+    -->
+    <NoWarn>$(NoWarn);CA1024;CA1062;CA1305;CA1307;CA1310;CA2000;CA5350;CA5351;RS0026;RS0027</NoWarn>
+  </PropertyGroup>
+
+</Project>

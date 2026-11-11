@@ -1,0 +1,106 @@
+#nullable enable
+Neotales.Oci.Distribution.IOciRegistryCredentialProvider
+Neotales.Oci.Distribution.IOciRegistryCredentialProvider.GetCredentialAsync(System.Uri! requestUri, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Neotales.Oci.Distribution.OciRegistryCredential?>
+Neotales.Oci.Distribution.OciDistributionClient
+Neotales.Oci.Distribution.OciDistributionClient.Dispose() -> void
+Neotales.Oci.Distribution.OciDistributionClient.GetBlobAsync(string! repository, string! digest, System.IProgress<Neotales.Oci.Distribution.OciTransferProgress!>? progress = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<byte[]!>!
+Neotales.Oci.Distribution.OciDistributionClient.GetManifestAsync(string! repository, string! reference, System.Collections.Generic.IReadOnlyList<string!>? acceptedMediaTypes = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<(byte[]! content, string! mediaType, string! digest)>!
+Neotales.Oci.Distribution.OciDistributionClient.OciDistributionClient(System.Uri! registry, Neotales.Oci.Distribution.IOciRegistryCredentialProvider? credentials = null, System.Net.Http.HttpMessageHandler? handler = null) -> void
+Neotales.Oci.Distribution.OciDistributionClient.PutManifestAsync(string! repository, string! reference, System.ReadOnlyMemory<byte> manifest, string! mediaType, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Neotales.Oci.Distribution.OciDistributionClient.Registry.get -> System.Uri!
+Neotales.Oci.Distribution.OciDistributionClient.UploadBlobAsync(string! repository, System.ReadOnlyMemory<byte> content, string? digest = null, System.IProgress<Neotales.Oci.Distribution.OciTransferProgress!>? progress = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string!>!
+Neotales.Oci.Distribution.OciDistributionException
+Neotales.Oci.Distribution.OciDistributionException.OciDistributionException(string! message, System.Net.HttpStatusCode? statusCode = null) -> void
+Neotales.Oci.Distribution.OciDistributionException.StatusCode.get -> System.Net.HttpStatusCode?
+Neotales.Oci.Distribution.OciImageIndex
+Neotales.Oci.Distribution.OciImageIndex.<Clone>$() -> Neotales.Oci.Distribution.OciImageIndex!
+Neotales.Oci.Distribution.OciImageIndex.Deconstruct(out byte[]! Manifest, out string! Digest, out System.Collections.Generic.IReadOnlyList<Neotales.Oci.Distribution.OciManifestDescriptor!>! Manifests) -> void
+Neotales.Oci.Distribution.OciImageIndex.Digest.get -> string!
+Neotales.Oci.Distribution.OciImageIndex.Digest.init -> void
+Neotales.Oci.Distribution.OciImageIndex.Equals(Neotales.Oci.Distribution.OciImageIndex? other) -> bool
+Neotales.Oci.Distribution.OciImageIndex.Manifest.get -> byte[]!
+Neotales.Oci.Distribution.OciImageIndex.Manifest.init -> void
+Neotales.Oci.Distribution.OciImageIndex.Manifests.get -> System.Collections.Generic.IReadOnlyList<Neotales.Oci.Distribution.OciManifestDescriptor!>!
+Neotales.Oci.Distribution.OciImageIndex.Manifests.init -> void
+Neotales.Oci.Distribution.OciImageIndex.OciImageIndex(byte[]! Manifest, string! Digest, System.Collections.Generic.IReadOnlyList<Neotales.Oci.Distribution.OciManifestDescriptor!>! Manifests) -> void
+Neotales.Oci.Distribution.OciImageIndexBuilder
+Neotales.Oci.Distribution.OciManifestDescriptor
+Neotales.Oci.Distribution.OciManifestDescriptor.<Clone>$() -> Neotales.Oci.Distribution.OciManifestDescriptor!
+Neotales.Oci.Distribution.OciManifestDescriptor.Annotations.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>?
+Neotales.Oci.Distribution.OciManifestDescriptor.Annotations.init -> void
+Neotales.Oci.Distribution.OciManifestDescriptor.Deconstruct(out string! MediaType, out string! Digest, out long Size, out Neotales.Oci.Distribution.OciPlatform! Platform, out System.Collections.Generic.IReadOnlyDictionary<string!, string!>? Annotations) -> void
+Neotales.Oci.Distribution.OciManifestDescriptor.Digest.get -> string!
+Neotales.Oci.Distribution.OciManifestDescriptor.Digest.init -> void
+Neotales.Oci.Distribution.OciManifestDescriptor.Equals(Neotales.Oci.Distribution.OciManifestDescriptor? other) -> bool
+Neotales.Oci.Distribution.OciManifestDescriptor.MediaType.get -> string!
+Neotales.Oci.Distribution.OciManifestDescriptor.MediaType.init -> void
+Neotales.Oci.Distribution.OciManifestDescriptor.OciManifestDescriptor(string! MediaType, string! Digest, long Size, Neotales.Oci.Distribution.OciPlatform! Platform, System.Collections.Generic.IReadOnlyDictionary<string!, string!>? Annotations = null) -> void
+Neotales.Oci.Distribution.OciManifestDescriptor.Platform.get -> Neotales.Oci.Distribution.OciPlatform!
+Neotales.Oci.Distribution.OciManifestDescriptor.Platform.init -> void
+Neotales.Oci.Distribution.OciManifestDescriptor.Size.get -> long
+Neotales.Oci.Distribution.OciManifestDescriptor.Size.init -> void
+Neotales.Oci.Distribution.OciPlatform
+Neotales.Oci.Distribution.OciPlatform.<Clone>$() -> Neotales.Oci.Distribution.OciPlatform!
+Neotales.Oci.Distribution.OciPlatform.Architecture.get -> string!
+Neotales.Oci.Distribution.OciPlatform.Architecture.init -> void
+Neotales.Oci.Distribution.OciPlatform.Deconstruct(out string! Os, out string! Architecture, out string? Variant) -> void
+Neotales.Oci.Distribution.OciPlatform.Equals(Neotales.Oci.Distribution.OciPlatform? other) -> bool
+Neotales.Oci.Distribution.OciPlatform.OciPlatform(string! Os, string! Architecture, string? Variant = null) -> void
+Neotales.Oci.Distribution.OciPlatform.Os.get -> string!
+Neotales.Oci.Distribution.OciPlatform.Os.init -> void
+Neotales.Oci.Distribution.OciPlatform.Variant.get -> string?
+Neotales.Oci.Distribution.OciPlatform.Variant.init -> void
+Neotales.Oci.Distribution.OciRegistryCredential
+Neotales.Oci.Distribution.OciRegistryCredential.<Clone>$() -> Neotales.Oci.Distribution.OciRegistryCredential!
+Neotales.Oci.Distribution.OciRegistryCredential.Deconstruct(out string! Scheme, out string! Parameter) -> void
+Neotales.Oci.Distribution.OciRegistryCredential.Equals(Neotales.Oci.Distribution.OciRegistryCredential? other) -> bool
+Neotales.Oci.Distribution.OciRegistryCredential.OciRegistryCredential(string! Scheme, string! Parameter) -> void
+Neotales.Oci.Distribution.OciRegistryCredential.Parameter.get -> string!
+Neotales.Oci.Distribution.OciRegistryCredential.Parameter.init -> void
+Neotales.Oci.Distribution.OciRegistryCredential.Scheme.get -> string!
+Neotales.Oci.Distribution.OciRegistryCredential.Scheme.init -> void
+Neotales.Oci.Distribution.OciTransferProgress
+Neotales.Oci.Distribution.OciTransferProgress.<Clone>$() -> Neotales.Oci.Distribution.OciTransferProgress!
+Neotales.Oci.Distribution.OciTransferProgress.Completed.get -> bool
+Neotales.Oci.Distribution.OciTransferProgress.Completed.init -> void
+Neotales.Oci.Distribution.OciTransferProgress.Deconstruct(out string! Repository, out string! Digest, out long TransferredBytes, out long TotalBytes, out bool Completed) -> void
+Neotales.Oci.Distribution.OciTransferProgress.Digest.get -> string!
+Neotales.Oci.Distribution.OciTransferProgress.Digest.init -> void
+Neotales.Oci.Distribution.OciTransferProgress.Equals(Neotales.Oci.Distribution.OciTransferProgress? other) -> bool
+Neotales.Oci.Distribution.OciTransferProgress.OciTransferProgress(string! Repository, string! Digest, long TransferredBytes, long TotalBytes, bool Completed) -> void
+Neotales.Oci.Distribution.OciTransferProgress.Repository.get -> string!
+Neotales.Oci.Distribution.OciTransferProgress.Repository.init -> void
+Neotales.Oci.Distribution.OciTransferProgress.TotalBytes.get -> long
+Neotales.Oci.Distribution.OciTransferProgress.TotalBytes.init -> void
+Neotales.Oci.Distribution.OciTransferProgress.TransferredBytes.get -> long
+Neotales.Oci.Distribution.OciTransferProgress.TransferredBytes.init -> void
+const Neotales.Oci.Distribution.OciImageIndexBuilder.ImageManifestMediaType = "application/vnd.oci.image.manifest.v1+json" -> string!
+const Neotales.Oci.Distribution.OciImageIndexBuilder.MediaType = "application/vnd.oci.image.index.v1+json" -> string!
+override Neotales.Oci.Distribution.OciImageIndex.Equals(object? obj) -> bool
+override Neotales.Oci.Distribution.OciImageIndex.GetHashCode() -> int
+override Neotales.Oci.Distribution.OciImageIndex.ToString() -> string!
+override Neotales.Oci.Distribution.OciManifestDescriptor.Equals(object? obj) -> bool
+override Neotales.Oci.Distribution.OciManifestDescriptor.GetHashCode() -> int
+override Neotales.Oci.Distribution.OciManifestDescriptor.ToString() -> string!
+override Neotales.Oci.Distribution.OciPlatform.Equals(object? obj) -> bool
+override Neotales.Oci.Distribution.OciPlatform.GetHashCode() -> int
+override Neotales.Oci.Distribution.OciPlatform.ToString() -> string!
+override Neotales.Oci.Distribution.OciRegistryCredential.Equals(object? obj) -> bool
+override Neotales.Oci.Distribution.OciRegistryCredential.GetHashCode() -> int
+override Neotales.Oci.Distribution.OciRegistryCredential.ToString() -> string!
+override Neotales.Oci.Distribution.OciTransferProgress.Equals(object? obj) -> bool
+override Neotales.Oci.Distribution.OciTransferProgress.GetHashCode() -> int
+override Neotales.Oci.Distribution.OciTransferProgress.ToString() -> string!
+static Neotales.Oci.Distribution.OciImageIndex.operator !=(Neotales.Oci.Distribution.OciImageIndex? left, Neotales.Oci.Distribution.OciImageIndex? right) -> bool
+static Neotales.Oci.Distribution.OciImageIndex.operator ==(Neotales.Oci.Distribution.OciImageIndex? left, Neotales.Oci.Distribution.OciImageIndex? right) -> bool
+static Neotales.Oci.Distribution.OciImageIndexBuilder.Create(System.Collections.Generic.IEnumerable<Neotales.Oci.Distribution.OciManifestDescriptor!>! manifests, System.Collections.Generic.IReadOnlyDictionary<string!, string!>? annotations = null) -> Neotales.Oci.Distribution.OciImageIndex!
+static Neotales.Oci.Distribution.OciManifestDescriptor.operator !=(Neotales.Oci.Distribution.OciManifestDescriptor? left, Neotales.Oci.Distribution.OciManifestDescriptor? right) -> bool
+static Neotales.Oci.Distribution.OciManifestDescriptor.operator ==(Neotales.Oci.Distribution.OciManifestDescriptor? left, Neotales.Oci.Distribution.OciManifestDescriptor? right) -> bool
+static Neotales.Oci.Distribution.OciPlatform.operator !=(Neotales.Oci.Distribution.OciPlatform? left, Neotales.Oci.Distribution.OciPlatform? right) -> bool
+static Neotales.Oci.Distribution.OciPlatform.operator ==(Neotales.Oci.Distribution.OciPlatform? left, Neotales.Oci.Distribution.OciPlatform? right) -> bool
+static Neotales.Oci.Distribution.OciRegistryCredential.Basic(string! username, string! password) -> Neotales.Oci.Distribution.OciRegistryCredential!
+static Neotales.Oci.Distribution.OciRegistryCredential.Bearer(string! token) -> Neotales.Oci.Distribution.OciRegistryCredential!
+static Neotales.Oci.Distribution.OciRegistryCredential.operator !=(Neotales.Oci.Distribution.OciRegistryCredential? left, Neotales.Oci.Distribution.OciRegistryCredential? right) -> bool
+static Neotales.Oci.Distribution.OciRegistryCredential.operator ==(Neotales.Oci.Distribution.OciRegistryCredential? left, Neotales.Oci.Distribution.OciRegistryCredential? right) -> bool
+static Neotales.Oci.Distribution.OciTransferProgress.operator !=(Neotales.Oci.Distribution.OciTransferProgress? left, Neotales.Oci.Distribution.OciTransferProgress? right) -> bool
+static Neotales.Oci.Distribution.OciTransferProgress.operator ==(Neotales.Oci.Distribution.OciTransferProgress? left, Neotales.Oci.Distribution.OciTransferProgress? right) -> bool

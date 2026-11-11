@@ -40,4 +40,6 @@
   <Project Path="std/template/GoTemplate.Html/test/Neotales.GoTemplate.Html.Tests.csproj" />
   <Project Path="clearscript/ClearScript/src/Neotales.ClearScript.csproj" />
   <Project Path="clearscript/ClearScript/test/Neotales.ClearScript.Tests/Neotales.ClearScript.Tests.csproj" />
+  <Project Path="oci/Distribution/src/Neotales.Oci.Distribution.csproj" />
+  <Project Path="oci/Distribution/test/Neotales.Oci.Distribution.Tests.csproj" />
 </Solution>
