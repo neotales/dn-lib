@@ -19,6 +19,8 @@
   <Project Path="crypto/X509/test/Neotales.Crypto.X509.Tests.csproj" />
   <Project Path="crypto/Age/src/Neotales.Age.csproj" />
   <Project Path="crypto/Age/test/Neotales.Age.Tests.csproj" />
+  <Project Path="crypto/Keepass/src/Neotales.KeePass.csproj" />
+  <Project Path="crypto/Keepass/test/Neotales.KeePass.Tests.csproj" />
   <Project Path="std/Secrets.Keyring/src/Neotales.Secrets.Keyring.csproj" />
   <Project Path="std/Secrets.Keyring/test/Neotales.Secrets.Keyring.Tests.csproj" />
   <Project Path="std/template/GoTemplate/src/Neotales.GoTemplate.csproj" />
