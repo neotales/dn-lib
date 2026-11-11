@@ -1,0 +1,91 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <TargetFramework>$(Fx)</TargetFramework>
+    <IsTrimmable>true</IsTrimmable>
+    <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
+    <Description>Sprig-compatible template helpers for the Go template engine, registered as one immutable function registry.
+It covers the documented Sprig names and their must* aliases: strings, numbers, lists, dictionaries, JSON, paths, URLs, semantic versions, dates, regular expressions, encoding, and the password and certificate helpers.
+Two things it does not do, both on purpose. It does not make a template escape: the output is plain text, and Neotales.GoTemplate.Html is the package that escapes for a markup context. And it does not make rendering deterministic where Sprig is not: a clock, an environment variable, a DNS lookup, a random source and a key or certificate generator are all reachable, and every one of them is named in the compatibility table.
+The cryptography is Neotales.Crypto and Neotales.Crypto.X509, the version comparison is Neotales.Versioning, and the only third party cryptography this package can reference is refused by a build target rather than by review.</Description>
+    <PackageTags>std template go-template sprig trim-safe dotnet</PackageTags>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Analyzer exceptions">
+    <!--
+      One rule is turned off, with the reason, and the reason is upstream parity
+      rather than taste.
+
+        CA5350  the rule reports the use of a weak cryptographic algorithm. The
+                only use is `htpasswd` with its third argument naming `sha`, which
+                is how an Apache htpasswd file identifies a SHA-1 credential and
+                is therefore the output a template written against Sprig has to
+                produce. Removing it would make `htpasswd` wrong rather than
+                right, and the alternative mode, bcrypt, is the default and is
+                what a caller should use. The fact that a caller can ask for the
+                weak mode is stated in the readme and in the compatibility table,
+                so the choice is visible to the consumer who has to live with it
+                rather than hidden in a build file.
+
+      Delete this entry in the pull request that removes the `sha` mode, and that
+      pull request is also the one that has to revise the compatibility row.
+    -->
+    <NoWarn>$(NoWarn);CA5350</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!--
+      The engine, in this group, so a project reference: the two packages release
+      together and there is no released version of the engine to point a package
+      reference at. Sprig is a registry over the engine's own function contract and
+      reaches none of its internals.
+    -->
+    <ProjectReference Include="../../GoTemplate/src/Neotales.GoTemplate.csproj" />
+
+    <!--
+      The other three are in the std and crypto areas, so they are cross area
+      references and they are project references because none of the packages has
+      been released. `refs check` names each one and the fix, which is a package
+      reference once the version exists. bcrypt, scrypt, the AES and Ed25519 key
+      types, the X.509 signature generator and the semantic version comparison all
+      come from these three, which is the point of the four references.
+    -->
+    <ProjectReference Include="../../../../crypto/Crypto/src/Neotales.Crypto.csproj" />
+    <ProjectReference Include="../../../../crypto/X509/src/Neotales.Crypto.X509.csproj" />
+    <ProjectReference Include="../../../Versioning/src/Neotales.Versioning.csproj" />
+  </ItemGroup>
+
+  <!--
+    The supply chain guard, carried over from the project this package was ported
+    from and widened to fit this repository.
+
+    The original rejected every package reference other than the one analyzer the
+    source repository added to this project. In this repository every packable
+    project gets five package references from eng/Analyzers.props, so the original
+    allow list would have failed this build on the analyzers themselves and proved
+    nothing about cryptography. The allow list below is therefore this
+    repository's build infrastructure, and everything else is still refused.
+
+    Refusing everything that is not build infrastructure is the stronger claim and
+    the more useful one: a package reference that is not one of these five is
+    either the build's own wiring or a dependency somebody added, and a
+    cryptography package is the case this target exists to catch. The message names
+    the package so the fix is obvious.
+  -->
+  <Target Name="RejectThirdPartyCryptoDependencies" BeforeTargets="CollectPackageReferences">
+    <ItemGroup>
+      <_DisallowedPackageReference
+        Include="@(PackageReference)"
+        Condition="'%(Identity)' != 'StyleCop.Analyzers'
+                   And '%(Identity)' != 'Microsoft.CodeAnalysis.NetAnalyzers'
+                   And '%(Identity)' != 'Microsoft.CodeAnalysis.PublicApiAnalyzers'
+                   And '%(Identity)' != 'Microsoft.SourceLink.GitHub'
+                   And '%(Identity)' != 'MinVer'" />
+    </ItemGroup>
+    <Error
+      Condition="'@(_DisallowedPackageReference)' != ''"
+      Text="Neotales.Sprig must not reference third-party cryptography packages. The offending reference is: @(_DisallowedPackageReference, ', ')" />
+  </Target>
+
+</Project>

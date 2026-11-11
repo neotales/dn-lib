@@ -1,0 +1,5 @@
+#nullable enable
+Neotales.Sprig.SprigFunctions
+static Neotales.Sprig.SprigFunctions.CreateRegistry() -> Neotales.GoTemplate.TemplateFunctionRegistry!
+static Neotales.Sprig.SprigFunctions.CreateRenderOptions() -> Neotales.GoTemplate.TemplateRenderOptions!
+static Neotales.Sprig.SprigFunctions.CreateSafeRegistry() -> Neotales.GoTemplate.TemplateFunctionRegistry!

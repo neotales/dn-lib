@@ -1,0 +1,46 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsTestProject>true</IsTestProject>
+    <TargetFramework>$(Fx)</TargetFramework>
+    <RootNamespace>Neotales.Sprig.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Analyzer exceptions">
+    <!--
+      Test project specific, and every rule here is about the tests rather than
+      the code under test.
+
+        CA1707          the underscores in a test method name;
+                        Method_Scenario_Expectation is what makes a failure readable.
+        IDE0005         reported on build only when GenerateDocumentationFile is on,
+                        and a test assembly ships no XML documentation.
+        CA1852, CA1862  a test class stays open and a local stays mutable so a
+                        failure points at the line that caused it.
+        CA2007          the tests await directly rather than through
+                        ConfigureAwait, because a test method has no caller to
+                        return to.
+    -->
+    <NoWarn>$(NoWarn);CA1707;CA1852;CA1862;CA2007;IDE0005</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!--
+      The engine as well as the package, because the assertions are about the
+      rendered text and a test that had to reach through SprigFunctions to get it
+      would be testing the registry rather than the contract.
+    -->
+    <ProjectReference Include="../../GoTemplate/src/Neotales.GoTemplate.csproj" />
+    <ProjectReference Include="../src/Neotales.Sprig.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!--
+      The smoke application under this folder is an executable, not a test file, so
+      it is not compiled here. It is a separate project, declared in the group
+      manifest, and the trim and native AOT lane publishes and runs it.
+    -->
+    <Compile Remove="TrimSmoke/**/*.cs" />
+  </ItemGroup>
+
+</Project>
