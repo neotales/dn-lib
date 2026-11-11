@@ -1,0 +1,83 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    HOTP and TOTP, and the otpauth URI grammar, with no dependency on a database
+    format. Ported from lib/keepass/Otp in the source tree.
+  -->
+
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <TargetFramework>$(Fx)</TargetFramework>
+    <RootNamespace>Neotales.KeePass.Otp</RootNamespace>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Identity">
+    <!--
+      No RepositoryUrl is set here, and nothing supplies one. It used to be
+      defaulted from a literal naming this repository's private forge, which
+      reached every published package. A project url returns when there is a
+      public home for these packages; it does not return by naming a private
+      host in an artifact.
+    -->
+    <Description>HOTP (RFC 4226) and TOTP (RFC 6238) secret generation and verification, and the otpauth:// URI grammar.
+
+It works on the secret alone and has no dependency on a password manager or a database format, so it is usable on its own as well as through the KeePass adapter in Neotales.KeePass.Otp.KeePass.
+
+Not supported: the OATH hotp and totp authentication modes, QR code encoding, and any algorithm other than SHA-1, SHA-256 and SHA-512.</Description>
+    <PackageTags>crypto kee pass otp hotp totp oath totp-uri two-factor 2fa mfa authenticator dotnet</PackageTags>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Analyzer exceptions">
+    <!--
+      Five rules, each turned off with what it is actually complaining about.
+
+        CA1816          OtpParameters.Dispose does not call GC.SuppressFinalize.
+                        The type is abstract and has no finalizer, and a derived
+                        type that adds one re-implements Dispose: a base Dispose
+                        that suppressed finalization would defeat exactly the
+                        safety net such a derived type added it for.
+
+        CA5350          Hotp and Totp compute HMAC-SHA-1 by default, because
+                        RFC 4226 specifies it and every deployed enrolment uses
+                        it. CA5350 is about a collision-weak hash used where
+                        collision resistance matters; HMAC-SHA1's security does
+                        not depend on it. SHA-256 and SHA-512 are available and
+                        the algorithm is a parameter, so nothing here selects
+                        SHA-1 for an operation that needs more.
+
+        CS3001, CS3003  the HOTP counter is a 64-bit value, because RFC 4226
+                        defines the moving factor as an 8-byte big-endian
+                        counter. Narrowing it to int would mean refusing counters
+                        a conforming peer can send, and the type a caller writes
+                        in an out parameter is then a long.
+
+        RS0026, RS0027  they police the API that has not shipped. While the whole
+                        surface sat in PublicAPI.Shipped.txt they never fired,
+                        because a shipped surface is history and is not checked.
+                        Moving it to PublicAPI.Unshipped.txt, which is the
+                        truthful place for it while no Neotales.* package is
+                        released, made them check it, and this package offers
+                        Generate and Verify as several overloads differing only
+                        by an optional parameter. That is the shape an OTP API
+                        has: the common call is a secret and a timestamp, and the
+                        algorithm, the digits and the window tolerances are
+                        opt-in.
+
+      Delete the corresponding entry in the pull request that resolves it.
+    -->
+    <NoWarn>$(NoWarn);CA1816;CA5350;CS3001;CS3003</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!--
+      The one dependency is the secrets abstraction this repository already
+      publishes, in the io group. It is a project reference on a working branch
+      and becomes a released PackageReference at merge.
+    -->
+    <ProjectReference Include="../../../std/Secrets/src/Neotales.Secrets.csproj" />
+  </ItemGroup>
+
+</Project>

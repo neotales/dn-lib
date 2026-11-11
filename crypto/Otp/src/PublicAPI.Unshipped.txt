@@ -1,0 +1,48 @@
+#nullable enable
+Neotales.KeePass.Otp.Hotp
+Neotales.KeePass.Otp.HotpParameters
+Neotales.KeePass.Otp.HotpParameters.Counter.get -> ulong
+Neotales.KeePass.Otp.HotpParameters.HotpParameters(Neotales.KeePass.Otp.OtpSecret! secret, ulong counter, Neotales.KeePass.Otp.OtpAlgorithm algorithm = Neotales.KeePass.Otp.OtpAlgorithm.Sha1, Neotales.KeePass.Otp.OtpDigits digits = Neotales.KeePass.Otp.OtpDigits.Six) -> void
+Neotales.KeePass.Otp.OtpAlgorithm
+Neotales.KeePass.Otp.OtpAlgorithm.Sha1 = 0 -> Neotales.KeePass.Otp.OtpAlgorithm
+Neotales.KeePass.Otp.OtpAlgorithm.Sha256 = 1 -> Neotales.KeePass.Otp.OtpAlgorithm
+Neotales.KeePass.Otp.OtpAlgorithm.Sha512 = 2 -> Neotales.KeePass.Otp.OtpAlgorithm
+Neotales.KeePass.Otp.OtpDigits
+Neotales.KeePass.Otp.OtpDigits.Eight = 8 -> Neotales.KeePass.Otp.OtpDigits
+Neotales.KeePass.Otp.OtpDigits.Six = 6 -> Neotales.KeePass.Otp.OtpDigits
+Neotales.KeePass.Otp.OtpParameters
+Neotales.KeePass.Otp.OtpParameters.Algorithm.get -> Neotales.KeePass.Otp.OtpAlgorithm
+Neotales.KeePass.Otp.OtpParameters.Digits.get -> Neotales.KeePass.Otp.OtpDigits
+Neotales.KeePass.Otp.OtpParameters.Dispose() -> void
+Neotales.KeePass.Otp.OtpParameters.OtpParameters(Neotales.KeePass.Otp.OtpSecret! secret, Neotales.KeePass.Otp.OtpAlgorithm algorithm, Neotales.KeePass.Otp.OtpDigits digits) -> void
+Neotales.KeePass.Otp.OtpParameters.Secret.get -> Neotales.KeePass.Otp.OtpSecret!
+Neotales.KeePass.Otp.OtpSecret
+Neotales.KeePass.Otp.OtpSecret.Dispose() -> void
+Neotales.KeePass.Otp.OtpSecret.Length.get -> int
+Neotales.KeePass.Otp.OtpSecret.OtpSecret(System.ReadOnlySpan<byte> value) -> void
+Neotales.KeePass.Otp.OtpSecret.ToBase32() -> string!
+Neotales.KeePass.Otp.OtpUri
+Neotales.KeePass.Otp.OtpUri.AccountName.get -> string!
+Neotales.KeePass.Otp.OtpUri.Dispose() -> void
+Neotales.KeePass.Otp.OtpUri.Issuer.get -> string?
+Neotales.KeePass.Otp.OtpUri.OtpUri(string! accountName, string? issuer, Neotales.KeePass.Otp.OtpParameters! parameters) -> void
+Neotales.KeePass.Otp.OtpUri.Parameters.get -> Neotales.KeePass.Otp.OtpParameters!
+Neotales.KeePass.Otp.Totp
+Neotales.KeePass.Otp.TotpParameters
+Neotales.KeePass.Otp.TotpParameters.Period.get -> int
+Neotales.KeePass.Otp.TotpParameters.TotpParameters(Neotales.KeePass.Otp.OtpSecret! secret, int period = 30, Neotales.KeePass.Otp.OtpAlgorithm algorithm = Neotales.KeePass.Otp.OtpAlgorithm.Sha1, Neotales.KeePass.Otp.OtpDigits digits = Neotales.KeePass.Otp.OtpDigits.Six) -> void
+override Neotales.KeePass.Otp.OtpUri.ToString() -> string!
+static Neotales.KeePass.Otp.Hotp.Generate(Neotales.KeePass.Otp.HotpParameters! parameters) -> string!
+static Neotales.KeePass.Otp.Hotp.Generate(Neotales.KeePass.Otp.OtpSecret! secret, ulong counter, Neotales.KeePass.Otp.OtpAlgorithm algorithm = Neotales.KeePass.Otp.OtpAlgorithm.Sha1, Neotales.KeePass.Otp.OtpDigits digits = Neotales.KeePass.Otp.OtpDigits.Six) -> string!
+static Neotales.KeePass.Otp.Hotp.Verify(string! code, Neotales.KeePass.Otp.HotpParameters! parameters) -> bool
+static Neotales.KeePass.Otp.Hotp.Verify(string! code, Neotales.KeePass.Otp.HotpParameters! parameters, int lookAhead) -> bool
+static Neotales.KeePass.Otp.Hotp.Verify(string! code, Neotales.KeePass.Otp.OtpSecret! secret, ulong counter, int lookAhead, Neotales.KeePass.Otp.OtpAlgorithm algorithm, Neotales.KeePass.Otp.OtpDigits digits, out ulong matchedCounter) -> bool
+static Neotales.KeePass.Otp.OtpSecret.FromBase32(string! value) -> Neotales.KeePass.Otp.OtpSecret!
+static Neotales.KeePass.Otp.OtpUri.Parse(string! value) -> Neotales.KeePass.Otp.OtpUri!
+static Neotales.KeePass.Otp.OtpUri.TryParse(string? value, out Neotales.KeePass.Otp.OtpUri? uri) -> bool
+static Neotales.KeePass.Otp.Totp.Generate(Neotales.KeePass.Otp.OtpSecret! secret, System.DateTimeOffset timestamp, int period = 30, Neotales.KeePass.Otp.OtpAlgorithm algorithm = Neotales.KeePass.Otp.OtpAlgorithm.Sha1, Neotales.KeePass.Otp.OtpDigits digits = Neotales.KeePass.Otp.OtpDigits.Six) -> string!
+static Neotales.KeePass.Otp.Totp.Generate(Neotales.KeePass.Otp.TotpParameters! parameters, System.DateTimeOffset timestamp) -> string!
+static Neotales.KeePass.Otp.Totp.Verify(string! code, Neotales.KeePass.Otp.OtpSecret! secret, System.DateTimeOffset timestamp, int pastWindows, int futureWindows, int period, Neotales.KeePass.Otp.OtpAlgorithm algorithm, Neotales.KeePass.Otp.OtpDigits digits, out long matchedWindow) -> bool
+static Neotales.KeePass.Otp.Totp.Verify(string! code, Neotales.KeePass.Otp.TotpParameters! parameters, System.DateTimeOffset timestamp) -> bool
+static Neotales.KeePass.Otp.Totp.Verify(string! code, Neotales.KeePass.Otp.TotpParameters! parameters, System.DateTimeOffset timestamp, int pastWindows) -> bool
+static Neotales.KeePass.Otp.Totp.Verify(string! code, Neotales.KeePass.Otp.TotpParameters! parameters, System.DateTimeOffset timestamp, int pastWindows, int futureWindows) -> bool
