@@ -25,6 +25,8 @@
   <Project Path="crypto/Otp/test/Neotales.KeePass.Otp.Tests.csproj" />
   <Project Path="crypto/Otp.KeePass/src/Neotales.KeePass.Otp.KeePass.csproj" />
   <Project Path="crypto/Otp.KeePass/test/Neotales.KeePass.Otp.KeePass.Tests.csproj" />
+  <Project Path="crypto/Configuration.KeePass/src/Neotales.Extensions.Configuration.KeePass.csproj" />
+  <Project Path="crypto/Configuration.KeePass/test/Neotales.Extensions.Configuration.KeePass.Tests.csproj" />
   <Project Path="std/Secrets.Keyring/src/Neotales.Secrets.Keyring.csproj" />
   <Project Path="std/Secrets.Keyring/test/Neotales.Secrets.Keyring.Tests.csproj" />
   <Project Path="std/template/GoTemplate/src/Neotales.GoTemplate.csproj" />
