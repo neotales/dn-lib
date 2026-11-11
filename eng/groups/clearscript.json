@@ -1,0 +1,29 @@
+{
+  "id": "clearscript",
+  "area": "clearscript",
+  "title": "ClearScript",
+  "description": "A limited node compatibility surface on top of Microsoft ClearScript, so a module bundle written for a node runtime also runs inside a .NET application. The supported surface is the contract: every supported global and module API has a test, and anything not on the list is documented as unsupported rather than left ambiguous.",
+  "status": "active",
+  "tagPrefix": "clearscript",
+  "branch": "clearscript",
+  "crossAreaDependencies": ["std"],
+  "paths": ["clearscript/**"],
+  "projects": [
+    {
+      "path": "clearscript/ClearScript/src/Neotales.ClearScript.csproj",
+      "id": "Neotales.ClearScript",
+      "kind": "library",
+      "packable": true,
+      "tests": ["clearscript/ClearScript/test/Neotales.ClearScript.Tests/Neotales.ClearScript.Tests.csproj"],
+      "description": "The compatibility layer: the host primitives a node bundle probes for at runtime, and the node:* module subsets it resolves."
+    }
+  ],
+  "ci": {
+    "operatingSystems": ["linux-amd64", "windows-amd64", "macos-amd64"],
+    "timeoutMinutes": 30
+  },
+  "docs": {
+    "implementsExternal": true,
+    "compatibility": "clearscript/clearscript/docs/compatibility.md"
+  }
+}

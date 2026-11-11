@@ -1,0 +1,217 @@
+#nullable enable
+Neotales.ClearScript.ChildProcessResult
+Neotales.ClearScript.ChildProcessResult.Error.get -> string?
+Neotales.ClearScript.ChildProcessResult.Status.get -> int?
+Neotales.ClearScript.ChildProcessResult.Stderr.get -> string?
+Neotales.ClearScript.ChildProcessResult.Stdout.get -> string?
+Neotales.ClearScript.FsDirEntry
+Neotales.ClearScript.FsDirEntry.FsDirEntry(string! name, bool isFile, bool isDirectory, bool isSymlink) -> void
+Neotales.ClearScript.FsDirEntry.IsDirectory.get -> bool
+Neotales.ClearScript.FsDirEntry.IsDirectory.init -> void
+Neotales.ClearScript.FsDirEntry.IsFile.get -> bool
+Neotales.ClearScript.FsDirEntry.IsSymlink.get -> bool
+Neotales.ClearScript.FsDirEntry.IsSymlink.init -> void
+Neotales.ClearScript.FsDirEntry.Name.get -> string!
+Neotales.ClearScript.FsResult
+Neotales.ClearScript.FsResult.<Clone>$() -> Neotales.ClearScript.FsResult!
+Neotales.ClearScript.FsResult.Base64.get -> string?
+Neotales.ClearScript.FsResult.Base64.init -> void
+Neotales.ClearScript.FsResult.Code.get -> string?
+Neotales.ClearScript.FsResult.Count.get -> int
+Neotales.ClearScript.FsResult.Count.init -> void
+Neotales.ClearScript.FsResult.Entries.get -> Neotales.ClearScript.FsDirEntry![]?
+Neotales.ClearScript.FsResult.Entries.init -> void
+Neotales.ClearScript.FsResult.Equals(Neotales.ClearScript.FsResult? other) -> bool
+Neotales.ClearScript.FsResult.Existed.get -> bool
+Neotales.ClearScript.FsResult.Existed.init -> void
+Neotales.ClearScript.FsResult.Handle.get -> int
+Neotales.ClearScript.FsResult.Handle.init -> void
+Neotales.ClearScript.FsResult.Message.get -> string?
+Neotales.ClearScript.FsResult.Names.get -> string![]?
+Neotales.ClearScript.FsResult.Names.init -> void
+Neotales.ClearScript.FsResult.Ok.get -> bool
+Neotales.ClearScript.FsResult.Path.get -> string?
+Neotales.ClearScript.FsResult.Stat.get -> Neotales.ClearScript.FsStat?
+Neotales.ClearScript.FsResult.Stat.init -> void
+Neotales.ClearScript.FsResult.Syscall.get -> string?
+Neotales.ClearScript.FsResult.Text.get -> string?
+Neotales.ClearScript.FsResult.Text.init -> void
+Neotales.ClearScript.FsStat
+Neotales.ClearScript.FsStat.<Clone>$() -> Neotales.ClearScript.FsStat!
+Neotales.ClearScript.FsStat.AtimeMs.get -> double
+Neotales.ClearScript.FsStat.AtimeMs.init -> void
+Neotales.ClearScript.FsStat.BirthtimeMs.get -> double
+Neotales.ClearScript.FsStat.BirthtimeMs.init -> void
+Neotales.ClearScript.FsStat.Blksize.get -> long
+Neotales.ClearScript.FsStat.Blksize.init -> void
+Neotales.ClearScript.FsStat.Blocks.get -> long
+Neotales.ClearScript.FsStat.Blocks.init -> void
+Neotales.ClearScript.FsStat.CtimeMs.get -> double
+Neotales.ClearScript.FsStat.CtimeMs.init -> void
+Neotales.ClearScript.FsStat.Dev.get -> long
+Neotales.ClearScript.FsStat.Dev.init -> void
+Neotales.ClearScript.FsStat.Equals(Neotales.ClearScript.FsStat? other) -> bool
+Neotales.ClearScript.FsStat.Gid.get -> int
+Neotales.ClearScript.FsStat.Gid.init -> void
+Neotales.ClearScript.FsStat.Ino.get -> long
+Neotales.ClearScript.FsStat.Ino.init -> void
+Neotales.ClearScript.FsStat.IsBlockDevice.get -> bool
+Neotales.ClearScript.FsStat.IsBlockDevice.init -> void
+Neotales.ClearScript.FsStat.IsCharacterDevice.get -> bool
+Neotales.ClearScript.FsStat.IsCharacterDevice.init -> void
+Neotales.ClearScript.FsStat.IsDirectory.get -> bool
+Neotales.ClearScript.FsStat.IsDirectory.init -> void
+Neotales.ClearScript.FsStat.IsFifo.get -> bool
+Neotales.ClearScript.FsStat.IsFifo.init -> void
+Neotales.ClearScript.FsStat.IsFile.get -> bool
+Neotales.ClearScript.FsStat.IsFile.init -> void
+Neotales.ClearScript.FsStat.IsSocket.get -> bool
+Neotales.ClearScript.FsStat.IsSocket.init -> void
+Neotales.ClearScript.FsStat.IsSymlink.get -> bool
+Neotales.ClearScript.FsStat.IsSymlink.init -> void
+Neotales.ClearScript.FsStat.Mode.get -> int
+Neotales.ClearScript.FsStat.Mode.init -> void
+Neotales.ClearScript.FsStat.MtimeMs.get -> double
+Neotales.ClearScript.FsStat.MtimeMs.init -> void
+Neotales.ClearScript.FsStat.Nlink.get -> long
+Neotales.ClearScript.FsStat.Nlink.init -> void
+Neotales.ClearScript.FsStat.Rdev.get -> long
+Neotales.ClearScript.FsStat.Rdev.init -> void
+Neotales.ClearScript.FsStat.Size.get -> long
+Neotales.ClearScript.FsStat.Size.init -> void
+Neotales.ClearScript.FsStat.Uid.get -> int
+Neotales.ClearScript.FsStat.Uid.init -> void
+Neotales.ClearScript.NeotalesChildProcess
+Neotales.ClearScript.NeotalesChildProcess.NeotalesChildProcess(string! workingDirectory) -> void
+Neotales.ClearScript.NeotalesChildProcess.RunSync(string! fileName, string![]! args, string? input, bool inheritEnvironment, int timeoutMs) -> Neotales.ClearScript.ChildProcessResult!
+Neotales.ClearScript.NeotalesCrypto
+Neotales.ClearScript.NeotalesCrypto.Decrypt(string! algorithm, string? iv, string? additionalData, string! key, string! data) -> string!
+Neotales.ClearScript.NeotalesCrypto.Digest(string! algorithm, string! data) -> string!
+Neotales.ClearScript.NeotalesCrypto.Encrypt(string! algorithm, string? iv, string? additionalData, string! key, string! data) -> string!
+Neotales.ClearScript.NeotalesCrypto.GetRandomValues(int count) -> string!
+Neotales.ClearScript.NeotalesCrypto.ImportKey(string! format, string! keyData, string! algorithm, object? usages) -> string!
+Neotales.ClearScript.NeotalesCrypto.NeotalesCrypto() -> void
+Neotales.ClearScript.NeotalesCrypto.RandomUuid() -> string!
+Neotales.ClearScript.NeotalesEngineOptions
+Neotales.ClearScript.NeotalesEngineOptions.Args.get -> string![]!
+Neotales.ClearScript.NeotalesEngineOptions.Args.set -> void
+Neotales.ClearScript.NeotalesEngineOptions.EnableDynamicModuleImports.get -> bool
+Neotales.ClearScript.NeotalesEngineOptions.EnableDynamicModuleImports.set -> void
+Neotales.ClearScript.NeotalesEngineOptions.EnableTaskPromiseConversion.get -> bool
+Neotales.ClearScript.NeotalesEngineOptions.EnableTaskPromiseConversion.set -> void
+Neotales.ClearScript.NeotalesEngineOptions.InstallChildProcess.get -> bool
+Neotales.ClearScript.NeotalesEngineOptions.InstallChildProcess.set -> void
+Neotales.ClearScript.NeotalesEngineOptions.InstallConsole.get -> bool
+Neotales.ClearScript.NeotalesEngineOptions.InstallConsole.set -> void
+Neotales.ClearScript.NeotalesEngineOptions.InstallCrypto.get -> bool
+Neotales.ClearScript.NeotalesEngineOptions.InstallCrypto.set -> void
+Neotales.ClearScript.NeotalesEngineOptions.InstallEncoding.get -> bool
+Neotales.ClearScript.NeotalesEngineOptions.InstallEncoding.set -> void
+Neotales.ClearScript.NeotalesEngineOptions.InstallEnvironment.get -> bool
+Neotales.ClearScript.NeotalesEngineOptions.InstallEnvironment.set -> void
+Neotales.ClearScript.NeotalesEngineOptions.InstallFileSystem.get -> bool
+Neotales.ClearScript.NeotalesEngineOptions.InstallFileSystem.set -> void
+Neotales.ClearScript.NeotalesEngineOptions.InstallProcess.get -> bool
+Neotales.ClearScript.NeotalesEngineOptions.InstallProcess.set -> void
+Neotales.ClearScript.NeotalesEngineOptions.MaxEngineInstances.get -> int
+Neotales.ClearScript.NeotalesEngineOptions.MaxEngineInstances.set -> void
+Neotales.ClearScript.NeotalesEngineOptions.MaxOldSpaceSize.get -> int
+Neotales.ClearScript.NeotalesEngineOptions.MaxOldSpaceSize.set -> void
+Neotales.ClearScript.NeotalesEngineOptions.NeotalesEngineOptions() -> void
+Neotales.ClearScript.NeotalesEngineOptions.WorkingDirectory.get -> string!
+Neotales.ClearScript.NeotalesEngineOptions.WorkingDirectory.set -> void
+Neotales.ClearScript.NeotalesEnvironment
+Neotales.ClearScript.NeotalesEnvironment.Delete(string! name) -> void
+Neotales.ClearScript.NeotalesEnvironment.Get(string! name) -> string?
+Neotales.ClearScript.NeotalesEnvironment.Has(string! name) -> bool
+Neotales.ClearScript.NeotalesEnvironment.Keys() -> string![]!
+Neotales.ClearScript.NeotalesEnvironment.NeotalesEnvironment() -> void
+Neotales.ClearScript.NeotalesEnvironment.Set(string! name, string! value) -> void
+Neotales.ClearScript.NeotalesFileSystem
+Neotales.ClearScript.NeotalesFileSystem.Access(string! path, bool write) -> Neotales.ClearScript.FsResult!
+Neotales.ClearScript.NeotalesFileSystem.ChangeMode(string! path, int mode) -> Neotales.ClearScript.FsResult!
+Neotales.ClearScript.NeotalesFileSystem.ChangeOwner(string! path, int uid, int gid) -> Neotales.ClearScript.FsResult!
+Neotales.ClearScript.NeotalesFileSystem.Close(int handle) -> Neotales.ClearScript.FsResult!
+Neotales.ClearScript.NeotalesFileSystem.CopyFile(string! from, string! to, bool overwrite) -> Neotales.ClearScript.FsResult!
+Neotales.ClearScript.NeotalesFileSystem.CreateHardLink(string! from, string! to) -> Neotales.ClearScript.FsResult!
+Neotales.ClearScript.NeotalesFileSystem.CreateSymlink(string! target, string! path) -> Neotales.ClearScript.FsResult!
+Neotales.ClearScript.NeotalesFileSystem.Exists(string! path) -> bool
+Neotales.ClearScript.NeotalesFileSystem.MakeDirectory(string! path, bool recursive) -> Neotales.ClearScript.FsResult!
+Neotales.ClearScript.NeotalesFileSystem.MakeTempDirectory(string! prefix) -> Neotales.ClearScript.FsResult!
+Neotales.ClearScript.NeotalesFileSystem.NeotalesFileSystem(string! workingDirectory) -> void
+Neotales.ClearScript.NeotalesFileSystem.Open(string! path, int flags) -> Neotales.ClearScript.FsResult!
+Neotales.ClearScript.NeotalesFileSystem.Read(int handle, int count, int position) -> Neotales.ClearScript.FsResult!
+Neotales.ClearScript.NeotalesFileSystem.ReadBytes(string! path) -> Neotales.ClearScript.FsResult!
+Neotales.ClearScript.NeotalesFileSystem.ReadDirectory(string! path) -> Neotales.ClearScript.FsResult!
+Neotales.ClearScript.NeotalesFileSystem.ReadLink(string! path) -> Neotales.ClearScript.FsResult!
+Neotales.ClearScript.NeotalesFileSystem.ReadText(string! path) -> Neotales.ClearScript.FsResult!
+Neotales.ClearScript.NeotalesFileSystem.RealPath(string! path) -> Neotales.ClearScript.FsResult!
+Neotales.ClearScript.NeotalesFileSystem.Remove(string! path, bool recursive, bool force) -> Neotales.ClearScript.FsResult!
+Neotales.ClearScript.NeotalesFileSystem.RemoveFile(string! path) -> Neotales.ClearScript.FsResult!
+Neotales.ClearScript.NeotalesFileSystem.Rename(string! from, string! to) -> Neotales.ClearScript.FsResult!
+Neotales.ClearScript.NeotalesFileSystem.Resolve(string! path) -> string!
+Neotales.ClearScript.NeotalesFileSystem.SetTimes(string! path, double accessMs, double modifiedMs) -> Neotales.ClearScript.FsResult!
+Neotales.ClearScript.NeotalesFileSystem.Stat(string! path, bool followLinks) -> Neotales.ClearScript.FsResult!
+Neotales.ClearScript.NeotalesFileSystem.StatHandle(int handle) -> Neotales.ClearScript.FsResult!
+Neotales.ClearScript.NeotalesFileSystem.Sync(int handle) -> Neotales.ClearScript.FsResult!
+Neotales.ClearScript.NeotalesFileSystem.Truncate(int handle, long length) -> Neotales.ClearScript.FsResult!
+Neotales.ClearScript.NeotalesFileSystem.TruncateFile(string! path, long length) -> Neotales.ClearScript.FsResult!
+Neotales.ClearScript.NeotalesFileSystem.Write(int handle, string! base64, int position) -> Neotales.ClearScript.FsResult!
+Neotales.ClearScript.NeotalesFileSystem.WriteBytes(string! path, string! base64, bool append) -> Neotales.ClearScript.FsResult!
+Neotales.ClearScript.NeotalesFileSystem.WriteText(string! path, string! text, bool append) -> Neotales.ClearScript.FsResult!
+Neotales.ClearScript.NeotalesScriptEngine
+Neotales.ClearScript.NeotalesScriptEngine.Dispose() -> void
+Neotales.ClearScript.NeotalesScriptEngine.Engine.get -> Microsoft.ClearScript.V8.V8ScriptEngine!
+Neotales.ClearScript.NeotalesScriptEngine.Evaluate(string! expression) -> object?
+Neotales.ClearScript.NeotalesScriptEngine.ExitCode.get -> int?
+Neotales.ClearScript.NeotalesScriptEngine.Options.get -> Neotales.ClearScript.NeotalesEngineOptions!
+Neotales.ClearScript.NeotalesScriptEngine.ReadReport() -> string?
+Neotales.ClearScript.NeotalesScriptEngine.RunAsync(string! code, string? documentName = null) -> System.Threading.Tasks.Task!
+Neotales.ClearScript.NeotalesScriptEngine.RunFileAsync(string! path) -> System.Threading.Tasks.Task!
+Neotales.ClearScript.NeotalesScriptEngine.StandardError.get -> Neotales.ClearScript.NeotalesStandardStream!
+Neotales.ClearScript.NeotalesScriptEngine.StandardOutput.get -> Neotales.ClearScript.NeotalesStandardStream!
+Neotales.ClearScript.NeotalesScriptEngine.System.get -> Neotales.ClearScript.NeotalesSystem!
+Neotales.ClearScript.NeotalesStandardStream
+Neotales.ClearScript.NeotalesStandardStream.Columns.get -> int
+Neotales.ClearScript.NeotalesStandardStream.Flush() -> void
+Neotales.ClearScript.NeotalesStandardStream.IsTerm.get -> bool
+Neotales.ClearScript.NeotalesStandardStream.Name.get -> string!
+Neotales.ClearScript.NeotalesStandardStream.NeotalesStandardStream(System.IO.TextWriter! writer, string! name, bool isTerm) -> void
+Neotales.ClearScript.NeotalesStandardStream.Rows.get -> int
+Neotales.ClearScript.NeotalesStandardStream.Write(string! text) -> void
+Neotales.ClearScript.NeotalesStandardStream.WriteCount.get -> long
+Neotales.ClearScript.NeotalesStandardStream.WriteLine(string! text) -> void
+Neotales.ClearScript.NeotalesSystem
+Neotales.ClearScript.NeotalesSystem.Arch.get -> string!
+Neotales.ClearScript.NeotalesSystem.ChangeDirectory(string! path) -> void
+Neotales.ClearScript.NeotalesSystem.CurrentDirectory.get -> string!
+Neotales.ClearScript.NeotalesSystem.Description.get -> string!
+Neotales.ClearScript.NeotalesSystem.DotnetVersion.get -> string!
+Neotales.ClearScript.NeotalesSystem.EGid.get -> int
+Neotales.ClearScript.NeotalesSystem.EUid.get -> int
+Neotales.ClearScript.NeotalesSystem.ExecPath.get -> string!
+Neotales.ClearScript.NeotalesSystem.Gid.get -> int
+Neotales.ClearScript.NeotalesSystem.HomeDirectory.get -> string!
+Neotales.ClearScript.NeotalesSystem.HostName.get -> string!
+Neotales.ClearScript.NeotalesSystem.IsMacOS.get -> bool
+Neotales.ClearScript.NeotalesSystem.IsWindows.get -> bool
+Neotales.ClearScript.NeotalesSystem.NeotalesSystem() -> void
+Neotales.ClearScript.NeotalesSystem.NewLine.get -> string!
+Neotales.ClearScript.NeotalesSystem.Pid.get -> int
+Neotales.ClearScript.NeotalesSystem.Platform.get -> string!
+Neotales.ClearScript.NeotalesSystem.Ppid.get -> int
+Neotales.ClearScript.NeotalesSystem.TempDirectory.get -> string!
+Neotales.ClearScript.NeotalesSystem.Uid.get -> int
+Neotales.ClearScript.NeotalesSystem.Uptime.get -> double
+Neotales.ClearScript.NeotalesSystem.UserName.get -> string!
+override Neotales.ClearScript.FsResult.Equals(object? obj) -> bool
+override Neotales.ClearScript.FsResult.GetHashCode() -> int
+override Neotales.ClearScript.FsResult.ToString() -> string!
+override Neotales.ClearScript.FsStat.Equals(object? obj) -> bool
+override Neotales.ClearScript.FsStat.GetHashCode() -> int
+override Neotales.ClearScript.FsStat.ToString() -> string!
+static Neotales.ClearScript.FsResult.operator !=(Neotales.ClearScript.FsResult? left, Neotales.ClearScript.FsResult? right) -> bool
+static Neotales.ClearScript.FsResult.operator ==(Neotales.ClearScript.FsResult? left, Neotales.ClearScript.FsResult? right) -> bool
+static Neotales.ClearScript.FsStat.operator !=(Neotales.ClearScript.FsStat? left, Neotales.ClearScript.FsStat? right) -> bool
+static Neotales.ClearScript.FsStat.operator ==(Neotales.ClearScript.FsStat? left, Neotales.ClearScript.FsStat? right) -> bool
+static Neotales.ClearScript.NeotalesScriptEngine.Create(Neotales.ClearScript.NeotalesEngineOptions? options = null) -> Neotales.ClearScript.NeotalesScriptEngine!

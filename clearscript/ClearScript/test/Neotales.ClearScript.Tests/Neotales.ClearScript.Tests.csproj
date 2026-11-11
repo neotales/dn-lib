@@ -1,0 +1,54 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The test project for Neotales.ClearScript. eng/Test.props supplies the xunit v3
+    packages, the Microsoft.Testing.Platform runner, and the guarantee that this project
+    is never packed, so a test dependency can never reach a consumer.
+
+    This file states the framework through $(Fx), like every other project in the
+    repository, and the two things that are true of a test project rather than of a
+    library.
+  -->
+
+  <PropertyGroup>
+    <IsTestProject>true</IsTestProject>
+    <TargetFramework>$(Fx)</TargetFramework>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Analyzer exceptions, with the reason for each">
+    <!--
+      Two rules do not apply to a test project, and the repository's own tool project
+      takes the same exception for the same reason: eng/tools/DotLib/DotLib.csproj states
+      it in full. Neither rule turns off a documentation requirement for a shipped
+      surface; they are naming and documentation rules whose premise is a reader who
+      cannot see the implementation, and a test method has no such reader.
+
+      CS1591: documentation generation is switched on so IDE0005 reports an unnecessary
+      using, and switching it on is what turns CS1591 on for every test method. A test
+      method's name is its documentation, and a comment that restates
+      The_report_is_null_until_a_script_publishes_one adds nothing a reader does not
+      already have. The test project is never packed, so there is no public surface
+      here for a consumer to read.
+
+      CA1707: xunit's convention is a test method name written as a sentence, with
+      underscores. Renaming them to PascalCase satisfies the rule and makes the test
+      output harder to read, which is the one thing a test name is for.
+
+      If this ever stops being true, the fix is to document the members and rename them,
+      not to widen these two.
+    -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591;CA1707</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!--
+      A project reference, not a package reference: the tests run against the source in
+      this repository, and the dependency rule allows it because both projects are in
+      the clearscript group. A published package may not reference a project, which is
+      why the test project is never packed.
+    -->
+    <ProjectReference Include="../../src/Neotales.ClearScript.csproj" />
+  </ItemGroup>
+
+</Project>

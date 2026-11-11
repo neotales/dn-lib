@@ -1,0 +1,51 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The ClearScript compatibility layer. Everything the repository supplies comes
+    from eng: the framework through $(Fx), the package metadata, the analyzers,
+    MinVer scoped to this group, and the pack gate. This file states only what is
+    specific to this package.
+  -->
+
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <TargetFramework>$(Fx)</TargetFramework>
+    <RootNamespace>Neotales.ClearScript</RootNamespace>
+    <Description>A limited node compatibility surface on top of Microsoft ClearScript, so a JavaScript or TypeScript bundle written for a node runtime also runs inside a .NET application.
+
+It injects the globals a bundle probes for at runtime (process, process.env, the node: modules those bundles actually resolve, console, TextEncoder, TextDecoder, crypto) and reads real filesystem metadata through stat(2) on Unix.
+
+It is not a node implementation. The node: modules are subsets, timers are cooperative rather than wall-clock, and there is no foreign function interface. What is supported, what is not, and the test that proves each row are in the compatibility table linked from the readme.</Description>
+    <PackageTags>clearscript clearscript-compat javascript node v8 embedded scripting interop</PackageTags>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <IsTrimmable>false</IsTrimmable>
+    <NoWarn>$(NoWarn);IL2026</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.ClearScript.V8" />
+    <PackageReference Include="Microsoft.ClearScript.V8.Native.linux-x64" />
+    <PackageReference Include="Microsoft.ClearScript.V8.Native.win-x64" />
+    <PackageReference Include="Microsoft.ClearScript.V8.Native.osx-arm64" />
+    <PackageReference Include="Microsoft.ClearScript.V8.Native.osx-x64" />
+    <InternalsVisibleTo Include="Neotales.ClearScript.Tests" />
+    <EmbeddedResource Include="Resources/neotales-shim.js" LogicalName="Neotales.ClearScript.Resources.neotales-shim.js" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!--
+      The test project asserts the stat(2) struct layout and the identity of the
+      embedded shim, and both are internal. The attributes are on the test project
+      rather than the reverse, so the library's public surface is not widened for the
+      sake of its own tests.
+    -->
+  </ItemGroup>
+
+  <ItemGroup>
+    <!--
+      The engine looks the shim up by this logical name, so the name is part of the
+      contract rather than a build detail, and a test asserts it.
+    -->
+  </ItemGroup>
+
+</Project>

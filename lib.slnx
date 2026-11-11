@@ -36,4 +36,6 @@
   <Project Path="std/template/GoTemplate/test/Neotales.GoTemplate.Tests.csproj" />
   <Project Path="std/template/GoTemplate.Html/src/Neotales.GoTemplate.Html.csproj" />
   <Project Path="std/template/GoTemplate.Html/test/Neotales.GoTemplate.Html.Tests.csproj" />
+  <Project Path="clearscript/ClearScript/src/Neotales.ClearScript.csproj" />
+  <Project Path="clearscript/ClearScript/test/Neotales.ClearScript.Tests/Neotales.ClearScript.Tests.csproj" />
 </Solution>

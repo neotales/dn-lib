@@ -1,0 +1,4 @@
+{
+  "comment": "These are the labels the ClearScript matrix is checked against.",
+  "labels": ["linux-amd64", "windows-amd64", "macos-amd64"]
+}
