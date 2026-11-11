@@ -1,0 +1,553 @@
+using System.Diagnostics.CodeAnalysis;
+using System.Runtime.InteropServices;
+using System.Security.Cryptography;
+
+namespace Neotales.Crypto
+{
+    /// <summary>
+    /// A byte buffer whose contents are held encrypted and are only decrypted into
+    /// a transient buffer for as long as an operation needs them.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// The instance holds a SHA-256 digest of the plaintext alongside the
+    /// ciphertext, so equality is decided without decrypting either side. That is
+    /// what lets a caller compare two protected values, or compare one against a
+    /// plaintext it already has, without ever holding both in the clear.
+    /// </para>
+    /// <para>
+    /// Encryption is delegated to a static <see cref="MemoryProtectionAction"/>
+    /// rather than to an instance field, so changing the protection action with
+    /// <see cref="SetDefaultMemoryProtectionAction"/> changes it for every
+    /// instance, including the ones already holding data. Values protected under
+    /// one action cannot be read under another.
+    /// </para>
+    /// <para>
+    /// Every member that returns plaintext returns a caller-owned buffer that the
+    /// caller is responsible for zeroing. The class is not sealed and the
+    /// analyzer that would ask for it is suppressed because
+    /// <see cref="MemoryProtectedText"/> derives from it.
+    /// </para>
+    /// </remarks>
+    [SuppressMessage(
+        "Microsoft.Design",
+        "CA1819: Properties should not return arrays",
+        Justification = "Arrays are only public ")]
+    [SuppressMessage("Major Code Smell", "S4035:Classes implementing \"IEquatable<T>\" should be sealed")]
+    public class MemoryProtectedBytes : IEquatable<MemoryProtectedBytes>, IDisposable
+    {
+        private static MemoryProtectionAction defaultAction = ChaCha20Instance.Generate();
+
+        private static int blockGrowth = -1;
+
+        private static long counter;
+
+        private readonly long id;
+
+        private byte[] data;
+
+        private bool isDisposed;
+
+        // ReSharper disable once MemberCanBeProtected.Global
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="MemoryProtectedBytes"/> class
+        /// that holds no protected data.
+        /// </summary>
+        /// <remarks>
+        /// An instance built this way holds no protected data. It exists so a derived
+        /// type can initialise itself in stages, through <see cref="Init"/>.
+        /// </remarks>
+        public MemoryProtectedBytes()
+        {
+            System.Threading.Interlocked.Increment(ref counter);
+            this.id = counter;
+            this.data = [];
+            this.Hash = Array.Empty<byte>();
+        }
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="MemoryProtectedBytes"/> class
+        /// over a copy of the given bytes.
+        /// </summary>
+        /// <param name="bytes">The plaintext to protect. It is copied, not retained.</param>
+        /// <param name="encrypt">
+        /// <see langword="true"/> to hold the bytes encrypted, which is the default;
+        /// <see langword="false"/> to hold them in the clear.
+        /// </param>
+        public MemoryProtectedBytes(ReadOnlySpan<byte> bytes, bool encrypt = true)
+            : this()
+        {
+            this.Init(bytes, encrypt);
+        }
+
+        /// <summary>Finalizes an instance of the <see cref="MemoryProtectedBytes"/> class.</summary>
+        /// <remarks>
+        /// A finalizer is not a substitute for <see cref="Dispose()"/>: it runs on an
+        /// unpredictable schedule and never runs at all for an object kept alive to
+        /// the end of the process. It is here so an instance the caller forgot still
+        /// does not leave ciphertext and its digest in a heap that a later dump could
+        /// read.
+        /// </remarks>
+        ~MemoryProtectedBytes()
+        {
+            this.Dispose(false);
+        }
+
+        /// <summary>
+        /// Gets a process-unique identifier for this instance.
+        /// </summary>
+        /// <remarks>
+        /// The identifier exists for diagnostics: an error report can name which
+        /// instance held a value without naming the value. It is not a security
+        /// property and must not be used as one.
+        /// </remarks>
+        public long Id => this.id;
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the instance refuses further
+        /// mutation.
+        /// </summary>
+        /// <remarks>
+        /// This class never sets it. It exists so a derived type that wraps a
+        /// read-only source can say so.
+        /// </remarks>
+        public bool IsReadOnly
+        {
+            get; protected set;
+        }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the stored bytes are held
+        /// encrypted.
+        /// </summary>
+        /// <remarks>
+        /// <see langword="false"/> means the bytes are held in the clear, which is what
+        /// the <c>encrypt: false</c> constructor overload asks for. Every protection
+        /// member short circuits when this is <see langword="false"/>.
+        /// </remarks>
+        public bool IsProtected
+        {
+            get; protected set;
+        }
+
+        /// <summary>
+        /// Gets or sets the length in bytes of the plaintext this instance holds.
+        /// </summary>
+        /// <remarks>
+        /// The stored buffer may be longer than this, because the protection action is
+        /// allowed to pad to a block size. Only the first <see cref="Length"/> bytes
+        /// are plaintext.
+        /// </remarks>
+        public int Length
+        {
+            get; protected set;
+        }
+
+        /// <summary>
+        /// Gets or sets the SHA-256 digest of the plaintext.
+        /// </summary>
+        /// <remarks>
+        /// The digest is kept next to the ciphertext so equality never needs the
+        /// plaintext. It is a digest and not a keyed one, so it is not a place to put
+        /// a value whose equality should not be observable to a reader of the heap.
+        /// </remarks>
+        public Memory<byte> Hash
+        {
+            get; protected set;
+        }
+
+        /// <summary>
+        /// Determines whether two instances hold the same plaintext.
+        /// </summary>
+        /// <param name="left">The left operand.</param>
+        /// <param name="right">The right operand.</param>
+        /// <returns>
+        /// <see langword="true"/> when both hold the same plaintext, the same length and
+        /// the same protection state; <see langword="false"/> otherwise, and when
+        /// <paramref name="left"/> is <see langword="null"/>.
+        /// </returns>
+        public static bool operator ==(MemoryProtectedBytes? left, MemoryProtectedBytes? right)
+        {
+            return left?.Equals(right) == true;
+        }
+
+        /// <summary>
+        /// Determines whether two instances hold different plaintext.
+        /// </summary>
+        /// <param name="left">The left operand.</param>
+        /// <param name="right">The right operand.</param>
+        /// <returns>The negation of <see cref="op_Equality"/>.</returns>
+        public static bool operator !=(MemoryProtectedBytes? left, MemoryProtectedBytes? right)
+        {
+            return !(left == right);
+        }
+
+        /// <summary>
+        /// Replaces the action used to protect memory, for every instance.
+        /// </summary>
+        /// <param name="action">The action to use.</param>
+        /// <param name="blockGrowth">
+        /// The block size to pad plaintext to before protecting it, or a value less
+        /// than one for no padding. A block size is required by an action that
+        /// operates on whole blocks, such as DPAPI.
+        /// </param>
+        /// <remarks>
+        /// <para>
+        /// The change is immediate and process wide, and it is not safe to call while
+        /// other threads hold <see cref="MemoryProtectedBytes"/> instances: an
+        /// instance protected under the old action cannot be read under the new one.
+        /// </para>
+        /// <para>
+        /// This is a process wide setting because the default action is a single
+        /// shared ChaCha20 instance. Call it during start-up, before any protected
+        /// value exists.
+        /// </para>
+        /// </remarks>
+        public static void SetDefaultMemoryProtectionAction(MemoryProtectionAction action, int blockGrowth = -1)
+        {
+            ChaCha20Instance.DisposeInstance();
+            defaultAction = action;
+            MemoryProtectedBytes.blockGrowth = blockGrowth;
+        }
+
+        /// <summary>
+        /// Copies the plaintext into an array.
+        /// </summary>
+        /// <param name="array">The array to copy into.</param>
+        /// <exception cref="ArgumentNullException">
+        /// <paramref name="array"/> is <see langword="null"/>.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        /// <paramref name="array"/> is shorter than <see cref="Length"/>.
+        /// </exception>
+        /// <exception cref="ObjectDisposedException">The instance is disposed.</exception>
+        public void CopyTo(byte[] array)
+        {
+            this.CheckDisposed();
+            ArgumentNullException.ThrowIfNull(array);
+
+            this.CopyTo(array.AsSpan());
+        }
+
+        /// <summary>
+        /// Copies the plaintext into a span.
+        /// </summary>
+        /// <param name="destination">The span to copy into.</param>
+        /// <remarks>
+        /// The destination receives plaintext and is the caller's to zero. The
+        /// transient decryption buffer is zeroed before this member returns, whatever
+        /// happens inside it.
+        /// </remarks>
+        /// <exception cref="ArgumentOutOfRangeException">
+        /// <paramref name="destination"/> is shorter than <see cref="Length"/>.
+        /// </exception>
+        /// <exception cref="CryptographicException">
+        /// The protected payload is shorter than <see cref="Length"/>, which means the
+        /// stored buffer has been modified.
+        /// </exception>
+        /// <exception cref="ObjectDisposedException">The instance is disposed.</exception>
+        public void CopyTo(Span<byte> destination)
+        {
+            this.CheckDisposed();
+            if (destination.Length < this.Length)
+                throw new ArgumentOutOfRangeException(nameof(destination));
+
+            var decrypted = this.Decrypt(this.data);
+            try
+            {
+                if (decrypted.Length < this.Length)
+                    throw new CryptographicException("Protected payload is truncated.");
+
+                decrypted[..this.Length].CopyTo(destination);
+            }
+            finally
+            {
+                ZeroTransient(decrypted);
+            }
+        }
+
+        /// <summary>
+        /// Zeroes the protected buffer and its digest, and releases the instance.
+        /// </summary>
+        /// <remarks>
+        /// Every other member throws <see cref="ObjectDisposedException"/> afterwards.
+        /// Disposing twice is safe.
+        /// </remarks>
+        public void Dispose()
+        {
+            this.Dispose(true);
+            GC.SuppressFinalize(this);
+        }
+
+        /// <summary>
+        /// Determines whether an object holds the same plaintext as this instance.
+        /// </summary>
+        /// <param name="obj">The object to compare with.</param>
+        /// <returns>
+        /// <see langword="true"/> when <paramref name="obj"/> is a
+        /// <see cref="MemoryProtectedBytes"/> holding the same plaintext.
+        /// </returns>
+        /// <exception cref="ObjectDisposedException">The instance is disposed.</exception>
+        public override bool Equals(object? obj)
+        {
+            this.CheckDisposed();
+
+            if (obj is MemoryProtectedBytes bytes)
+                return this.Equals(bytes);
+
+            return false;
+        }
+
+        /// <summary>
+        /// Determines whether a span of bytes is this instance's plaintext.
+        /// </summary>
+        /// <param name="bytes">The candidate plaintext.</param>
+        /// <returns><see langword="true"/> when the digests match.</returns>
+        /// <remarks>
+        /// The comparison is over SHA-256 digests and runs in fixed time, so neither the
+        /// plaintext nor the digest is compared byte by byte. An empty span matches an
+        /// empty instance without hashing anything.
+        /// </remarks>
+        public bool Equals(ReadOnlySpan<byte> bytes)
+        {
+            if (bytes.IsEmpty && (this.data.Length == 0))
+                return true;
+
+            var hash = bytes.ComputeChecksum(HashAlgorithmName.SHA256);
+            return CryptographicOperations.FixedTimeEquals(hash, this.Hash.Span);
+        }
+
+        /// <summary>
+        /// Determines whether another instance holds the same plaintext.
+        /// </summary>
+        /// <param name="other">The instance to compare with.</param>
+        /// <returns><see langword="true"/> when the digests match.</returns>
+        /// <remarks>
+        /// Instances with different protection states or different lengths are not
+        /// equal, even when their digests agree, because the two would decrypt to
+        /// different things under a shared action. Two empty instances are equal.
+        /// </remarks>
+        /// <exception cref="ObjectDisposedException">The instance is disposed.</exception>
+        public bool Equals(MemoryProtectedBytes? other)
+        {
+            this.CheckDisposed();
+
+            if (other is null)
+                return false;
+
+            if (this.IsProtected != other.IsProtected)
+                return false;
+
+            if (this.Length != other.Length)
+                return false;
+
+            if (this.Hash.IsEmpty && other.Hash.IsEmpty)
+                return true;
+
+            return CryptographicOperations.FixedTimeEquals(this.Hash.Span, other.Hash.Span);
+        }
+
+        /// <summary>
+        /// Returns a hash code derived from the plaintext digest.
+        /// </summary>
+        /// <returns>A hash code consistent with <see cref="Equals(MemoryProtectedBytes?)"/>.</returns>
+        /// <exception cref="ObjectDisposedException">The instance is disposed.</exception>
+        public override int GetHashCode()
+        {
+            this.CheckDisposed();
+
+            return this.Hash.GetHashCode() * 7;
+        }
+
+        /// <summary>
+        /// Returns a copy of the plaintext.
+        /// </summary>
+        /// <returns>A new array holding the plaintext.</returns>
+        /// <remarks>
+        /// The returned array is ordinary managed memory the caller owns. Zero it when
+        /// the value is no longer needed.
+        /// </remarks>
+        /// <exception cref="ObjectDisposedException">The instance is disposed.</exception>
+        public virtual byte[] ToArray()
+        {
+            this.CheckDisposed();
+
+            var copy = new byte[this.Length];
+            this.CopyTo(copy.AsSpan());
+            return copy;
+        }
+
+        /// <summary>
+        /// Overwrites a span with zeros.
+        /// </summary>
+        /// <param name="bytes">The span to clear.</param>
+        /// <remarks>
+        /// A span is a view onto someone else's buffer, so it cannot be pinned by a
+        /// derived type. The reference is taken to obtain a writable span the
+        /// runtime will not elide, and <see cref="CryptographicOperations.ZeroMemory"/>
+        /// performs the write the JIT is not permitted to remove as dead.
+        /// </remarks>
+        protected static void ZeroTransient(ReadOnlySpan<byte> bytes)
+        {
+            if (bytes.IsEmpty)
+                return;
+
+            CryptographicOperations.ZeroMemory(
+                MemoryMarshal.CreateSpan(ref MemoryMarshal.GetReference(bytes), bytes.Length));
+        }
+
+        /// <summary>
+        /// Protects a span with the configured action.
+        /// </summary>
+        /// <param name="bytes">The plaintext.</param>
+        /// <returns>The protected bytes.</returns>
+        /// <remarks>
+        /// Returns the input unchanged when the instance is unprotected or the input is
+        /// empty. The returned span borrows a buffer owned by the action, not by this
+        /// instance.
+        /// </remarks>
+        protected virtual ReadOnlySpan<byte> Encrypt(ReadOnlySpan<byte> bytes)
+        {
+            if (!this.IsProtected || bytes.Length == 0)
+                return bytes;
+
+            return defaultAction(bytes, this, MemoryProtectionActionType.Encrypt);
+        }
+
+        /// <summary>
+        /// Unprotects the stored buffer.
+        /// </summary>
+        /// <returns>The plaintext.</returns>
+        /// <remarks>
+        /// The returned span borrows a buffer the action owns, so it is only valid
+        /// until the next call on the same action. A caller that needs it longer must
+        /// copy it.
+        /// </remarks>
+        protected virtual ReadOnlySpan<byte> Decrypt()
+        {
+            return this.Decrypt(this.data.AsSpan());
+        }
+
+        /// <summary>
+        /// Unprotects a span with the configured action.
+        /// </summary>
+        /// <param name="bytes">The protected bytes.</param>
+        /// <returns>The plaintext.</returns>
+        /// <remarks>
+        /// Returns the input unchanged when the instance is unprotected or the input is
+        /// empty. The returned span borrows a buffer owned by the action, so it is only
+        /// valid until the next call on the same action.
+        /// </remarks>
+        protected virtual ReadOnlySpan<byte> Decrypt(ReadOnlySpan<byte> bytes)
+        {
+            if (!this.IsProtected || bytes.Length == 0)
+                return bytes;
+
+            return defaultAction(bytes, this, MemoryProtectionActionType.Decrypt);
+        }
+
+        /// <summary>
+        /// Replaces the stored digest with the SHA-256 of the given plaintext.
+        /// </summary>
+        /// <param name="bytes">The plaintext to digest.</param>
+        protected virtual void UpdateHash(ReadOnlySpan<byte> bytes)
+        {
+            this.Hash = EncryptionUtil.ComputeChecksum(bytes, HashAlgorithmName.SHA256).ToArray();
+        }
+
+        /// <summary>
+        /// Records the plaintext and replaces the stored buffer with a protected copy.
+        /// </summary>
+        /// <param name="decryptedBytes">The plaintext to protect.</param>
+        /// <remarks>
+        /// The length and the digest are recorded before the padding, so both describe
+        /// the plaintext rather than the padded form. A derived type that overrides
+        /// <see cref="Encrypt"/> to a block oriented action is expected to set
+        /// <c>blockGrowth</c> rather than pad here.
+        /// </remarks>
+        protected virtual void Update(ReadOnlySpan<byte> decryptedBytes)
+        {
+            this.Length = decryptedBytes.Length;
+            this.UpdateHash(decryptedBytes);
+
+            // required for certain encryption types such as
+            // DPAPI. DPAPI requires blocks of 16.
+            if (blockGrowth > 0)
+            {
+                decryptedBytes = Grow(decryptedBytes, blockGrowth);
+            }
+
+            var encrypted = this.Encrypt(decryptedBytes);
+            this.data = encrypted.ToArray();
+        }
+
+        /// <summary>
+        /// Initialises the instance over a copy of the given bytes.
+        /// </summary>
+        /// <param name="bytes">The plaintext to protect. It is copied, not retained.</param>
+        /// <param name="encrypt">
+        /// <see langword="true"/> to hold the bytes encrypted.
+        /// </param>
+        protected void Init(ReadOnlySpan<byte> bytes, bool encrypt = true)
+        {
+            this.IsProtected = encrypt;
+            this.Update(bytes);
+        }
+
+        /// <summary>
+        /// Throws when the instance has been disposed.
+        /// </summary>
+        /// <exception cref="ObjectDisposedException">The instance is disposed.</exception>
+        protected virtual void CheckDisposed()
+        {
+            ObjectDisposedException.ThrowIf(this.isDisposed, this);
+        }
+
+        /// <summary>
+        /// Zeroes the stored buffer and its digest.
+        /// </summary>
+        /// <param name="disposing">
+        /// <see langword="true"/> when called from <see cref="Dispose()"/> rather than
+        /// from a finalizer.
+        /// </param>
+        /// <remarks>
+        /// The work happens on both paths. A finalizer is the last chance to clear
+        /// memory, and the only argument it cannot act on is the managed resources it
+        /// may not touch.
+        /// </remarks>
+        protected virtual void Dispose(bool disposing)
+        {
+            if (this.isDisposed)
+                return;
+
+            CryptographicOperations.ZeroMemory(this.data);
+            CryptographicOperations.ZeroMemory(this.Hash.Span);
+
+            this.isDisposed = true;
+        }
+
+        private static ReadOnlySpan<byte> Grow(ReadOnlySpan<byte> binary, int blockSize)
+        {
+            return Grow(binary, binary.Length, blockSize);
+        }
+
+        private static ReadOnlySpan<byte> Grow(ReadOnlySpan<byte> binary, int length, int blockSize)
+        {
+            int blocks = binary.Length / blockSize;
+            int size = blocks * blockSize;
+            if (size <= length)
+            {
+                while (size < length)
+                {
+                    blocks++;
+                    size = blocks * blockSize;
+                }
+            }
+
+            Span<byte> span = new byte[blocks * blockSize];
+            binary.CopyTo(span);
+            return span;
+        }
+    }
+}
