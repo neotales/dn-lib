@@ -29,6 +29,7 @@
   <Project Path="crypto/Configuration.KeePass/test/Neotales.Extensions.Configuration.KeePass.Tests.csproj" />
   <Project Path="std/template/Sprig/src/Neotales.Sprig.csproj" />
   <Project Path="std/template/Sprig/test/Neotales.Sprig.Tests.csproj" />
+  <Project Path="std/template/Sprig/test/TrimSmoke/Neotales.Sprig.TrimSmoke.csproj" />
   <Project Path="std/Secrets.Keyring/src/Neotales.Secrets.Keyring.csproj" />
   <Project Path="std/Secrets.Keyring/test/Neotales.Secrets.Keyring.Tests.csproj" />
   <Project Path="std/template/GoTemplate/src/Neotales.GoTemplate.csproj" />

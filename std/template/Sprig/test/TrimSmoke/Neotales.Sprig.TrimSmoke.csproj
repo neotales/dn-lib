@@ -1,0 +1,65 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The trim and native AOT smoke application for the Sprig package. It is an
+    executable, not a test project: it is published with PublishTrimmed and
+    PublishAot, and the generated aot-smoke lane runs the published binary and
+    fails on a non zero exit code.
+
+    It exists because a passing trim analyzer is a warning about what might
+    break. Sprig reaches bcrypt, scrypt, an Ed25519 signature generator and the
+    X.509 builders, and every one of those is a place a trimmer can remove
+    something a template only reaches by reflection over a name. Only running the
+    binary is evidence, so the evidence is in the pipeline.
+
+    The four checks are chosen to cover the four ways the package reaches
+    something the linker cannot see from a call site: a crypto primitive, a
+    semantic version comparison, a certificate builder, and a template function
+    registry that is built by a factory rather than referenced directly.
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>$(Fx)</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>Neotales.Sprig.TrimSmoke</RootNamespace>
+    <PublishTrimmed>true</PublishTrimmed>
+    <TrimMode>link</TrimMode>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Analyzer exceptions, with the reason for each">
+    <!--
+      This is an executable that runs in a pipeline, not a library, so the two
+      documentation and naming rules that assume a shipped surface do not apply.
+      Top level statements have no consumer who cannot read them: this is in this
+      repository, it is one file, and each statement is the whole of its check.
+      The same reason is written in every test project in the repository and in
+      the crypto group's own smoke application; this is that reason applied to
+      the third shape, an executable that is neither a library nor a test.
+
+        CS1591: the same reason as every other non-packable project here, written out
+        in the test projects.
+
+        CA1707: the same reason as every other non-packable project here, written out
+        in the test projects.
+
+        The rule names are here rather than only referred to, because a comment that
+        points at another file for its reason cannot be checked from where it stands,
+        and a reason nobody can check is a reason nobody reads.
+    -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591;CA1707</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!--
+      The engine, in this group, so a project reference. Sprig is the subject and
+      the engine is what turns a helper into a rendered string, so both are
+      referenced: a smoke application that never rendered anything would prove
+      only that the program started.
+    -->
+    <ProjectReference Include="../../src/Neotales.Sprig.csproj" />
+    <ProjectReference Include="../../../GoTemplate/src/Neotales.GoTemplate.csproj" />
+  </ItemGroup>
+
+</Project>

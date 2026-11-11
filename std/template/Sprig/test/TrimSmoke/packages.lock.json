@@ -1,0 +1,38 @@
+{
+  "version": 2,
+  "dependencies": {
+    "net11.0": {
+      "Microsoft.NET.ILLink.Tasks": {
+        "type": "Direct",
+        "requested": "[11.0.0, )",
+        "resolved": "11.0.0",
+        "contentHash": "gK2aq4XvChj5kvozpPHrkfKkr7zc5Z4xoTrJb4GPZzDEPMlCk0TX632bwY3LsWcX2UVcVRQBBGzsBGC2lq6YhA=="
+      },
+      "neotales.crypto": {
+        "type": "Project"
+      },
+      "neotales.crypto.x509": {
+        "type": "Project",
+        "dependencies": {
+          "Neotales.Crypto": "[0.0.0, )"
+        }
+      },
+      "neotales.gotemplate": {
+        "type": "Project"
+      },
+      "neotales.sprig": {
+        "type": "Project",
+        "dependencies": {
+          "Neotales.Crypto": "[0.0.0, )",
+          "Neotales.Crypto.X509": "[0.0.0, )",
+          "Neotales.GoTemplate": "[0.0.0, )",
+          "Neotales.Versioning": "[0.0.0, )"
+        }
+      },
+      "neotales.versioning": {
+        "type": "Project"
+      }
+    },
+    "net11.0/linux-x64": {}
+  }
+}
