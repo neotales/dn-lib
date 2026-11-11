@@ -159,6 +159,12 @@
       },
       "neotales.crypto": {
         "type": "Project"
+      },
+      "neotales.crypto.x509": {
+        "type": "Project",
+        "dependencies": {
+          "Neotales.Crypto": "[0.0.0, )"
+        }
       }
     }
   }

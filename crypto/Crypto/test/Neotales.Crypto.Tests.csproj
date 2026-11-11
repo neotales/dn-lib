@@ -7,6 +7,8 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../src/Neotales.Crypto.csproj" />
+    <ProjectReference Include="../../X509/src/Neotales.Crypto.X509.csproj" />
     <Content Include="PublicAPI.Crypto.Shipped.txt" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="PublicAPI.Crypto.X509.Shipped.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
