@@ -3,7 +3,7 @@ using System.Text;
 
 namespace Neotales.Hcl;
 
-/// <summary>Parses the supported value, conditional, equality, function-call, for-expression, and block subset of HCL without evaluating it.</summary>
+/// <summary>Parses the supported value, conditional, boolean-operator, equality, function-call, for-expression, and block subset of HCL without evaluating it.</summary>
 public static class HclParser
 {
     /// <summary>Parses all input or throws; unsupported expressions and malformed syntax never return partial documents.</summary>
@@ -84,19 +84,49 @@ public static class HclParser
 
         private HclValue Value()
         {
-            var value = this.Primary();
-            if (this.Current.Kind is TokenKind.Equal or TokenKind.NotEqual)
-            {
-                var operation = this.Take().Kind == TokenKind.Equal ? "equal" : "not-equal";
-                value = HclValue.FromExpression(operation, value, this.Primary());
-            }
-
+            var value = this.BooleanOr();
             if (this.Current.Kind == TokenKind.Question)
             {
                 this.Take();
                 var whenTrue = this.Value();
                 this.Expect(TokenKind.Colon, "conditional colon");
                 value = HclValue.FromExpression("conditional", value, whenTrue, this.Value());
+            }
+
+            return value;
+        }
+
+        private HclValue BooleanOr()
+        {
+            var value = this.BooleanAnd();
+            while (this.Current.Kind == TokenKind.Or)
+            {
+                this.Take();
+                value = HclValue.FromExpression("or", value, this.BooleanAnd());
+            }
+
+            return value;
+        }
+
+        private HclValue BooleanAnd()
+        {
+            var value = this.Equality();
+            while (this.Current.Kind == TokenKind.And)
+            {
+                this.Take();
+                value = HclValue.FromExpression("and", value, this.Equality());
+            }
+
+            return value;
+        }
+
+        private HclValue Equality()
+        {
+            var value = this.Primary();
+            if (this.Current.Kind is TokenKind.Equal or TokenKind.NotEqual)
+            {
+                var operation = this.Take().Kind == TokenKind.Equal ? "equal" : "not-equal";
+                value = HclValue.FromExpression(operation, value, this.Primary());
             }
 
             return value;
@@ -113,6 +143,14 @@ public static class HclParser
 
         private HclValue PrimaryValue()
         {
+            if (this.Current.Kind == TokenKind.LeftParen)
+            {
+                this.Take();
+                var grouped = this.Value();
+                this.Expect(TokenKind.RightParen, "grouped expression closing parenthesis");
+                return grouped;
+            }
+
             if (this.Current.Kind is TokenKind.LeftBracket or TokenKind.LeftBrace &&
                 this.Peek(1).Kind == TokenKind.Identifier && this.Peek(1).Text == "for")
                 return this.ForExpression();
@@ -242,6 +280,8 @@ public static class HclParser
             Equals,
             Equal,
             NotEqual,
+            And,
+            Or,
             Arrow,
             Question,
             LeftBrace,
@@ -394,6 +434,14 @@ public static class HclParser
                     while (i < input.Length && (char.IsDigit(input[i]) || input[i] == '.'))
                         Advance();
                     result.Add(new(TokenKind.Number, input[start..i], sl, sc));
+                    continue;
+                }
+
+                if (c is '&' or '|' && i + 1 < input.Length && input[i + 1] == c)
+                {
+                    Advance();
+                    Advance();
+                    result.Add(new(c == '&' ? TokenKind.And : TokenKind.Or, input[start..i], sl, sc));
                     continue;
                 }
 

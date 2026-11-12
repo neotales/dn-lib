@@ -6,6 +6,29 @@ namespace Neotales.Docker.Bake.Tests;
 public sealed class BakeHclTests
 {
     [Fact]
+    public void Boolean_operators_build_a_plan_with_lazy_operands_and_conditional_precedence()
+    {
+        var plan = BakePlanParser.Parse("""
+            variable "ENABLED" { default = true }
+            target "app" {
+              pull = ENABLED || UNKNOWN
+              no-cache = false && UNKNOWN
+              context = true && false ? "wrong" : "app"
+              description = "${true ? true : false && false}"
+              tags = [for tag in ["one", "skip"] : tag == "one" && ENABLED ? "app:${tag}" : UNKNOWN if tag != "skip" || false]
+              args = {for name in ["VERSION"] : ENABLED && true ? name : UNKNOWN => false || ENABLED ? "1" : UNKNOWN if ENABLED && true}
+            }
+            """);
+        var target = Assert.Single(plan.Targets);
+        Assert.True(target.Pull);
+        Assert.False(target.NoCache);
+        Assert.Equal("app", target.Context);
+        Assert.Equal("true", target.Options["description"].GetString());
+        Assert.Equal(["app:one"], target.Tags);
+        Assert.Equal("1", target.Args["VERSION"]);
+    }
+
+    [Fact]
     public void Pure_calls_build_a_plan_without_external_inputs()
     {
         var plan = BakePlanParser.Parse("""
@@ -59,8 +82,8 @@ public sealed class BakeHclTests
     [InlineData("tags = [for name in [] : name[*]]", "splat")]
     [InlineData("tags = [for name in [] : name.*]", "splat")]
     [InlineData("tags = [for name in [] : unsupported_function(name)]", "unsupported_function")]
-    [InlineData("tags = [for name in [] : name if true && false]", "&&")]
-    [InlineData("tags = [for name in [] : name if true || false]", "||")]
+    [InlineData("tags = [for name in [\"one\"] : name if true && 1]", "&&")]
+    [InlineData("tags = [for name in [\"one\"] : name if false || 1]", "||")]
     [InlineData("tags = [for name in [] : name if 1 < 2]", "<")]
     [InlineData("tags = [for name in [] : name if 2 > 1]", ">")]
     [InlineData("args = {for name in [\"one\", \"two\"] : \"same\" => name}", "duplicate map key 'same'")]
@@ -270,10 +293,10 @@ public sealed class BakeHclTests
     [InlineData("target \"app\" { context = true ? \"a\" : <<EOF\nb\nEOF\n }", "heredoc")]
     [InlineData("target \"app\" { context = \"${false ? \"%{ if true }b%{ endif }\" : \"a\"}\" }", "directive")]
     [InlineData("target \"app\" { context = \"${true ? \"a\" : xs[*]}\" }", "splat")]
-    [InlineData("target \"app\" { context = \"${true ? \"a\" : true && false}\" }", "&&")]
+    [InlineData("target \"app\" { context = \"${true ? \"a\" : true && value[*]}\" }", "splat")]
     [InlineData("target \"app\" { context = \"${true ? \"a\" : unsupported_function(\"b\")}\" }", "unsupported_function")]
-    [InlineData("target \"app\" { context = true && false ? \"a\" : \"b\" }", "&&")]
-    [InlineData("target \"app\" { context = true || false ? \"a\" : \"b\" }", "||")]
+    [InlineData("target \"app\" { context = true && 1 ? \"a\" : \"b\" }", "&&")]
+    [InlineData("target \"app\" { context = false || 1 ? \"a\" : \"b\" }", "||")]
     [InlineData("target \"app\" { context = 1 < 2 ? \"a\" : \"b\" }", "<")]
     [InlineData("target \"app\" { context = \"${1 > 2 ? \"a\" : \"b\"}\" }", ">")]
     [InlineData("target \"app\" { context = \"%{ if true }x%{ endif }\" }", "directive")]

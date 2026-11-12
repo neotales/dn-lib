@@ -3,11 +3,11 @@ using System.Text;
 
 namespace Neotales.Hcl;
 
-/// <summary>Evaluates literal variable defaults, interpolation, scalar equality, lazy conditionals, scoped for expressions, and a bounded pure function set in Bake-sized HCL documents.</summary>
+/// <summary>Evaluates literal variable defaults, interpolation, scalar equality, short-circuit boolean operators, lazy conditionals, scoped for expressions, and a bounded pure function set in Bake-sized HCL documents.</summary>
 public static class HclEvaluator
 {
     /// <summary>Returns a new document with variable blocks removed and expressions evaluated. Numeric interpolation and equality preserve exact source tokens. Only selected conditional branches and included for results resolve references, but all expressions reject unsupported syntax. For bindings are local to each iteration; map results reject duplicate keys. Does not read the environment or mutate the input.</summary>
-    /// <remarks>Only lower, upper, trimspace, replace, join, split, length, and, or, and not calls are accepted. Arguments evaluate left to right, without boolean short-circuiting. Case conversion is invariant; string length counts UTF-16 code units. Calls perform no I/O and read no clock. Variable defaults must remain literals.</remarks>
+    /// <remarks>Operators &amp;&amp; and || require boolean operands and skip the right operand when the left determines the result; unsupported syntax is still rejected on both sides. Equality binds tighter than &amp;&amp;, then ||, then conditionals; parentheses can group expressions. Only lower, upper, trimspace, replace, join, split, length, and, or, and not calls are accepted. Call arguments evaluate left to right, without boolean short-circuiting. Case conversion is invariant; string length counts UTF-16 code units. Calls perform no I/O and read no clock. Variable defaults must remain literals.</remarks>
     /// <param name="document">A complete document from <see cref="HclParser.Parse"/>. Only variable, target, and group blocks are accepted.</param>
     /// <returns>Target and group blocks in source order, with evaluated attributes. Inheritance is left to the consumer.</returns>
     /// <exception cref="InvalidOperationException">A variable has no literal default, an evaluated reference is unbound, or an unsupported construct occurs, even in an unselected branch or unused block.</exception>
@@ -64,7 +64,7 @@ public static class HclEvaluator
     private static void CheckLiteral(HclValue value)
     {
         ValidateValue(value);
-        if (value.Kind is "reference" or "conditional" or "equal" or "not-equal" or "list-for" or "map-for" or "call")
+        if (value.Kind is "reference" or "conditional" or "equal" or "not-equal" or "and" or "or" or "list-for" or "map-for" or "call")
             throw Unsupported("variable default expression (a literal is required)");
         if (value.Kind == "string" && value.Text!.Contains("%{", StringComparison.Ordinal))
             throw Unsupported("template directive in variable default");
@@ -96,6 +96,20 @@ public static class HclEvaluator
             if (!variables.TryGetValue(value.Text!, out var bound))
                 throw new InvalidOperationException($"HCL unbound variable '{value.Text}'.");
             return bound;
+        }
+
+        if (value.Kind is "and" or "or")
+        {
+            string operation = value.Kind == "and" ? "&&" : "||";
+            var left = EvaluateValue(value.Items[0], variables);
+            if (left.Kind != "bool")
+                throw Unsupported($"operator '{operation}' operand (a boolean is required)");
+            if (left.Boolean == (value.Kind == "or"))
+                return left;
+            var right = EvaluateValue(value.Items[1], variables);
+            if (right.Kind != "bool")
+                throw Unsupported($"operator '{operation}' operand (a boolean is required)");
+            return right;
         }
 
         if (value.Kind == "conditional")
@@ -143,7 +157,7 @@ public static class HclEvaluator
     private static HclValue EvaluateCall(HclValue call, Dictionary<string, HclValue> variables)
     {
         // Evaluate every argument in source order, including both boolean operands.
-        // Only branch/for selection is lazy; function calls never short-circuit.
+        // Operators and branch/for selection are lazy; function calls never short-circuit.
         var arguments = new HclValue[call.Items.Count];
         for (int i = 0; i < arguments.Length; i++)
             arguments[i] = EvaluateValue(call.Items[i], variables);

@@ -109,6 +109,18 @@ or booleans. Numeric equality compares source spelling, without rounding (so
 Only the selected branch is evaluated; an unbound variable in the other branch
 does not fail. Unsupported syntax in either branch still fails closed.
 
+Boolean expressions also accept `left && right` and `left || right` in
+attributes, `${...}`, conditionals, and for elements, keys, values, and conditions.
+Operands must be booleans: literals, variables, equality comparisons, `and`, `or`,
+or `not` calls, boolean-yielding conditionals, or other boolean operators.
+Precedence from tightest to loosest is equality, `&&`, `||`, then conditional;
+parentheses can group expressions. Thus `a && b ? c : d` means
+`(a && b) ? c : d`, and `a ? b : c && d` means `a ? b : (c && d)`.
+Operators short-circuit: `&&` skips the right operand when the left is false;
+`||` skips it when the left is true. An unbound variable on the skipped side
+does not fail, but unsupported constructs on either side still fail by name.
+An evaluated non-boolean operand fails and names the operator.
+
 Attributes and values inside lists or maps also accept these for expressions:
 
 ```hcl
@@ -121,7 +133,7 @@ Attributes and values inside lists or maps also accept these for expressions:
 The collection must evaluate to a list or map (including a variable holding one).
 The single binding receives each list element or map value, and is in scope only
 in the result, key, value, and filter, not outside the expression. Results may use
-the supported values, interpolation, conditionals, and pure functions; filters use
+the supported values, interpolation, conditionals, boolean operators, and pure functions; filters use
 the same boolean/equality grammar and boolean-returning calls. Map result keys
 must be strings and duplicates fail, naming the duplicate. A false filter skips
 result evaluation; empty collections
@@ -150,7 +162,7 @@ for results. These calls perform no I/O and read no clock or environment.
 Variable defaults remain literals, not function calls.
 
 Selected unbound variables and variables without literal defaults fail.
-`&&`, `||`, `<`, `>`, splats, `%{ }` directives,
+`<`, `>`, unary `!`, splats, `%{ }` directives,
 heredocs, modules, and external variable overrides fail closed by construct name.
 No process environment or
 external variable overrides are read. JSON behavior is unchanged,

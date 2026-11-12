@@ -102,7 +102,7 @@ public sealed class HclValue
         this.Boolean = boolean;
     }
 
-    /// <summary>Gets the value kind: string, number, bool, null, list, map, reference, conditional, equal, not-equal, call, list-for, or map-for. Expression operands remain unevaluated until evaluation.</summary>
+    /// <summary>Gets the value kind: string, number, bool, null, list, map, reference, conditional, equal, not-equal, and, or, call, list-for, or map-for. The and/or kinds represent &amp;&amp;/|| operators, not calls. Expression operands remain unevaluated until evaluation.</summary>
     public string Kind
     {
         get;
@@ -184,7 +184,7 @@ public sealed class HclValue
     internal static HclValue FromCall(string name, IReadOnlyList<HclValue> arguments) => new("call", name, 0, false) { Items = arguments.ToArray() };
 
     /// <summary>Creates an expression retaining its unevaluated operands.</summary>
-    /// <param name="kind">Conditional or equality operation.</param>
+    /// <param name="kind">Conditional, equality, or boolean operation.</param>
     /// <param name="operands">Operands in source order.</param>
     /// <returns>An unevaluated expression.</returns>
     internal static HclValue FromExpression(string kind, params HclValue[] operands) => new(kind, null, 0, false) { Items = operands };
