@@ -464,6 +464,54 @@ public sealed class BakeHclTests
             Assert.Throws<BakeException>(() => BakePlanParser.Parse(hcl)).Message);
     }
 
+    [Fact]
+    public void A_module_block_expands_only_through_the_source_overload()
+    {
+        var error = Assert.Throws<BakeException>(() => BakePlanParser.Parse(
+            """module "edge" { source = "child" }"""));
+        Assert.Contains("module", error.Message, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void The_source_overload_expands_a_module_and_prefixes_its_target()
+    {
+        var plan = BakePlanParser.Parse(
+            """
+            module "edge" {
+              source = "child"
+              TAG = "release"
+            }
+            """,
+            new Dictionary<string, string>(StringComparer.Ordinal),
+            new Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                ["child"] = """
+                    variable "TAG" { default = "dev" }
+                    target "web" { context = "." tags = ["app:${TAG}"] }
+                    """,
+            });
+        var target = Assert.Single(plan.Targets);
+        Assert.Equal("edge.web", target.Name);
+        Assert.Equal(".", target.Context);
+        Assert.Equal(["app:release"], target.Tags);
+    }
+
+    [Fact]
+    public void The_source_overload_fails_closed_on_a_cycle_and_names_it()
+    {
+        var error = Assert.Throws<BakeException>(() => BakePlanParser.Parse(
+            """module "outer" { source = "a" }""",
+            new Dictionary<string, string>(StringComparer.Ordinal),
+            new Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                ["a"] = """module "next" { source = "b" }""",
+                ["b"] = """module "next" { source = "a" }""",
+            }));
+        Assert.Contains("cycle", error.Message, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("'a'", error.Message, StringComparison.Ordinal);
+        Assert.Contains("'b'", error.Message, StringComparison.Ordinal);
+    }
+
     private static void AssertNumericDefaultIsExact(string number)
     {
         var plan = BakePlanParser.Parse($$"""

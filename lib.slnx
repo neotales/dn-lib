@@ -4,6 +4,8 @@
   <Project Path="data/dapper/test/Neotales.Database.ContractTests.csproj" />
   <Project Path="hcl/src/Neotales.Hcl.csproj" />
   <Project Path="hcl/test/Neotales.Hcl.Tests.csproj" />
+  <Project Path="hcl/Modules/src/Neotales.Hcl.Modules.csproj" />
+  <Project Path="hcl/Modules/test/Neotales.Hcl.Modules.Tests.csproj" />
   <Project Path="std/Core/src/Neotales.Core.csproj" />
   <Project Path="std/Core/test/Neotales.Core.Tests.csproj" />
   <Project Path="std/Exec/src/Neotales.Exec.csproj" />

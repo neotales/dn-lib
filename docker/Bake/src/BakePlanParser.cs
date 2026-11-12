@@ -1,6 +1,7 @@
 using System.Text.Json;
 
 using Neotales.Hcl;
+using Neotales.Hcl.Modules;
 
 namespace Neotales.Docker.Bake
 {
@@ -11,7 +12,9 @@ namespace Neotales.Docker.Bake
     /// <remarks>
     /// HCL supports literal variable defaults and simple string interpolation; other expressions fail closed. BuildKit is never called. The
     /// parser resolves <c>inherits</c> and stops there: what a target means to a
-    /// builder is not this type's business.
+    /// builder is not this type's business. A module block expands only through the
+    /// overload that takes a caller-supplied source map; every other path refuses it
+    /// and names <c>module</c>.
     /// </remarks>
     public static class BakePlanParser
     {
@@ -34,7 +37,30 @@ namespace Neotales.Docker.Bake
         /// <returns>Groups and targets with inheritance resolved.</returns>
         /// <exception cref="ArgumentNullException">Either input or an override value is null.</exception>
         /// <exception cref="BakeException">The document is invalid or unsupported, an override names an undeclared variable, a variable has neither override nor default, a comparison has mismatched types, or inheritance is unknown or circular.</exception>
-        public static BakePlan Parse(string json, IReadOnlyDictionary<string, string> variableOverrides)
+        public static BakePlan Parse(string json, IReadOnlyDictionary<string, string> variableOverrides) =>
+            ParseCore(json, variableOverrides, null);
+
+        /// <summary>Parses Bake HCL with caller-supplied module sources and variable overrides. Expands module blocks, then uses the same plan path as the other overloads. Does not read the environment, files, or clock.</summary>
+        /// <remarks>A module block's <c>source</c> is a key into <paramref name="moduleSources"/>, never a path, URL, or environment variable. Nested modules expand against the same map. A module's other attributes are string overrides for variables the child declares, and each child target or group label is prefixed with the module name and a dot. A missing source, a cycle, a non-string override, an override for an undeclared variable, or a duplicate label after prefixing fails closed and names what is wrong. The expanded document contains no module blocks.</remarks>
+        /// <param name="json">The Bake document text.</param>
+        /// <param name="variableOverrides">Case-sensitive declared variable names and string values for the outer document, with the same rules as the two-argument overload.</param>
+        /// <param name="moduleSources">Case-sensitive module source names and the HCL text each name supplies. JSON has no module blocks, so nonempty sources fail closed.</param>
+        /// <returns>Groups and targets with modules expanded and inheritance resolved.</returns>
+        /// <exception cref="ArgumentNullException">Any input, an override value, or a source text is null.</exception>
+        /// <exception cref="BakeException">The document is invalid or unsupported, a module fails as described in the remarks, or inheritance is unknown or circular.</exception>
+        public static BakePlan Parse(
+            string json,
+            IReadOnlyDictionary<string, string> variableOverrides,
+            IReadOnlyDictionary<string, string> moduleSources)
+        {
+            ArgumentNullException.ThrowIfNull(moduleSources);
+            return ParseCore(json, variableOverrides, moduleSources);
+        }
+
+        private static BakePlan ParseCore(
+            string json,
+            IReadOnlyDictionary<string, string> variableOverrides,
+            IReadOnlyDictionary<string, string>? moduleSources)
         {
             ArgumentNullException.ThrowIfNull(json);
             ArgumentNullException.ThrowIfNull(variableOverrides);
@@ -45,7 +71,10 @@ namespace Neotales.Docker.Bake
             {
                 try
                 {
-                    json = MapHcl(HclEvaluator.Evaluate(HclParser.Parse(json.TrimStart('\uFEFF')), variableOverrides)).GetRawText();
+                    var hcl = HclParser.Parse(json.TrimStart('\uFEFF'));
+                    if (moduleSources is not null)
+                        hcl = HclModuleExpander.Expand(hcl, moduleSources);
+                    json = MapHcl(HclEvaluator.Evaluate(hcl, variableOverrides)).GetRawText();
                 }
                 catch (Exception exception) when (exception is HclParseException or InvalidOperationException)
                 {
@@ -55,6 +84,10 @@ namespace Neotales.Docker.Bake
             else if (variableOverrides.Count != 0)
             {
                 throw new BakeException($"Unsupported HCL override for undeclared variable '{variableOverrides.Keys.First()}'.");
+            }
+            else if (moduleSources is { Count: > 0 })
+            {
+                throw new BakeException($"Bake JSON does not support module source '{moduleSources.Keys.First()}'.");
             }
 
             JsonDocument document;

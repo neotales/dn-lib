@@ -52,6 +52,11 @@ HCL supports literal variable defaults, simple variable interpolation, targets, 
 
   <ItemGroup>
     <ProjectReference Include="../../../hcl/src/Neotales.Hcl.csproj" />
+    <!--
+      Module expansion is separate so Neotales.Hcl stays free of file and network
+      I/O. The dependency points one way: Hcl does not reference Modules.
+    -->
+    <ProjectReference Include="../../../hcl/Modules/src/Neotales.Hcl.Modules.csproj" />
     <ProjectReference Include="../../BuildKit/src/Neotales.Docker.BuildKit.csproj" />
     <ProjectReference Include="../../Docker/src/Neotales.Docker.csproj" />
     <!--

@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Module expansion is its own library because Neotales.Hcl must stay free of
+    file and network I/O. The dependency points this way only: Neotales.Hcl does
+    not reference this project.
+  -->
+
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <TargetFramework>$(Fx)</TargetFramework>
+    <RootNamespace>Neotales.Hcl.Modules</RootNamespace>
+    <Description>Expands caller-supplied HCL module blocks into target and group blocks for Neotales.Hcl. A module source is a key into a caller-supplied map of HCL text, never a path, URL, or environment variable, and this library reads no file, environment, or network resource.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/Neotales.Hcl.csproj" />
+  </ItemGroup>
+
+</Project>

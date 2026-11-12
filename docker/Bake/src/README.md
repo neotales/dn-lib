@@ -259,11 +259,53 @@ fails closed and names the splat. Projected numeric tokens keep their exact
 source spelling. A bare `subject.*` with no attribute is refused while parsing.
 
 Selected unbound variables and variables with neither override nor default fail.
-Unknown directives and module blocks remain refused by construct name; a bare
-`.*` is refused while parsing. Overrides must be supplied through the overload,
-not top-level HCL attributes. JSON declares no HCL variables, so nonempty
-overrides fail closed; otherwise JSON behavior is unchanged, including its
-literal handling of `${NAME}` strings.
+Unknown directives are refused by construct name; a bare `.*` is refused while
+parsing. Overrides must be supplied through the overload, not top-level HCL
+attributes. JSON declares no HCL variables, so nonempty overrides fail closed;
+otherwise JSON behavior is unchanged, including its literal handling of
+`${NAME}` strings.
+
+### Modules
+
+A module block expands only through
+`BakePlanParser.Parse(text, variableOverrides, moduleSources)`, which is the only
+overload that takes the map. `BakePlanParser.Parse(string)` keeps refusing a
+module block and naming `module`, and nothing on that path looks for a source.
+
+`source` is a key into the caller-supplied map of HCL text, never a path, a URL,
+or an environment variable:
+
+```csharp
+var plan = BakePlanParser.Parse("""
+    module "edge" {
+      source = "child"
+      TAG = "release"
+    }
+    """, new Dictionary<string, string>(),
+    new Dictionary<string, string>
+    {
+        ["child"] = """
+            variable "TAG" { default = "dev" }
+            target "web" { tags = ["app:${TAG}"] }
+            """,
+    });
+
+// plan.Targets[0].Name is "edge.web" and its tag is "app:release".
+```
+
+Attributes other than `source` are string overrides for variables the child
+declares, with the same rules as caller overrides above. A non-string override
+fails closed and names the attribute, and an override for a variable the child
+does not declare fails closed and names it. Nested modules expand against the
+same map before the child is evaluated, and every label is prefixed with its
+module name and a dot, so a target `web` inside module `inner` inside module
+`edge` is `edge.inner.web`. A label that already exists after prefixing fails
+closed and names the duplicate. A cycle fails closed and names the cycle, and
+the expanded document contains no module blocks.
+
+Expansion lives in `Neotales.Hcl.Modules` (`HclModuleExpander`); `Neotales.Hcl`
+does not reference it. The expander reads no file, environment variable, or
+network resource.
 
 This is not a Compose document or Dockerfile parser. It reads the Bake file's
 own grammar and sends Dockerfiles to BuildKit.
