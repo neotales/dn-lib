@@ -1,0 +1,69 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The test project for Neotales.Resilience.Http. eng/Test.props supplies the
+    xunit v3 packages, the Microsoft.Testing.Platform runner, the global using,
+    the xunit.runner.json copy and the guarantee that this project is never
+    packed, so a test dependency can never reach a consumer.
+  -->
+
+  <PropertyGroup>
+    <IsTestProject>true</IsTestProject>
+    <TargetFramework>$(Fx)</TargetFramework>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Analyzer exceptions, with the reason for each">
+    <!--
+        CS1591: documentation generation is switched on so IDE0005 reports an
+        unnecessary using, and switching it on is what turns CS1591 on for every
+        test method. A test method's name is its documentation, and the test project
+        is never packed, so there is no public surface here for a consumer to read.
+
+        CA1707: xunit's convention is a test method name written as a sentence, with
+        underscores. Renaming them to satisfy the rule makes the test output harder
+        to read, which is the one thing a test name is for.
+
+        CA2007: the library configures its own continuations, and these tests await
+        library calls rather than their own, so the calls the rule can see are ones
+        the tests do not control.
+
+        The full text of all three is written out in
+        retry/resilience/Resilience.Core/test. It is named here as well as referred
+        to, because a comment that points at another file for its reason cannot be
+        checked from where it stands.
+      The same three exceptions the other test projects in this repository take,
+      for the same reasons, and the reasons are the ones written out in
+      retry/resilience/Resilience.Core/test: a test method's name is its
+      documentation, xunit's convention is a sentence written with underscores,
+      and the ConfigureAwait rule fires on calls the test does not own.
+    -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591;CA1707;CA2007</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!--
+      Both references are project references. The library under test is the
+      subject, and the scenario application is the fixture the scenario tests
+      drive: a request that answers with a scripted status sequence, a delay, a
+      barrier or a connection abort, which is what a retry and a timeout have to
+      be measured against. The test project is not packed, so neither reference
+      is a publishing problem.
+    -->
+    <ProjectReference Include="../src/Neotales.Resilience.Http.csproj" />
+    <ProjectReference Include="../testapp/Neotales.Resilience.Http.TestApp.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!--
+      Mvc.Testing is what hosts the scenario application in process, so the
+      scenario tests run the same code the fixture runs rather than a copy of it.
+      Testcontainers is what puts a network fault injector in front of a real
+      HTTP endpoint, so the timeout and reset cases are measured rather than
+      simulated. Versions live once, in eng/Directory.Packages.props.
+    -->
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="Testcontainers" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,5 @@
+#nullable enable
+Neotales.Extensions.Resilience.Http.AssemblyMarker
+Neotales.Extensions.Resilience.Http.ResilienceHttpClientBuilderExtensions
+static Neotales.Extensions.Resilience.Http.ResilienceHttpClientBuilderExtensions.AddResilienceHttpClient(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, string! name, Microsoft.Extensions.Configuration.IConfiguration! configuration) -> Microsoft.Extensions.DependencyInjection.IHttpClientBuilder!
+static Neotales.Extensions.Resilience.Http.ResilienceHttpClientBuilderExtensions.AddResilienceHttpClient(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, string! name, string? pipelineName = null) -> Microsoft.Extensions.DependencyInjection.IHttpClientBuilder!

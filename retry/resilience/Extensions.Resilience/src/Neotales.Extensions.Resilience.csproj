@@ -1,0 +1,86 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Dependency injection registration for named resilience pipelines. Everything
+    the repository supplies comes from eng; this file states only what is
+    specific to this package.
+  -->
+
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Identity">
+    <!--
+      eng/Pack.props supplies the licence, the readme, the icon, the changelog,
+      the symbols, the source link and the package validation. Two fields cannot
+      be shared, and pack-check reads both off the artifact.
+    -->
+    <Description>Dependency injection for the Neotales resilience pipeline: one AddResilience call, named pipelines registered as factories, and pipelines bound from configuration and replaced when the configuration reloads.
+
+A pipeline is immutable, so a reload publishes a new instance into the registry rather than mutating the one an in-flight operation is running on. Telemetry is bounded: at most a hundred distinct pipeline names reach a metric tag, and an operation key is never exported, so a URL with a query string in it cannot become a metric dimension.
+
+It is not a configuration schema for any particular client, and it does not register the HttpClient integration; that is a separate package. Nothing here is hosted in a process the caller did not start.</Description>
+    <PackageTags>retry resilience dependency-injection configuration telemetry metrics dotnet dotnet-di resilience-policy</PackageTags>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <!--
+      The framework is $(Fx), which eng/Directory.Build.props declares once for
+      the repository. The assembly is Neotales.Extensions.Resilience and the
+      namespace matches it, so the extension methods and the pipelines they
+      register are the same surface from a consumer's point of view.
+    -->
+    <TargetFramework>$(Fx)</TargetFramework>
+    <!-- Generate the configuration binder so pipeline options remain trim-safe. -->
+    <EnableConfigurationBindingGenerator>true</EnableConfigurationBindingGenerator>
+    <RootNamespace>Neotales.Extensions.Resilience</RootNamespace>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Group">
+    <!--
+      Stated rather than derived, and this is the one property in this file that a
+      reader will want to check.
+
+      eng/Directory.Build.targets derives PackGroup from the folder, reading
+      <area>/<group>/<Package>/src and taking the middle segment. This group is
+      `retry` in the manifest, and it lives at retry/resilience/..., so the derivation
+      produces `resilience` — a group no manifest owns. That matters in two places
+      and both are silent when it is wrong: the generated eng/groups/retry.props is
+      selected *by* the derived value, so it would never be imported and MinVer would
+      keep the repository wide `^v` filter, meaning a `retry-v1.0.0` tag would move
+      every package's version rather than this group's; and the pack gate would report
+      the group as `resilience` in its own summary.
+
+      The fix is here rather than in eng because eng's convention is right for the
+      other thirteen groups, where the folder and the group id agree, and changing
+      shared build policy to accommodate one area is not a change to slip in beside a
+      migration. If the group is ever renamed to `resilience`, or the folder to
+      `retry/retry`, this property can be deleted and the derivation takes over.
+
+      eng/groups/retry.props then imports and re-states the same value, which is
+      harmless: it is the same property with the same value, and it is what scopes
+      MinVer to this group's tag.
+    -->
+    <PackGroup>retry</PackGroup>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!--
+      Same group, so a project reference: the packages release together, and the
+      registration surface and the policy it registers cannot be versioned apart.
+    -->
+    <ProjectReference Include="../../Resilience.Core/src/Neotales.Resilience.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!--
+      Configuration.Binder is what turns a Resilience:Pipelines section into the
+      options type, and the reload token it comes with is what replaces a
+      pipeline when the configuration changes. A version lives once, in
+      eng/Directory.Packages.props.
+    -->
+    <PackageReference Include="Microsoft.Extensions.Configuration.Binder" />
+  </ItemGroup>
+
+</Project>

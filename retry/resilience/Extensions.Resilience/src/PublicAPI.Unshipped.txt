@@ -1,0 +1,19 @@
+#nullable enable
+Neotales.Extensions.Resilience.AssemblyMarker
+Neotales.Extensions.Resilience.PipelineOptions
+Neotales.Extensions.Resilience.PipelineOptions.HandleAllExceptions.get -> bool
+Neotales.Extensions.Resilience.PipelineOptions.HandleAllExceptions.init -> void
+Neotales.Extensions.Resilience.PipelineOptions.PipelineOptions() -> void
+Neotales.Extensions.Resilience.ResilienceBuilder
+Neotales.Extensions.Resilience.ResilienceBuilder.AddPipeline(string! name, System.Func<Neotales.Resilience.ResiliencePipeline!>! factory) -> Neotales.Extensions.Resilience.ResilienceBuilder!
+Neotales.Extensions.Resilience.ResilienceBuilder.AddPipeline(string! name, System.Func<System.IServiceProvider!, Neotales.Resilience.ResiliencePipeline!>! factory) -> Neotales.Extensions.Resilience.ResilienceBuilder!
+Neotales.Extensions.Resilience.ResilienceOptions
+Neotales.Extensions.Resilience.ResilienceOptions.Pipelines.get -> System.Collections.Generic.Dictionary<string!, Neotales.Extensions.Resilience.PipelineOptions!>!
+Neotales.Extensions.Resilience.ResilienceOptions.Pipelines.init -> void
+Neotales.Extensions.Resilience.ResilienceOptions.ResilienceOptions() -> void
+Neotales.Extensions.Resilience.ResilienceServiceCollectionExtensions
+Neotales.Extensions.Resilience.ResilienceTelemetry
+Neotales.Extensions.Resilience.ResilienceTelemetry.Observe(string! pipelineName, Neotales.Resilience.ResilienceEvent resilienceEvent) -> void
+Neotales.Extensions.Resilience.ResilienceTelemetry.ResilienceTelemetry(Microsoft.Extensions.Logging.ILogger? logger = null) -> void
+static Neotales.Extensions.Resilience.ResilienceServiceCollectionExtensions.AddResilience(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, Microsoft.Extensions.Configuration.IConfiguration! configuration) -> Neotales.Extensions.Resilience.ResilienceBuilder!
+static Neotales.Extensions.Resilience.ResilienceServiceCollectionExtensions.AddResilience(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Neotales.Extensions.Resilience.ResilienceBuilder!

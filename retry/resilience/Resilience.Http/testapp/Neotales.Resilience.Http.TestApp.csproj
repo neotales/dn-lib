@@ -1,0 +1,46 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <!--
+    The scenario application the Neotales.Resilience.Http tests are measured
+    against. It is a fixture, not an example: it is never packed, it is never run
+    by hand, and the only thing it does is answer a request with a behaviour the
+    test asked for.
+
+    It exists because a retry policy, a timeout and a circuit breaker cannot be
+    asserted against a stub. A stub returns what the test tells it to return, so
+    a retry loop that never actually retries and one that retries eleven times
+    both pass. This answers a real request with a real status code after a real
+    delay, and counts the requests that arrived, so a test can tell the two
+    apart.
+  -->
+
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <TargetFramework>$(Fx)</TargetFramework>
+    <RootNamespace>Neotales.Resilience.Http.TestApp</RootNamespace>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Analyzer exceptions, with the reason for each">
+    <!--
+        CS1591: documentation generation is switched on so IDE0005 reports an
+        unnecessary using, and switching it on is what turns CS1591 on. The three
+        endpoint helpers and the barrier are this application's own vocabulary
+        rather than a surface a consumer reads, and the project is not packed.
+
+        CA1707: xunit's convention is a test method name written as a sentence, with
+        underscores, and a web application does not use that convention either.
+
+        The full text of both is written out in
+        retry/resilience/Resilience.Core/test. It is named here as well as referred
+        to, because a comment that points at another file for its reason cannot be
+        checked from where it stands.
+      The same two exceptions the test projects take, for the same reasons. The
+      three endpoint helpers and the barrier are the fixture's own vocabulary
+      rather than a surface a consumer reads, and xunit's underscore sentence
+      convention is not in force in a web application either.
+    -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591;CA1707</NoWarn>
+  </PropertyGroup>
+
+</Project>

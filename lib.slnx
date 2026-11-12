@@ -54,4 +54,13 @@
   <Project Path="docker/Compose/test/Neotales.Docker.Compose.Tests.csproj" />
   <Project Path="docker/Cli/src/Neotales.Docker.Cli.csproj" />
   <Project Path="docker/Cli/test/Neotales.Docker.Cli.Tests.csproj" />
+  <Project Path="retry/resilience/Resilience.Core/src/Neotales.Resilience.Core.csproj" />
+  <Project Path="retry/resilience/Resilience.Core/test/Neotales.Resilience.Core.Tests.csproj" />
+  <Project Path="retry/resilience/Resilience.Http/src/Neotales.Resilience.Http.csproj" />
+  <Project Path="retry/resilience/Resilience.Http/test/Neotales.Resilience.Http.Tests.csproj" />
+  <Project Path="retry/resilience/Resilience.Http/testapp/Neotales.Resilience.Http.TestApp.csproj" />
+  <Project Path="retry/resilience/Extensions.Resilience/src/Neotales.Extensions.Resilience.csproj" />
+  <Project Path="retry/resilience/Extensions.Resilience/test/Neotales.Extensions.Resilience.Tests.csproj" />
+  <Project Path="retry/resilience/Extensions.Resilience.Http/src/Neotales.Extensions.Resilience.Http.csproj" />
+  <Project Path="retry/resilience/Extensions.Resilience.Http/test/Neotales.Extensions.Resilience.Http.Tests.csproj" />
 </Solution>

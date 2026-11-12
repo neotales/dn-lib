@@ -1,0 +1,144 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The policy primitives and the execution pipeline they share. Everything the
+    repository supplies comes from eng: the framework through $(Fx), the package
+    metadata, the analyzers, MinVer scoped to this group, and the pack gate. This
+    file states only what is specific to this package.
+  -->
+
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Identity">
+    <!--
+      eng/Pack.props supplies the licence, the readme, the icon, the changelog,
+      the symbols, the source link and the package validation, because those are
+      the same for every package here. Two fields cannot be shared: they are what
+      this package is, and no other package can state them. pack-check reads both
+      off the artifact.
+
+      The description says what the package does and, just as importantly, what
+      it does not do, because a consumer decides whether to install from this
+      text on nuget.org without ever reading the readme.
+    -->
+    <Description>A resilience pipeline for .NET: retry with backoff, timeouts, circuit breaking, bulkheads, token bucket rate limiting, hedging and fallback, over an outcome type that reports a failure as data rather than as an exception.
+
+An operation is described as a function, executed through a pipeline that classifies what came back, and returned as an Outcome that says success, failure, cancelled, timed out or rejected. A failure is retried, a failure opens a circuit, and a rejection is not retried, so the policies compose without a caller having to catch anything.
+
+It is not a client, it does not decide what is worth retrying for any particular protocol, and its defaults are documented and asserted rather than implied. The HttpClient integration is a separate package, and what is implemented against an external specification is recorded in the compatibility table linked from the readme.</Description>
+    <PackageTags>retry resilience resilience-policy circuit-breaker bulkhead rate-limiter rate-limiting timeout hedging fallback backoff idempotency dotnet</PackageTags>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <!--
+      The framework is $(Fx), which eng/Directory.Build.props declares once for
+      the repository. The project file names the variable rather than the version
+      so the retarget is one edit in one place, and so no project file carries a
+      framework literal that can drift from the others.
+    -->
+    <TargetFramework>$(Fx)</TargetFramework>
+    <!--
+      The assembly is Neotales.Resilience.Core and the public namespace is
+      Neotales.Resilience, which is the namespace the four packages in this group
+      agree on. The resilience primitives are one vocabulary, so they are one
+      namespace and the assembly name says which group they belong to.
+    -->
+    <RootNamespace>Neotales.Resilience</RootNamespace>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Analyzer exceptions">
+    <!--
+      Five rules that ask for a change to the published surface rather than for a fix
+      inside it. Each is turned off here with its reason rather than acted on silently
+      during a migration; each is a ticket for whoever owns the code next.
+
+        CA1000          static members on a generic type. `Outcome<T>` is the only type
+                       they fire on, and it exposes `Success`, `Failure`, `Cancelled`,
+                       `TimedOut` and `Rejected` as its own statics. Moving them to a
+                       non-generic twin would make every construction site name the type
+                       twice, and a caller who reaches for `Outcome.Success(42)` cannot
+                       infer `T`, so the twin would have to be generic anyway.
+
+        CA1001          `Bulkhead` owns a `SemaphoreSlim` and is not disposable. A
+                       bulkhead is shared state for one dependency with no shutdown
+                       point: it is resolved once from a container and lives for the
+                       process. Making it `IDisposable` would imply a lifetime it does
+                       not have, and disposing the semaphore while an operation still
+                       holds a permit would turn an orderly shutdown into an
+                       `ObjectDisposedException` on somebody else's thread.
+
+        CA1068          `ResilienceContext`'s constructor takes a cancellation token
+                       before an optional tags dictionary. The rule is about binary
+                       compatibility when a new optional parameter is added after the
+                       token. Every call site in this repository that omits the token
+                       passes it by name, so nothing here depends on the position, but
+                       moving it would reorder a surface whose whole purpose in this
+                       move is to arrive unchanged. It is a change to make as its own
+                       decision, not as a side effect of compiling.
+
+        RS0026, RS0027  several overloads taking optional parameters. `RetryExecutor`
+                       has one constructor that takes a pipeline and one that does not,
+                       and the policies take an optional context and an optional
+                       classifier. That is what lets a caller write
+                       `new RetryExecutor()` or `bulkhead.Execute(_ => 1)` without
+                       naming a pipeline or a context.
+
+      Delete the corresponding entry in the pull request that resolves it.
+    -->
+    <NoWarn>$(NoWarn);CA1000;CA1001;CA1068;RS0026;RS0027</NoWarn>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Group">
+    <!--
+      Stated rather than derived, and this is the one property in this file that a
+      reader will want to check.
+
+      eng/Directory.Build.targets derives PackGroup from the folder, reading
+      <area>/<group>/<Package>/src and taking the middle segment. This group is
+      `retry` in the manifest, and it lives at retry/resilience/..., so the derivation
+      produces `resilience` — a group no manifest owns. That matters in two places
+      and both are silent when it is wrong: the generated eng/groups/retry.props is
+      selected *by* the derived value, so it would never be imported and MinVer would
+      keep the repository wide `^v` filter, meaning a `retry-v1.0.0` tag would move
+      every package's version rather than this group's; and the pack gate would report
+      the group as `resilience` in its own summary.
+
+      The fix is here rather than in eng because eng's convention is right for the
+      other thirteen groups, where the folder and the group id agree, and changing
+      shared build policy to accommodate one area is not a change to slip in beside a
+      migration. If the group is ever renamed to `resilience`, or the folder to
+      `retry/retry`, this property can be deleted and the derivation takes over.
+
+      eng/groups/retry.props then imports and re-states the same value, which is
+      harmless: it is the same property with the same value, and it is what scopes
+      MinVer to this group's tag.
+    -->
+    <PackGroup>retry</PackGroup>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!--
+      A cross group reference, and a working branch is the one place a
+      ProjectReference is allowed to cross a group: the packages are unreleased,
+      so there is no released version for a PackageReference to point at. The
+      strict dependency gate reports this as an error, which is what it should do,
+      and it becomes a PackageReference with a version in
+      eng/Directory.Packages.props once the std core group has been released.
+
+      Neotales.Core supplies the result type the pipeline classifies, so a
+      Neotales.Core failure is an outcome here rather than an exception.
+    -->
+    <ProjectReference Include="../../../../std/Core/src/Neotales.Core.csproj" />
+  </ItemGroup>
+
+  <!--
+    There is deliberately no InternalsVisibleTo here. Every option in this
+    package carries its own injected clock and its own bounds, so a test drives
+    them through the public surface and nothing needs the inside of the
+    assembly. Adding the attribute for tests that do not exist would be a claim
+    about what the tests reach.
+  -->
+
+</Project>

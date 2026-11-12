@@ -1,0 +1,146 @@
+#nullable enable
+Neotales.Resilience.AssemblyMarker
+Neotales.Resilience.Bulkhead
+Neotales.Resilience.Bulkhead.Bulkhead(Neotales.Resilience.ResiliencePipeline? pipeline = null, Neotales.Resilience.BulkheadOptions? options = null) -> void
+Neotales.Resilience.Bulkhead.ExecuteAsync<T>(System.Func<Neotales.Resilience.ResilienceContext!, System.Threading.Tasks.ValueTask<T>>! operation, Neotales.Resilience.ResilienceContext? context = null, Neotales.Resilience.OutcomeClassifier<T>? outcomeClassifier = null) -> System.Threading.Tasks.ValueTask<Neotales.Resilience.Outcome<T>!>
+Neotales.Resilience.Bulkhead.Execute<T>(System.Func<Neotales.Resilience.ResilienceContext!, T>! operation, Neotales.Resilience.ResilienceContext? context = null, Neotales.Resilience.OutcomeClassifier<T>? outcomeClassifier = null) -> Neotales.Resilience.Outcome<T>!
+Neotales.Resilience.BulkheadOptions
+Neotales.Resilience.BulkheadOptions.BulkheadOptions() -> void
+Neotales.Resilience.BulkheadOptions.MaxConcurrency.get -> int
+Neotales.Resilience.BulkheadOptions.MaxConcurrency.init -> void
+Neotales.Resilience.BulkheadOptions.MaxQueue.get -> int
+Neotales.Resilience.BulkheadOptions.MaxQueue.init -> void
+Neotales.Resilience.CircuitBreaker
+Neotales.Resilience.CircuitBreaker.CircuitBreaker(Neotales.Resilience.ResiliencePipeline? pipeline = null, Neotales.Resilience.CircuitBreakerOptions? options = null) -> void
+Neotales.Resilience.CircuitBreaker.ExecuteAsync<T>(System.Func<Neotales.Resilience.ResilienceContext!, System.Threading.Tasks.ValueTask<T>>! operation, Neotales.Resilience.ResilienceContext? context = null, Neotales.Resilience.OutcomeClassifier<T>? outcomeClassifier = null) -> System.Threading.Tasks.ValueTask<Neotales.Resilience.Outcome<T>!>
+Neotales.Resilience.CircuitBreaker.Execute<T>(System.Func<Neotales.Resilience.ResilienceContext!, T>! operation, Neotales.Resilience.ResilienceContext? context = null, Neotales.Resilience.OutcomeClassifier<T>? outcomeClassifier = null) -> Neotales.Resilience.Outcome<T>!
+Neotales.Resilience.CircuitBreakerOptions
+Neotales.Resilience.CircuitBreakerOptions.BreakDuration.get -> System.TimeSpan
+Neotales.Resilience.CircuitBreakerOptions.BreakDuration.init -> void
+Neotales.Resilience.CircuitBreakerOptions.CircuitBreakerOptions() -> void
+Neotales.Resilience.CircuitBreakerOptions.FailureThreshold.get -> int
+Neotales.Resilience.CircuitBreakerOptions.FailureThreshold.init -> void
+Neotales.Resilience.CircuitBreakerOptions.UtcNow.get -> System.Func<System.DateTimeOffset>!
+Neotales.Resilience.CircuitBreakerOptions.UtcNow.init -> void
+Neotales.Resilience.CircuitBreaker.State.get -> Neotales.Resilience.CircuitState
+Neotales.Resilience.CircuitState
+Neotales.Resilience.CircuitState.Closed = 0 -> Neotales.Resilience.CircuitState
+Neotales.Resilience.CircuitState.HalfOpen = 2 -> Neotales.Resilience.CircuitState
+Neotales.Resilience.CircuitState.Open = 1 -> Neotales.Resilience.CircuitState
+Neotales.Resilience.ExceptionClassifier
+Neotales.Resilience.ExceptionClassifiers
+Neotales.Resilience.FallbackExecutor
+Neotales.Resilience.FallbackExecutor.ExecuteAsync<T>(System.Func<Neotales.Resilience.ResilienceContext!, System.Threading.Tasks.ValueTask<T>>! operation, System.Func<Neotales.Resilience.Outcome<T>!, Neotales.Resilience.ResilienceContext!, System.Threading.Tasks.ValueTask<T>>! fallback, Neotales.Resilience.ResilienceContext? context = null, Neotales.Resilience.OutcomeClassifier<T>? outcomeClassifier = null) -> System.Threading.Tasks.ValueTask<Neotales.Resilience.Outcome<T>!>
+Neotales.Resilience.FallbackExecutor.Execute<T>(System.Func<Neotales.Resilience.ResilienceContext!, T>! operation, System.Func<Neotales.Resilience.Outcome<T>!, Neotales.Resilience.ResilienceContext!, T>! fallback, Neotales.Resilience.ResilienceContext? context = null, Neotales.Resilience.OutcomeClassifier<T>? outcomeClassifier = null) -> Neotales.Resilience.Outcome<T>!
+Neotales.Resilience.FallbackExecutor.FallbackExecutor(Neotales.Resilience.ResiliencePipeline? pipeline = null) -> void
+Neotales.Resilience.HedgingExecutor
+Neotales.Resilience.HedgingExecutor.ExecuteAsync<T>(System.Func<Neotales.Resilience.ResilienceContext!, System.Threading.Tasks.ValueTask<T>>! operation, bool isSafe, Neotales.Resilience.ResilienceContext? context = null, Neotales.Resilience.OutcomeClassifier<T>? outcomeClassifier = null) -> System.Threading.Tasks.ValueTask<Neotales.Resilience.Outcome<T>!>
+Neotales.Resilience.HedgingExecutor.HedgingExecutor(Neotales.Resilience.ResiliencePipeline? pipeline = null, Neotales.Resilience.HedgingOptions? options = null) -> void
+Neotales.Resilience.HedgingOptions
+Neotales.Resilience.HedgingOptions.Delay.get -> System.TimeSpan
+Neotales.Resilience.HedgingOptions.Delay.init -> void
+Neotales.Resilience.HedgingOptions.HedgingOptions() -> void
+Neotales.Resilience.OutcomeClassification
+Neotales.Resilience.OutcomeClassification.Deconstruct(out bool IsHandled, out object? Failure) -> void
+Neotales.Resilience.OutcomeClassification.Equals(Neotales.Resilience.OutcomeClassification other) -> bool
+Neotales.Resilience.OutcomeClassification.Failure.get -> object?
+Neotales.Resilience.OutcomeClassification.Failure.init -> void
+Neotales.Resilience.OutcomeClassification.IsHandled.get -> bool
+Neotales.Resilience.OutcomeClassification.IsHandled.init -> void
+Neotales.Resilience.OutcomeClassification.OutcomeClassification(bool IsHandled, object? Failure = null) -> void
+Neotales.Resilience.OutcomeClassification.OutcomeClassification() -> void
+Neotales.Resilience.OutcomeClassifier<T>
+Neotales.Resilience.Outcome<T>
+Neotales.Resilience.Outcome<T>.Deconstruct(out T? value, out Neotales.Resilience.OutcomeType status) -> void
+Neotales.Resilience.Outcome<T>.Exception.get -> System.Exception?
+Neotales.Resilience.Outcome<T>.FailureReason.get -> object?
+Neotales.Resilience.Outcome<T>.IsHandled.get -> bool
+Neotales.Resilience.Outcome<T>.IsSuccess.get -> bool
+Neotales.Resilience.Outcome<T>.Type.get -> Neotales.Resilience.OutcomeType
+Neotales.Resilience.Outcome<T>.Value.get -> T?
+Neotales.Resilience.OutcomeType
+Neotales.Resilience.OutcomeType.Cancelled = 2 -> Neotales.Resilience.OutcomeType
+Neotales.Resilience.OutcomeType.Failure = 1 -> Neotales.Resilience.OutcomeType
+Neotales.Resilience.OutcomeType.Rejected = 4 -> Neotales.Resilience.OutcomeType
+Neotales.Resilience.OutcomeType.Success = 0 -> Neotales.Resilience.OutcomeType
+Neotales.Resilience.OutcomeType.TimedOut = 3 -> Neotales.Resilience.OutcomeType
+Neotales.Resilience.ResilienceContext
+Neotales.Resilience.ResilienceContext.CancellationToken.get -> System.Threading.CancellationToken
+Neotales.Resilience.ResilienceContext.OperationKey.get -> string?
+Neotales.Resilience.ResilienceContext.ResilienceContext(string? operationKey = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken), System.Collections.Generic.IReadOnlyDictionary<string!, string!>? tags = null) -> void
+Neotales.Resilience.ResilienceContext.Tags.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+Neotales.Resilience.ResilienceEvent
+Neotales.Resilience.ResilienceEvent.Deconstruct(out string? OperationKey, out Neotales.Resilience.OutcomeType OutcomeType, out bool IsHandled) -> void
+Neotales.Resilience.ResilienceEvent.Equals(Neotales.Resilience.ResilienceEvent other) -> bool
+Neotales.Resilience.ResilienceEvent.IsHandled.get -> bool
+Neotales.Resilience.ResilienceEvent.IsHandled.init -> void
+Neotales.Resilience.ResilienceEvent.OperationKey.get -> string?
+Neotales.Resilience.ResilienceEvent.OperationKey.init -> void
+Neotales.Resilience.ResilienceEvent.OutcomeType.get -> Neotales.Resilience.OutcomeType
+Neotales.Resilience.ResilienceEvent.OutcomeType.init -> void
+Neotales.Resilience.ResilienceEvent.ResilienceEvent(string? OperationKey, Neotales.Resilience.OutcomeType OutcomeType, bool IsHandled) -> void
+Neotales.Resilience.ResilienceEvent.ResilienceEvent() -> void
+Neotales.Resilience.ResiliencePipeline
+Neotales.Resilience.ResiliencePipeline.ExecuteAsync<T>(System.Func<Neotales.Resilience.ResilienceContext!, System.Threading.Tasks.ValueTask<T>>! operation, Neotales.Resilience.ResilienceContext? context = null, Neotales.Resilience.OutcomeClassifier<T>? outcomeClassifier = null) -> System.Threading.Tasks.ValueTask<Neotales.Resilience.Outcome<T>!>
+Neotales.Resilience.ResiliencePipeline.Execute<T>(System.Func<Neotales.Resilience.ResilienceContext!, T>! operation, Neotales.Resilience.ResilienceContext? context = null, Neotales.Resilience.OutcomeClassifier<T>? outcomeClassifier = null) -> Neotales.Resilience.Outcome<T>!
+Neotales.Resilience.ResiliencePipelineRegistry
+Neotales.Resilience.ResiliencePipelineRegistry.GetRequired(string! name) -> Neotales.Resilience.ResiliencePipeline!
+Neotales.Resilience.ResiliencePipelineRegistry.ResiliencePipelineRegistry() -> void
+Neotales.Resilience.ResiliencePipelineRegistry.Set(string! name, Neotales.Resilience.ResiliencePipeline! pipeline) -> void
+Neotales.Resilience.ResiliencePipeline.ResiliencePipeline(Neotales.Resilience.ExceptionClassifier? exceptionClassifier = null, System.Action<Neotales.Resilience.ResilienceEvent>? observer = null) -> void
+Neotales.Resilience.ResultOutcomeClassifier
+Neotales.Resilience.RetryExecutor
+Neotales.Resilience.RetryExecutor.ExecuteAsync<T>(System.Func<Neotales.Resilience.ResilienceContext!, System.Threading.Tasks.ValueTask<T>>! operation, Neotales.Resilience.ResilienceContext? context = null, Neotales.Resilience.OutcomeClassifier<T>? outcomeClassifier = null, System.Func<Neotales.Resilience.Outcome<T>!, System.Threading.Tasks.ValueTask>? onRetry = null) -> System.Threading.Tasks.ValueTask<Neotales.Resilience.Outcome<T>!>
+Neotales.Resilience.RetryExecutor.Execute<T>(System.Func<Neotales.Resilience.ResilienceContext!, T>! operation, Neotales.Resilience.ResilienceContext? context = null, Neotales.Resilience.OutcomeClassifier<T>? outcomeClassifier = null, System.Action<Neotales.Resilience.Outcome<T>!>? onRetry = null) -> Neotales.Resilience.Outcome<T>!
+Neotales.Resilience.RetryExecutor.RetryExecutor(Neotales.Resilience.ResiliencePipeline! pipeline, Neotales.Resilience.RetryOptions? options = null) -> void
+Neotales.Resilience.RetryExecutor.RetryExecutor(Neotales.Resilience.RetryOptions? options = null) -> void
+Neotales.Resilience.RetryOptions
+Neotales.Resilience.RetryOptions.DelayAsync.get -> System.Func<System.TimeSpan, System.Threading.CancellationToken, System.Threading.Tasks.Task!>!
+Neotales.Resilience.RetryOptions.DelayAsync.init -> void
+Neotales.Resilience.RetryOptions.DelayGenerator.get -> System.Func<int, System.TimeSpan>!
+Neotales.Resilience.RetryOptions.DelayGenerator.init -> void
+Neotales.Resilience.RetryOptions.MaxAttempts.get -> int
+Neotales.Resilience.RetryOptions.MaxAttempts.init -> void
+Neotales.Resilience.RetryOptions.RetryOptions() -> void
+Neotales.Resilience.TimeoutExecutor
+Neotales.Resilience.TimeoutExecutor.ExecuteAsync<T>(System.Func<Neotales.Resilience.ResilienceContext!, System.Threading.Tasks.ValueTask<T>>! operation, System.TimeSpan timeout, Neotales.Resilience.ResilienceContext? context = null, Neotales.Resilience.OutcomeClassifier<T>? outcomeClassifier = null) -> System.Threading.Tasks.ValueTask<Neotales.Resilience.Outcome<T>!>
+Neotales.Resilience.TimeoutExecutor.Execute<T>(System.Func<Neotales.Resilience.ResilienceContext!, T>! operation, System.TimeSpan timeout, Neotales.Resilience.ResilienceContext? context = null, Neotales.Resilience.OutcomeClassifier<T>? outcomeClassifier = null) -> Neotales.Resilience.Outcome<T>!
+Neotales.Resilience.TimeoutExecutor.TimeoutExecutor(Neotales.Resilience.ResiliencePipeline? pipeline = null) -> void
+Neotales.Resilience.TokenBucketRateLimiter
+Neotales.Resilience.TokenBucketRateLimiter.ExecuteAsync<T>(System.Func<Neotales.Resilience.ResilienceContext!, System.Threading.Tasks.ValueTask<T>>! operation, Neotales.Resilience.ResilienceContext? context = null, Neotales.Resilience.OutcomeClassifier<T>? outcomeClassifier = null) -> System.Threading.Tasks.ValueTask<Neotales.Resilience.Outcome<T>!>
+Neotales.Resilience.TokenBucketRateLimiter.Execute<T>(System.Func<Neotales.Resilience.ResilienceContext!, T>! operation, Neotales.Resilience.ResilienceContext? context = null, Neotales.Resilience.OutcomeClassifier<T>? outcomeClassifier = null) -> Neotales.Resilience.Outcome<T>!
+Neotales.Resilience.TokenBucketRateLimiterOptions
+Neotales.Resilience.TokenBucketRateLimiterOptions.Capacity.get -> int
+Neotales.Resilience.TokenBucketRateLimiterOptions.Capacity.init -> void
+Neotales.Resilience.TokenBucketRateLimiterOptions.TokenBucketRateLimiterOptions() -> void
+Neotales.Resilience.TokenBucketRateLimiterOptions.TokensPerSecond.get -> double
+Neotales.Resilience.TokenBucketRateLimiterOptions.TokensPerSecond.init -> void
+Neotales.Resilience.TokenBucketRateLimiterOptions.UtcNow.get -> System.Func<System.DateTimeOffset>!
+Neotales.Resilience.TokenBucketRateLimiterOptions.UtcNow.init -> void
+Neotales.Resilience.TokenBucketRateLimiter.TokenBucketRateLimiter(Neotales.Resilience.ResiliencePipeline? pipeline = null, Neotales.Resilience.TokenBucketRateLimiterOptions? options = null) -> void
+~override Neotales.Resilience.OutcomeClassification.Equals(object obj) -> bool
+override Neotales.Resilience.OutcomeClassification.GetHashCode() -> int
+~override Neotales.Resilience.OutcomeClassification.ToString() -> string
+~override Neotales.Resilience.ResilienceEvent.Equals(object obj) -> bool
+override Neotales.Resilience.ResilienceEvent.GetHashCode() -> int
+~override Neotales.Resilience.ResilienceEvent.ToString() -> string
+static Neotales.Resilience.ExceptionClassifiers.Handle(params System.Type![]! exceptionTypes) -> Neotales.Resilience.ExceptionClassifier!
+static Neotales.Resilience.ExceptionClassifiers.Handle<TException>() -> Neotales.Resilience.ExceptionClassifier!
+static Neotales.Resilience.ExceptionClassifiers.Skip(params System.Type![]! exceptionTypes) -> Neotales.Resilience.ExceptionClassifier!
+static Neotales.Resilience.ExceptionClassifiers.Skip<TException>() -> Neotales.Resilience.ExceptionClassifier!
+static Neotales.Resilience.OutcomeClassification.Handled(object? failure = null) -> Neotales.Resilience.OutcomeClassification
+static Neotales.Resilience.OutcomeClassification.operator !=(Neotales.Resilience.OutcomeClassification left, Neotales.Resilience.OutcomeClassification right) -> bool
+static Neotales.Resilience.OutcomeClassification.operator ==(Neotales.Resilience.OutcomeClassification left, Neotales.Resilience.OutcomeClassification right) -> bool
+static Neotales.Resilience.OutcomeClassification.Success.get -> Neotales.Resilience.OutcomeClassification
+static Neotales.Resilience.Outcome<T>.Cancelled() -> Neotales.Resilience.Outcome<T>!
+static Neotales.Resilience.Outcome<T>.Failure(T? value, object? failure, System.Exception? exception, bool isHandled) -> Neotales.Resilience.Outcome<T>!
+static Neotales.Resilience.Outcome<T>.implicit operator T(Neotales.Resilience.Outcome<T>! outcome) -> T
+static Neotales.Resilience.Outcome<T>.Rejected(object? reason = null) -> Neotales.Resilience.Outcome<T>!
+static Neotales.Resilience.Outcome<T>.Success(T value) -> Neotales.Resilience.Outcome<T>!
+static Neotales.Resilience.Outcome<T>.TimedOut() -> Neotales.Resilience.Outcome<T>!
+static Neotales.Resilience.ResilienceEvent.operator !=(Neotales.Resilience.ResilienceEvent left, Neotales.Resilience.ResilienceEvent right) -> bool
+static Neotales.Resilience.ResilienceEvent.operator ==(Neotales.Resilience.ResilienceEvent left, Neotales.Resilience.ResilienceEvent right) -> bool
+static Neotales.Resilience.ResiliencePipeline.Default.get -> Neotales.Resilience.ResiliencePipeline!
+static Neotales.Resilience.ResultOutcomeClassifier.Classify<T>(T value, Neotales.Resilience.ResilienceContext! context) -> Neotales.Resilience.OutcomeClassification
+virtual Neotales.Resilience.ExceptionClassifier.Invoke(System.Exception! exception, Neotales.Resilience.ResilienceContext! context) -> bool
+virtual Neotales.Resilience.OutcomeClassifier<T>.Invoke(T value, Neotales.Resilience.ResilienceContext! context) -> Neotales.Resilience.OutcomeClassification

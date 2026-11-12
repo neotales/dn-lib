@@ -1,0 +1,82 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The HttpClient integration. Everything the repository supplies comes from
+    eng: the framework through $(Fx), the package metadata, the analyzers, MinVer
+    scoped to this group, and the pack gate. This file states only what is
+    specific to this package.
+  -->
+
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Identity">
+    <!--
+      eng/Pack.props supplies the licence, the readme, the icon, the changelog,
+      the symbols, the source link and the package validation. Two fields cannot
+      be shared, and pack-check reads both off the artifact.
+    -->
+    <Description>The HttpClient integration for the Neotales resilience pipeline: an outcome classifier that reads an HTTP response, a Retry-After bounded by a maximum, and a client that retries a request through a named policy and refuses to retry one that is not safe to repeat.
+
+The default transient set is 408, 429 and every 5xx. A request is retried when its method is idempotent, when it carries an Idempotency-Key, or when the caller opts in, and a request with a body is never replayed without one of those.
+
+It is not a replacement for IHttpClientFactory, it is not a delegating handler on its own, and it does not retry a request it cannot rebuild. The dependency injection and hosting registrations are a separate package, and what is implemented against an external specification is recorded in the compatibility table linked from the readme.</Description>
+    <PackageTags>retry resilience http httpclient resilience-policy circuit-breaker idempotency retry-after dotnet dotnet-http</PackageTags>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <!--
+      The framework is $(Fx), which eng/Directory.Build.props declares once for
+      the repository, and the namespace is the group's second namespace rather
+      than the assembly name, because it is the HTTP half of one surface and a
+      consumer that already has the core package refers to the pair together.
+    -->
+    <TargetFramework>$(Fx)</TargetFramework>
+    <RootNamespace>Neotales.Resilience.Http</RootNamespace>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Group">
+    <!--
+      Stated rather than derived, and this is the one property in this file that a
+      reader will want to check.
+
+      eng/Directory.Build.targets derives PackGroup from the folder, reading
+      <area>/<group>/<Package>/src and taking the middle segment. This group is
+      `retry` in the manifest, and it lives at retry/resilience/..., so the derivation
+      produces `resilience` — a group no manifest owns. That matters in two places
+      and both are silent when it is wrong: the generated eng/groups/retry.props is
+      selected *by* the derived value, so it would never be imported and MinVer would
+      keep the repository wide `^v` filter, meaning a `retry-v1.0.0` tag would move
+      every package's version rather than this group's; and the pack gate would report
+      the group as `resilience` in its own summary.
+
+      The fix is here rather than in eng because eng's convention is right for the
+      other thirteen groups, where the folder and the group id agree, and changing
+      shared build policy to accommodate one area is not a change to slip in beside a
+      migration. If the group is ever renamed to `resilience`, or the folder to
+      `retry/retry`, this property can be deleted and the derivation takes over.
+
+      eng/groups/retry.props then imports and re-states the same value, which is
+      harmless: it is the same property with the same value, and it is what scopes
+      MinVer to this group's tag.
+    -->
+    <PackGroup>retry</PackGroup>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!--
+      Same group, so a project reference: the packages release together, and a
+      consumer who installs this one gets the core policy at the version it was
+      released with rather than the newest one.
+    -->
+    <ProjectReference Include="../../Resilience.Core/src/Neotales.Resilience.Core.csproj" />
+  </ItemGroup>
+
+  <!--
+    There is deliberately no InternalsVisibleTo here: the classifier's transient
+    set is private and the tests exercise it through Classify, so nothing in
+    this test project needs the inside of the assembly.
+  -->
+
+</Project>

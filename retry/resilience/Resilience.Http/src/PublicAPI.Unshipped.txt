@@ -1,0 +1,16 @@
+#nullable enable
+Neotales.Resilience.Http.AssemblyMarker
+Neotales.Resilience.Http.HttpOutcomeClassifier
+Neotales.Resilience.Http.HttpOutcomeClassifier.Classify(System.Net.Http.HttpResponseMessage! response, Neotales.Resilience.ResilienceContext! context) -> Neotales.Resilience.OutcomeClassification
+Neotales.Resilience.Http.HttpOutcomeClassifier.GetRetryAfter(System.Net.Http.HttpResponseMessage! response, System.DateTimeOffset now) -> System.TimeSpan?
+Neotales.Resilience.Http.HttpOutcomeClassifier.HttpOutcomeClassifier(Neotales.Resilience.Http.HttpOutcomeClassifierOptions? options = null) -> void
+Neotales.Resilience.Http.HttpOutcomeClassifierOptions
+Neotales.Resilience.Http.HttpOutcomeClassifierOptions.HttpOutcomeClassifierOptions() -> void
+Neotales.Resilience.Http.HttpOutcomeClassifierOptions.IsTransient.get -> System.Func<System.Net.Http.HttpResponseMessage!, bool>?
+Neotales.Resilience.Http.HttpOutcomeClassifierOptions.IsTransient.init -> void
+Neotales.Resilience.Http.HttpOutcomeClassifierOptions.MaxRetryAfter.get -> System.TimeSpan
+Neotales.Resilience.Http.HttpOutcomeClassifierOptions.MaxRetryAfter.init -> void
+Neotales.Resilience.Http.ResilienceHttpClient
+Neotales.Resilience.Http.ResilienceHttpClient.ResilienceHttpClient(System.Net.Http.HttpMessageInvoker! client, Neotales.Resilience.RetryExecutor! retry, Neotales.Resilience.Http.HttpOutcomeClassifier? classifier = null, System.Func<System.Net.Http.HttpRequestMessage!, Neotales.Resilience.RetryExecutor!>? retrySelector = null) -> void
+Neotales.Resilience.Http.ResilienceHttpClient.SendAsync(System.Func<System.Net.Http.HttpRequestMessage!>! requestFactory, bool allowUnsafeRetries = false, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<System.Net.Http.HttpResponseMessage!>
+static Neotales.Resilience.Http.ResilienceHttpClient.IsIdempotent(System.Net.Http.HttpMethod! method) -> bool

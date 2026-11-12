@@ -1,0 +1,80 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The test project for Neotales.Resilience.Core. eng/Test.props supplies the
+    xunit v3 packages, the Microsoft.Testing.Platform runner, the global using,
+    the xunit.runner.json copy and the guarantee that this project is never
+    packed, so a test dependency can never reach a consumer.
+
+    This file states the framework through $(Fx), like every other project in the
+    repository, and the two things that are true of a test project rather than of
+    a library.
+  -->
+
+  <PropertyGroup>
+    <IsTestProject>true</IsTestProject>
+    <TargetFramework>$(Fx)</TargetFramework>
+    <!--
+      The namespace the folder implies. The library under test is
+      Neotales.Resilience.Core in the namespace Neotales.Resilience, and the test
+      namespace carries the assembly name so the two do not collide: a test
+      namespace of Neotales.Resilience.Tests reads as a namespace nothing can be
+      resolved from.
+    -->
+    <RootNamespace>Neotales.Resilience.Core.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Analyzer exceptions, with the reason for each">
+    <!--
+      Three rules do not apply to a test project, and the repository's own tool
+      project takes the same exceptions for the same reasons: eng/tools/DotLib
+      states them in full. None of them turns off a documentation requirement for
+      a shipped surface; they are naming and documentation rules whose premise is
+      a reader who cannot see the implementation, and a test method has no such
+      reader.
+
+      CS1591: documentation generation is switched on so IDE0005 reports an
+      unnecessary using, and switching it on is what turns CS1591 on for every
+      test method. A test method's name is its documentation, and a comment that
+      restates Bulkhead_rejects_when_concurrency_and_queue_are_full adds nothing
+      a reader does not already have. The test project is never packed, so there
+      is no public surface here for a consumer to read.
+
+      CA1707: xunit's convention is a test method name written as a sentence, with
+      underscores. Renaming them to PascalCase satisfies the rule and makes the
+      test output harder to read, which is the one thing a test name is for.
+
+      CA2007: the library deliberately uses ConfigureAwait(false) on every
+      awaited call, and these tests await library calls rather than their own, so
+      the calls the rule can see are ones the tests do not control. The
+      alternative is configuring a continuation that already has a
+      configuration, which changes the test rather than the finding.
+
+      If this ever stops being true, the fix is to document the members and
+      rename them, not to widen these three.
+    -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591;CA1707;CA2007</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!--
+      A project reference, not a package reference: the tests run against the
+      source in this repository, and the dependency rule allows it because the
+      test project is not packed.
+    -->
+    <ProjectReference Include="../src/Neotales.Resilience.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!--
+      The container tests start a real PostgreSQL and a real Redis in a
+      container, so the version under test is the version the image pins rather
+      than the version that happened to be on the machine. A missing Docker socket
+      fails explicitly; when it exists, Testcontainers starts the fixture and reports
+      any driver failure rather than silently skipping.
+    -->
+    <PackageReference Include="Testcontainers.PostgreSql" />
+  </ItemGroup>
+
+</Project>
