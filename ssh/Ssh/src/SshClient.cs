@@ -34,12 +34,55 @@ namespace Neotales.Ssh
         /// <exception cref="FormatException">The pin or a peer packet is invalid.</exception>
         /// <exception cref="CryptographicException">The host key does not match the pin, or its signature is invalid.</exception>
         /// <exception cref="NotSupportedException">The peer has no shared algorithm, or the user key is not Ed25519.</exception>
-        public static async Task<bool> AuthenticateAsync(
+        public static Task<bool> AuthenticateAsync(
             Stream stream,
             string pinnedHostKey,
             string userName,
             string privateKey,
             CancellationToken cancellationToken = default)
+        {
+            return ConnectAsync(stream, pinnedHostKey, userName, privateKey, null, cancellationToken);
+        }
+
+        /// <summary>Authenticates and exchanges bytes on one windowed session channel.</summary>
+        /// <param name="stream">A connected duplex stream, owned and closed by the caller.</param>
+        /// <param name="pinnedHostKey">The server Ed25519 public key. This is not a <c>known_hosts</c> file.</param>
+        /// <param name="userName">The user name covered by the authentication signature.</param>
+        /// <param name="privateKey">An Ed25519 private key in a format this library can already sign with.</param>
+        /// <param name="session">
+        /// Called once after the shell request is accepted. Read and write go through the RFC 4254 window.
+        /// This does not start a process and does not open a forwarded TCP channel.
+        /// </param>
+        /// <param name="cancellationToken">Cancels the handshake, the channel, and the callback.</param>
+        /// <returns><see langword="true"/> after the callback returns; <see langword="false"/> if userauth is rejected.</returns>
+        /// <remarks>
+        /// Call once, with no concurrent use of <paramref name="stream"/>. Both directions share one channel
+        /// window: a sender blocks when the peer window is exhausted, and a window adjust is sent only
+        /// after the receiver consumes bytes. A missing or mismatched host pin fails before userauth.
+        /// </remarks>
+        /// <exception cref="ArgumentException">The pin, user name, or private key is empty.</exception>
+        /// <exception cref="FormatException">The pin or a peer packet is invalid.</exception>
+        /// <exception cref="CryptographicException">The host key does not match the pin, or its signature is invalid.</exception>
+        /// <exception cref="NotSupportedException">The peer has no shared algorithm, or the user key is not Ed25519.</exception>
+        public static Task<bool> ExchangeSessionAsync(
+            Stream stream,
+            string pinnedHostKey,
+            string userName,
+            string privateKey,
+            Func<SshShellSession, CancellationToken, Task> session,
+            CancellationToken cancellationToken = default)
+        {
+            ArgumentNullException.ThrowIfNull(session);
+            return ConnectAsync(stream, pinnedHostKey, userName, privateKey, session, cancellationToken);
+        }
+
+        private static async Task<bool> ConnectAsync(
+            Stream stream,
+            string pinnedHostKey,
+            string userName,
+            string privateKey,
+            Func<SshShellSession, CancellationToken, Task>? session,
+            CancellationToken cancellationToken)
         {
             ArgumentNullException.ThrowIfNull(stream);
             ArgumentException.ThrowIfNullOrWhiteSpace(pinnedHostKey);
@@ -126,12 +169,35 @@ namespace Neotales.Ssh
                 if (accepted.ReadByte() != 6 || accepted.ReadString() != "ssh-userauth" || !accepted.Remaining.IsEmpty)
                     throw new FormatException("SSH service accept is invalid.");
 
-                return await AuthenticateKeyAsync(
+                var authenticated = await AuthenticateKeyAsync(
                     transport,
                     identity,
                     userName,
                     hash,
                     cancellationToken).ConfigureAwait(false);
+                if (!authenticated || session is null)
+                    return authenticated;
+
+                var channel = await SshChannelMux.OpenAsync(transport, 1 << 20, cancellationToken)
+                    .ConfigureAwait(false);
+                try
+                {
+                    await transport.WriteAsync(
+                        SshBinaryWriter.Concat(
+                            [98],
+                            SshBinaryWriter.UInt32(channel.PeerChannel),
+                            SshBinaryWriter.String("shell"),
+                            [1]),
+                        cancellationToken).ConfigureAwait(false);
+                    _ = await ReadExpectedAsync(transport, 99, cancellationToken).ConfigureAwait(false);
+                    channel.Start(cancellationToken);
+                    await session(new SshShellSession(channel), cancellationToken).ConfigureAwait(false);
+                    return true;
+                }
+                finally
+                {
+                    channel.Dispose();
+                }
             }
             finally
             {

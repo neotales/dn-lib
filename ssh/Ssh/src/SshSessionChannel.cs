@@ -95,11 +95,9 @@ namespace Neotales.Ssh
 
         private readonly TaskCompletionSource<bool> shellAccepted = new(TaskCreationOptions.RunContinuationsAsynchronously);
         private readonly SemaphoreSlim writeLock = new(1, 1);
-        private readonly object windowGate = new();
         private readonly SshShellSession session;
-        private TaskCompletionSource windowReady = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        private SshChannelWindow? window;
         private uint peerChannel;
-        private uint peerWindow;
         private uint peerMaxPacket;
         private bool open;
         private bool shellStarted;
@@ -170,7 +168,15 @@ namespace Neotales.Ssh
             if (!await this.incoming.Reader.WaitToReadAsync(cancellationToken).ConfigureAwait(false))
                 return null;
 
-            return await this.incoming.Reader.ReadAsync(cancellationToken).ConfigureAwait(false);
+            var data = await this.incoming.Reader.ReadAsync(cancellationToken).ConfigureAwait(false);
+            if (this.window is not null && data.Length > 0)
+            {
+                await this.WritePacketAsync(
+                    this.window.Consume(this.peerChannel, data.Length),
+                    cancellationToken).ConfigureAwait(false);
+            }
+
+            return data;
         }
 
         /// <summary>Writes shell output as channel data.</summary>
@@ -182,14 +188,14 @@ namespace Neotales.Ssh
             var offset = 0;
             while (offset < data.Length)
             {
-                var count = Math.Min(data.Length - offset, this.ChunkSize());
-                await this.ReserveWindowAsync(count, cancellationToken).ConfigureAwait(false);
+                var wanted = Math.Min(data.Length - offset, this.ChunkSize());
+                var granted = await this.window!.ReserveAsync(wanted, cancellationToken).ConfigureAwait(false);
                 await this.WritePacketAsync(
                     SshBinaryWriter.Concat(
                         [94],
-                        SshBinaryWriter.ChannelData(this.peerChannel, data.Span.Slice(offset, count))),
+                        SshBinaryWriter.ChannelData(this.peerChannel, data.Span.Slice(offset, granted))),
                     cancellationToken).ConfigureAwait(false);
-                offset += count;
+                offset += granted;
             }
 
             await this.FlushAsync(cancellationToken).ConfigureAwait(false);
@@ -350,7 +356,7 @@ namespace Neotales.Ssh
 
             this.open = true;
             this.peerChannel = sender;
-            this.peerWindow = window;
+            this.window = new SshChannelWindow(1 << 20, window);
             this.peerMaxPacket = maxPacket;
             return SshBinaryWriter.Concat(
                 [91],
@@ -370,7 +376,7 @@ namespace Neotales.Ssh
             if (!reader.Remaining.IsEmpty)
                 throw new FormatException("SSH channel data has trailing data.");
 
-            await this.WritePacketAsync(this.WindowAdjust((uint)data.Length), cancellationToken).ConfigureAwait(false);
+            this.window!.Receive(data.Length);
             await this.incoming.Writer.WriteAsync(data, cancellationToken).ConfigureAwait(false);
         }
 
@@ -381,7 +387,10 @@ namespace Neotales.Ssh
             _ = reader.ReadUInt32();
             _ = reader.ReadUInt32();
             var data = reader.ReadStringBytes();
-            await this.WritePacketAsync(this.WindowAdjust((uint)data.Length), cancellationToken).ConfigureAwait(false);
+            this.window!.Receive(data.Length);
+            await this.WritePacketAsync(
+                this.window.Consume(this.peerChannel, data.Length),
+                cancellationToken).ConfigureAwait(false);
         }
 
         private void AdjustPeerWindow(byte[] payload)
@@ -390,13 +399,7 @@ namespace Neotales.Ssh
             if (reader.ReadByte() != 93 || reader.ReadUInt32() != 0)
                 throw new FormatException("SSH window adjustment is for an unknown channel.");
 
-            var added = reader.ReadUInt32();
-            lock (this.windowGate)
-            {
-                var sum = (ulong)this.peerWindow + added;
-                this.peerWindow = sum > uint.MaxValue ? uint.MaxValue : (uint)sum;
-                this.windowReady.TrySetResult();
-            }
+            this.window!.AddPeer(reader.ReadUInt32());
         }
 
         private async Task RefuseGlobalAsync(byte[] payload, CancellationToken cancellationToken)
@@ -430,44 +433,10 @@ namespace Neotales.Ssh
             await this.FlushAsync(cancellationToken).ConfigureAwait(false);
         }
 
-        private byte[] WindowAdjust(uint bytes)
-        {
-            return SshBinaryWriter.Concat(
-                [93],
-                SshBinaryWriter.UInt32(this.peerChannel),
-                SshBinaryWriter.UInt32(bytes));
-        }
-
         private int ChunkSize()
         {
             var limit = this.peerMaxPacket > 64 ? (int)Math.Min(this.peerMaxPacket - 64, 16384) : 16;
             return Math.Max(1, limit);
-        }
-
-        private async Task ReserveWindowAsync(int count, CancellationToken cancellationToken)
-        {
-            while (true)
-            {
-                Task wait;
-                lock (this.windowGate)
-                {
-                    if (this.peerWindow >= (uint)count)
-                    {
-                        this.peerWindow -= (uint)count;
-                        return;
-                    }
-
-                    if (this.windowReady.Task.IsCompleted)
-                    {
-                        this.windowReady = new TaskCompletionSource(
-                            TaskCreationOptions.RunContinuationsAsynchronously);
-                    }
-
-                    wait = this.windowReady.Task;
-                }
-
-                await wait.WaitAsync(cancellationToken).ConfigureAwait(false);
-            }
         }
 
         private async Task WritePacketAsync(byte[] packet, CancellationToken cancellationToken)

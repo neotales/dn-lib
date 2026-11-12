@@ -3,7 +3,8 @@ namespace Neotales.Ssh
     /// <summary>The byte pipe for one accepted SSH shell. It is not a process.</summary>
     public sealed class SshShellSession
     {
-        private readonly SshShellServer server;
+        private readonly Func<CancellationToken, Task<byte[]?>> read;
+        private readonly Func<ReadOnlyMemory<byte>, CancellationToken, Task> write;
         private SshTerminalOptions? terminal;
 
         /// <summary>Gets the PTY recorded from pty-req, including later window-change updates.</summary>
@@ -15,7 +16,7 @@ namespace Neotales.Ssh
         /// <returns>The next chunk, or null when the client sends EOF or closes.</returns>
         public Task<byte[]?> ReadAsync(CancellationToken cancellationToken = default)
         {
-            return this.server.ReadAsync(cancellationToken);
+            return this.read(cancellationToken);
         }
 
         /// <summary>Writes bytes to the client. They are not executed on this machine.</summary>
@@ -24,14 +25,29 @@ namespace Neotales.Ssh
         /// <returns>A task that completes after the bytes are written.</returns>
         public Task WriteAsync(ReadOnlyMemory<byte> data, CancellationToken cancellationToken = default)
         {
-            return this.server.WriteDataAsync(data, cancellationToken);
+            return this.write(data, cancellationToken);
         }
 
         /// <summary>Initializes a new instance of the <see cref="SshShellSession"/> class.</summary>
         /// <param name="server">The channel that owns the transport.</param>
         internal SshShellSession(SshShellServer server)
+            : this(server.ReadAsync, server.WriteDataAsync)
         {
-            this.server = server;
+        }
+
+        /// <summary>Initializes a new instance of the <see cref="SshShellSession"/> class.</summary>
+        /// <param name="channel">The windowed channel both directions share.</param>
+        internal SshShellSession(SshChannelMux channel)
+            : this(channel.ReadAsync, channel.WriteAsync)
+        {
+        }
+
+        private SshShellSession(
+            Func<CancellationToken, Task<byte[]?>> read,
+            Func<ReadOnlyMemory<byte>, CancellationToken, Task> write)
+        {
+            this.read = read;
+            this.write = write;
         }
 
         /// <summary>Replaces the recorded terminal after pty-req or window-change.</summary>

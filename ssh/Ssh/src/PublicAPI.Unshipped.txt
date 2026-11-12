@@ -1,6 +1,7 @@
 #nullable enable
 Neotales.Ssh.SshClient
 static Neotales.Ssh.SshClient.AuthenticateAsync(System.IO.Stream! stream, string! pinnedHostKey, string! userName, string! privateKey, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
+static Neotales.Ssh.SshClient.ExchangeSessionAsync(System.IO.Stream! stream, string! pinnedHostKey, string! userName, string! privateKey, System.Func<Neotales.Ssh.SshShellSession!, System.Threading.CancellationToken, System.Threading.Tasks.Task!>! session, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
 Neotales.Ssh.SshServer
 Neotales.Ssh.SshShellSession
 Neotales.Ssh.SshShellSession.ReadAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<byte[]?>!
