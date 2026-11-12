@@ -9,6 +9,25 @@ namespace Neotales.Crypto
     /// An implementation of Salsa20, a stream cipher proposed by Daniel J. Bernstein available for
     /// use in the public domain.
     /// </summary>
+    /// <remarks>
+    /// <para>
+    /// <b>Compatibility:</b> releases before the keystream-index fix restarted the
+    /// keystream at the start of the current 64 byte block on every
+    /// <c>TransformBlock</c> call. A message transformed in more than one call where
+    /// any call ended mid-block therefore used repeated keystream and produced
+    /// different output from this release. A single call for the whole message, or a
+    /// call sequence whose lengths keep the stream on a 64 byte boundary, is
+    /// unchanged. To read existing ciphertext, reproduce the original call boundaries
+    /// and apply the old per-call reset; the boundaries are required because the old
+    /// output cannot be recovered from the ciphertext alone. This type does not
+    /// restore the unsafe reuse for new encryption. Re-encrypt new data with a fresh
+    /// nonce.
+    /// </para>
+    /// <para>
+    /// A transform whose block counter cannot satisfy a request throws
+    /// <see cref="CryptographicException"/> before it writes to the destination.
+    /// </para>
+    /// </remarks>
     public sealed class Salsa20 : SymmetricAlgorithm
     {
         private KeySizes[]? legalBlockSizes;
@@ -265,6 +284,7 @@ namespace Neotales.Crypto
             public int TransformBlock(byte[] inputBuffer, int inputOffset, int inputCount, byte[] outputBuffer, int outputOffset)
             {
                 this.CheckDisposed();
+                this.EnsureCapacity(inputCount);
 
                 int bytesTransformed = 0;
 
@@ -400,6 +420,36 @@ namespace Neotales.Crypto
                 state[9] = 0;
 
                 return state;
+            }
+
+            private void EnsureCapacity(int count)
+            {
+                if (count <= 0)
+                {
+                    return;
+                }
+
+                UInt128 buffered = (UInt128)(uint)this.bytesRemaining;
+                UInt128 blocks = this.counterExhausted ? UInt128.Zero : this.GetRemainingBlocks();
+                UInt128 neededBlocks = (UInt128)(((long)count + 63) / 64);
+
+                if (blocks >= neededBlocks)
+                {
+                    return;
+                }
+
+                buffered += blocks * 64;
+                if (buffered < (UInt128)(uint)count)
+                {
+                    throw new CryptographicException(
+                        "Salsa20 cannot reuse a nonce after the block counter is exhausted.");
+                }
+            }
+
+            private UInt128 GetRemainingBlocks()
+            {
+                var counter = ((UInt128)this.state[9] << 32) | this.state[8];
+                return ((UInt128)ulong.MaxValue - counter) + 1;
             }
 
             private void CheckDisposed()

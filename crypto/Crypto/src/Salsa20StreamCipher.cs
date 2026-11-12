@@ -43,12 +43,16 @@ namespace Neotales.Crypto
         /// </remarks>
         /// <exception cref="ObjectDisposedException">The instance is disposed.</exception>
         /// <exception cref="CryptographicException">
-        /// The 64-bit block counter has wrapped, so continuing would repeat a keystream
-        /// under the same nonce.
+        /// The request would consume more bytes than the remaining 64-bit block counter
+        /// can produce. The exception is thrown before <paramref name="data"/> is
+        /// modified; satisfying the request would repeat a keystream under the same
+        /// nonce.
         /// </exception>
         public void Transform(Span<byte> data)
         {
             ObjectDisposedException.ThrowIf(this.disposed, this);
+            this.EnsureCapacity(data.Length);
+
             foreach (ref var value in data)
             {
                 if (this.blockOffset == this.block.Length)
@@ -104,6 +108,36 @@ namespace Neotales.Crypto
             this.state[7] = BinaryPrimitives.ReadUInt32LittleEndian(nonce[4..]);
             this.state[8] = (uint)initialCounter;
             this.state[9] = (uint)(initialCounter >> 32);
+        }
+
+        private void EnsureCapacity(int count)
+        {
+            if (count <= 0)
+            {
+                return;
+            }
+
+            UInt128 buffered = (UInt128)(uint)(this.block.Length - this.blockOffset);
+            UInt128 blocks = this.exhausted ? UInt128.Zero : this.GetRemainingBlocks();
+            UInt128 neededBlocks = (UInt128)(((long)count + 63) / 64);
+
+            if (blocks >= neededBlocks)
+            {
+                return;
+            }
+
+            buffered += blocks * 64;
+            if (buffered < (UInt128)(uint)count)
+            {
+                throw new CryptographicException(
+                    "Salsa20 cannot reuse a nonce after the block counter is exhausted.");
+            }
+        }
+
+        private UInt128 GetRemainingBlocks()
+        {
+            var counter = ((UInt128)this.state[9] << 32) | this.state[8];
+            return ((UInt128)ulong.MaxValue - counter) + 1;
         }
 
         private void GenerateBlock()

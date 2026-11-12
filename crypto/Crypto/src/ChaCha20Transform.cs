@@ -154,9 +154,15 @@ namespace Neotales.Crypto
         /// continues where the first stopped, and a call of zero bytes is harmless.
         /// </remarks>
         /// <exception cref="ObjectDisposedException">The transform is disposed.</exception>
+        /// <exception cref="CryptographicException">
+        /// The request would consume more bytes than the remaining block counter can
+        /// produce. The exception is thrown before <paramref name="outputBuffer"/> is
+        /// modified.
+        /// </exception>
         public int TransformBlock(byte[] inputBuffer, int inputOffset, int inputCount, byte[] outputBuffer, int outputOffset)
         {
             this.CheckDisposed();
+            this.EnsureCapacity(inputCount);
 
             int bytesTransformed = 0;
 
@@ -515,6 +521,52 @@ namespace Neotales.Crypto
                 throw new ArgumentException(
                     "ChaCha20 requires an 8, 12 or 16 byte nonce.",
                     nameof(iv));
+            }
+        }
+
+        private void EnsureCapacity(int count)
+        {
+            if (count <= 0)
+            {
+                return;
+            }
+
+            UInt128 buffered = (UInt128)(uint)this.bytesRemaining;
+            UInt128 blocks = this.counterExhausted ? UInt128.Zero : this.GetRemainingBlocks();
+            UInt128 neededBlocks = (UInt128)(((long)count + 63) / 64);
+
+            if (blocks >= neededBlocks)
+            {
+                return;
+            }
+
+            buffered += blocks * 64;
+            if (buffered < (UInt128)(uint)count)
+            {
+                throw new CryptographicException(
+                    "ChaCha20 cannot reuse a nonce after the block counter is exhausted.");
+            }
+        }
+
+        private UInt128 GetRemainingBlocks()
+        {
+            switch (this.counterWords)
+            {
+                case 1:
+                    return ((UInt128)uint.MaxValue - this.state[12]) + 1;
+                case 2:
+                    var counter64 = ((UInt128)this.state[13] << 32) | this.state[12];
+                    return ((UInt128)ulong.MaxValue - counter64) + 1;
+                case 4:
+                    var counter128 = ((UInt128)this.state[15] << 96)
+                        | ((UInt128)this.state[14] << 64)
+                        | ((UInt128)this.state[13] << 32)
+                        | this.state[12];
+                    return counter128 == 0
+                        ? UInt128.MaxValue
+                        : (UInt128.MaxValue - counter128) + 1;
+                default:
+                    return UInt128.Zero;
             }
         }
 

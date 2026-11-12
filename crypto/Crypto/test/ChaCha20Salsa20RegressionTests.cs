@@ -276,6 +276,95 @@ namespace Neotales.Crypto.Tests
         }
 
         [Fact]
+        public void ChaCha20_Transform_Rejects_Exhausted_Request_Before_Writing()
+        {
+            using var chacha = ChaCha20.Create();
+            var transform = (ChaCha20Transform)chacha.CreateEncryptor(new byte[32], new byte[12]);
+            var state = GetState(transform, typeof(ChaCha20Transform));
+            state[12] = uint.MaxValue;
+
+            var output = new byte[65];
+            Array.Fill(output, (byte)0xA5);
+
+            Assert.Throws<CryptographicException>(
+                () => transform.TransformBlock(new byte[65], 0, 65, output, 0));
+            Assert.All(output, value => Assert.Equal((byte)0xA5, value));
+
+            transform.TransformBlock(new byte[64], 0, 64, new byte[64], 0);
+
+            var lastByte = new byte[] { 0x5A };
+            Assert.Throws<CryptographicException>(
+                () => transform.TransformBlock(new byte[1], 0, 1, lastByte, 0));
+            Assert.Equal((byte)0x5A, lastByte[0]);
+        }
+
+        [Fact]
+        public void Salsa20_Transform_Rejects_Exhausted_Request_Before_Writing()
+        {
+            using var salsa = Salsa20.Create();
+            var transform = salsa.CreateEncryptor(new byte[32], new byte[8]);
+            var state = GetState(transform, transform.GetType());
+            state[8] = uint.MaxValue;
+            state[9] = uint.MaxValue;
+
+            var output = new byte[65];
+            Array.Fill(output, (byte)0xA5);
+
+            Assert.Throws<CryptographicException>(
+                () => transform.TransformBlock(new byte[65], 0, 65, output, 0));
+            Assert.All(output, value => Assert.Equal((byte)0xA5, value));
+
+            transform.TransformBlock(new byte[64], 0, 64, new byte[64], 0);
+
+            var lastByte = new byte[] { 0x5A };
+            Assert.Throws<CryptographicException>(
+                () => transform.TransformBlock(new byte[1], 0, 1, lastByte, 0));
+            Assert.Equal((byte)0x5A, lastByte[0]);
+        }
+
+        [Fact]
+        public void ChaCha20StreamCipher_Rejects_Exhausted_Request_Before_Writing()
+        {
+            using var cipher = new ChaCha20StreamCipher(
+                new byte[32],
+                new byte[12],
+                initialCounter: uint.MaxValue);
+
+            var output = new byte[65];
+            Array.Fill(output, (byte)0xA5);
+
+            Assert.Throws<CryptographicException>(() => cipher.Transform(output));
+            Assert.All(output, value => Assert.Equal((byte)0xA5, value));
+
+            cipher.Transform(new byte[64]);
+
+            var lastByte = new byte[] { 0x5A };
+            Assert.Throws<CryptographicException>(() => cipher.Transform(lastByte));
+            Assert.Equal((byte)0x5A, lastByte[0]);
+        }
+
+        [Fact]
+        public void Salsa20StreamCipher_Rejects_Exhausted_Request_Before_Writing()
+        {
+            using var cipher = new Salsa20StreamCipher(
+                new byte[32],
+                new byte[8],
+                initialCounter: ulong.MaxValue);
+
+            var output = new byte[65];
+            Array.Fill(output, (byte)0xA5);
+
+            Assert.Throws<CryptographicException>(() => cipher.Transform(output));
+            Assert.All(output, value => Assert.Equal((byte)0xA5, value));
+
+            cipher.Transform(new byte[64]);
+
+            var lastByte = new byte[] { 0x5A };
+            Assert.Throws<CryptographicException>(() => cipher.Transform(lastByte));
+            Assert.Equal((byte)0x5A, lastByte[0]);
+        }
+
+        [Fact]
         public void ChaCha20_Legacy_Transform_Matches_Stream_Cipher()
         {
             var key = new byte[32];
@@ -334,6 +423,13 @@ namespace Neotales.Crypto.Tests
             var field = type.GetField("bitSet", BindingFlags.NonPublic | BindingFlags.Instance);
             Assert.NotNull(field);
             return (byte[])field.GetValue(transform)!;
+        }
+
+        private static uint[] GetState(object transform, Type type)
+        {
+            var field = type.GetField("state", BindingFlags.NonPublic | BindingFlags.Instance);
+            Assert.NotNull(field);
+            return (uint[])field.GetValue(transform)!;
         }
 
         private static void InvokeDispose(object transform, Type type, bool disposing)

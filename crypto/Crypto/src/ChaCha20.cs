@@ -22,6 +22,23 @@ namespace Neotales.Crypto
     /// counter lives: <see cref="Counter"/> starts the keystream at a non zero block,
     /// which a format that partitions a message across several ChaCha20 streams needs.
     /// </para>
+    /// <para>
+    /// <b>Compatibility:</b> releases before the keystream-index fix restarted the
+    /// keystream at the start of the current 64 byte block on every
+    /// <c>TransformBlock</c> call. A message transformed in more than one call where
+    /// any call ended mid-block therefore used repeated keystream and produced
+    /// different output from this release. A single call for the whole message, or a
+    /// call sequence whose lengths keep the stream on a 64 byte boundary, is
+    /// unchanged. To read existing ciphertext, reproduce the original call boundaries
+    /// and apply the old per-call reset; the boundaries are required because the old
+    /// output cannot be recovered from the ciphertext alone. This type does not
+    /// restore the unsafe reuse for new encryption. Re-encrypt new data with a fresh
+    /// nonce.
+    /// </para>
+    /// <para>
+    /// A transform whose block counter cannot satisfy a request throws
+    /// <see cref="CryptographicException"/> before it writes to the destination.
+    /// </para>
     /// </remarks>
     public sealed class ChaCha20 : SymmetricAlgorithm
     {

@@ -117,6 +117,42 @@ inputs in a servicing release. Compatibility changes that alter successful
 cryptographic output require a documented migration path and a new major
 version when semantic-versioning policy requires it.
 
+## ChaCha20 and Salsa20 short-call output change
+
+The legacy `ChaCha20` and `Salsa20` transforms, and the `ChaCha20Csrng` and
+`Salsa20Csrng` wrappers, now continue the keystream at the correct offset across
+calls. Releases before this fix restarted the keystream at the beginning of the
+current 64-byte block on every call, so a short call reused keystream. That was
+unsafe and is not restored for new encryption.
+
+Affected call patterns:
+
+- `ChaCha20` or `Salsa20` used through `ICryptoTransform` for more than one
+  `TransformBlock` or `TransformFinalBlock` call, where any call ends mid-block.
+- `ChaCha20Csrng.GetBytes` or `Salsa20Csrng.GetBytes` called with a length that
+  is not a multiple of 64 bytes, or called after a previous call left a partial
+  block.
+
+Unaffected call patterns:
+
+- One transform call for the whole message.
+- A call sequence whose lengths keep the stream on 64-byte boundaries.
+- `ChaCha20StreamCipher` and `Salsa20StreamCipher`, which already advanced the
+  keystream correctly and did not change.
+
+Recovery of existing data requires the original call lengths, not just the
+ciphertext. Ciphertext and deterministic RNG output produced by the old code can
+be recovered by replaying the original sequence of call boundaries under the old
+per-call reset, for example with the old package version pinned for a migration
+tool. The boundaries are part of the effective keystream schedule, so they cannot
+be inferred from the output. Once recovered, re-encrypt or re-generate with the
+corrected code and a fresh key and nonce.
+
+The ChaCha20 and Salsa20 transforms, including the `*StreamCipher` types,
+preflight a request against the remaining block counter. If the request cannot be
+satisfied, the call throws `CryptographicException` before modifying the
+destination.
+
 ## Verifying it locally
 
 ```bash

@@ -45,9 +45,16 @@ namespace Neotales.Crypto
         /// Applies the ChaCha20 keystream to <paramref name="data"/>.
         /// </summary>
         /// <param name="data">The data to transform in place.</param>
+        /// <exception cref="ObjectDisposedException">The instance is disposed.</exception>
+        /// <exception cref="CryptographicException">
+        /// The request would consume more bytes than the remaining block counter can
+        /// produce. The exception is thrown before <paramref name="data"/> is modified.
+        /// </exception>
         public void Transform(Span<byte> data)
         {
             ObjectDisposedException.ThrowIf(this.disposed, this);
+            this.EnsureCapacity(data.Length);
+
             foreach (ref var value in data)
             {
                 if (this.blockOffset == this.block.Length)
@@ -136,6 +143,32 @@ namespace Neotales.Crypto
             {
                 this.state[index + 13] = BinaryPrimitives.ReadUInt32LittleEndian(
                     nonce.Slice(index * 4, 4));
+            }
+        }
+
+        private void EnsureCapacity(int count)
+        {
+            if (count <= 0)
+            {
+                return;
+            }
+
+            UInt128 buffered = (UInt128)(uint)(this.block.Length - this.blockOffset);
+            UInt128 blocks = this.exhausted
+                ? UInt128.Zero
+                : ((UInt128)uint.MaxValue - this.state[12]) + 1;
+            UInt128 neededBlocks = (UInt128)(((long)count + 63) / 64);
+
+            if (blocks >= neededBlocks)
+            {
+                return;
+            }
+
+            buffered += blocks * 64;
+            if (buffered < (UInt128)(uint)count)
+            {
+                throw new CryptographicException(
+                    "ChaCha20 cannot reuse a nonce after the block counter is exhausted.");
             }
         }
 

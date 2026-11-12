@@ -19,6 +19,15 @@ namespace Neotales.Crypto
     /// For real randomness use <see cref="Csrng"/>, which draws from the operating
     /// system.
     /// </para>
+    /// <para>
+    /// <b>Compatibility:</b> releases before the keystream-index fix restarted the
+    /// keystream on each <c>GetBytes</c> call that began with a partial 64 byte block.
+    /// Output from such a call sequence differs from this release. To recover existing
+    /// deterministic output, replay the original sequence of call lengths with the old
+    /// behavior; the call boundaries are required. New generators should use a fresh
+    /// key and nonce. A call whose length exceeds the remaining block counter throws
+    /// <see cref="CryptographicException"/> before modifying the array.
+    /// </para>
     /// </remarks>
     public class ChaCha20Csrng : Csrng
     {
