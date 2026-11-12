@@ -1,6 +1,11 @@
 #nullable enable
 Neotales.Ssh.SshServer
+Neotales.Ssh.SshShellSession
+Neotales.Ssh.SshShellSession.ReadAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<byte[]?>!
+Neotales.Ssh.SshShellSession.Terminal.get -> Neotales.Ssh.SshTerminalOptions?
+Neotales.Ssh.SshShellSession.WriteAsync(System.ReadOnlyMemory<byte> data, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 static Neotales.Ssh.SshServer.AuthenticatePublicKeyAsync(System.IO.Stream! stream, string! hostPrivateKey, string! authorizedPublicKey, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
+static Neotales.Ssh.SshServer.ServeShellAsync(System.IO.Stream! stream, string! hostPrivateKey, string! authorizedPublicKey, System.Func<Neotales.Ssh.SshShellSession!, System.Threading.CancellationToken, System.Threading.Tasks.Task!>! shell, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
 static Neotales.Ssh.SshServer.HandshakeAsync(System.IO.Stream! stream, string! hostPrivateKey, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 const Neotales.Ssh.SshAgentProtocol.DefaultMaxCommentBytes = 16384 -> int
 const Neotales.Ssh.SshAgentProtocol.DefaultMaxExtensionContentsBytes = 65536 -> int

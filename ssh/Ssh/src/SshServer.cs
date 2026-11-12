@@ -79,6 +79,58 @@ namespace Neotales.Ssh
                 cancellationToken).ConfigureAwait(false);
         }
 
+        /// <summary>Authenticates one Ed25519 key and runs one shell callback on a session channel.</summary>
+        /// <param name="stream">A connected duplex stream, owned and closed by the caller.</param>
+        /// <param name="hostPrivateKey">An Ed25519 private key in a format supported by the SSH key reader.</param>
+        /// <param name="authorizedPublicKey">
+        /// One <c>ssh-ed25519</c> public key line, or its bare base64 blob. Not a private key.
+        /// </param>
+        /// <param name="shell">
+        /// Called once after the shell request is accepted. Read and write bytes only; this does not
+        /// start a process or allocate a login. Return to close the session.
+        /// </param>
+        /// <param name="cancellationToken">Cancels the handshake, the channel, and the callback.</param>
+        /// <returns>
+        /// <see langword="true"/> after exit-status 0 has been written for the shell.
+        /// <see langword="false"/> when authentication fails or the peer closes before the shell starts.
+        /// </returns>
+        /// <remarks>
+        /// Call once, with no concurrent use of <paramref name="stream"/>. A PTY request is decoded with
+        /// <see cref="SshTerminalOptions"/>, and window-change updates that recorded size. Exec, subsystem,
+        /// direct-tcpip, forwarded-tcpip, and agent requests are refused. Other requests use the deny
+        /// policy, which is the default. A key-exchange failure throws; it does not return
+        /// <see langword="false"/>.
+        /// </remarks>
+        /// <exception cref="ArgumentException">The authorized key text is empty.</exception>
+        /// <exception cref="FormatException">The authorized key or a peer packet is invalid.</exception>
+        /// <exception cref="NotSupportedException">The host key or peer algorithms are unsupported.</exception>
+        /// <exception cref="CryptographicException">Key agreement or packet authentication fails.</exception>
+        public static async Task<bool> ServeShellAsync(
+            Stream stream,
+            string hostPrivateKey,
+            string authorizedPublicKey,
+            Func<SshShellSession, CancellationToken, Task> shell,
+            CancellationToken cancellationToken = default)
+        {
+            ArgumentNullException.ThrowIfNull(stream);
+            ArgumentNullException.ThrowIfNull(hostPrivateKey);
+            ArgumentNullException.ThrowIfNull(shell);
+            var authorized = SshUserAuth.ParseEd25519PublicKey(authorizedPublicKey);
+            using var session = await ConnectAsync(stream, hostPrivateKey, cancellationToken)
+                .ConfigureAwait(false);
+            if (!await SshUserAuth.CompleteAsync(
+                session.Transport,
+                authorized,
+                session.SessionId,
+                cancellationToken).ConfigureAwait(false))
+            {
+                return false;
+            }
+
+            return await SshShellServer.RunAsync(session.Transport, shell, cancellationToken)
+                .ConfigureAwait(false);
+        }
+
         private static async Task<ConnectedSession> ConnectAsync(
             Stream stream,
             string hostPrivateKey,
