@@ -1,0 +1,352 @@
+using System.Net.Sockets;
+using System.Security.Cryptography;
+
+using Neotales.Crypto;
+
+namespace Neotales.Ssh
+{
+    /// <summary>Connects one SSH client transport and authenticates with one Ed25519 key.</summary>
+    public static class SshClient
+    {
+        private const string Identification = "SSH-2.0-Neotales";
+        private const string Cipher = "chacha20-poly1305@openssh.com";
+        private const string HostAlgorithm = "ssh-ed25519";
+        private const string Kex = "curve25519-sha256";
+        private const string KexAlias = "curve25519-sha256@libssh.org";
+
+        /// <summary>Exchanges keys, checks the pinned host key, and authenticates.</summary>
+        /// <param name="stream">A connected duplex stream, owned and closed by the caller.</param>
+        /// <param name="pinnedHostKey">
+        /// The server Ed25519 public key, as an <c>ssh-ed25519</c> line or its bare base64 blob.
+        /// This is not a <c>known_hosts</c> file.
+        /// </param>
+        /// <param name="userName">The user name covered by the authentication signature.</param>
+        /// <param name="privateKey">An Ed25519 private key in a format this library can already sign with.</param>
+        /// <param name="cancellationToken">Cancels the handshake and authentication.</param>
+        /// <returns><see langword="true"/> after userauth success; <see langword="false"/> if the server rejects the user key.</returns>
+        /// <remarks>
+        /// Call once, with no concurrent use of <paramref name="stream"/>. A missing pin throws before any
+        /// byte is written. A presented host key that does not match the pin throws after the key
+        /// exchange reply and before any userauth packet, including the service request. No channel is
+        /// opened. A key-exchange failure throws; it is not a <see langword="false"/> result.
+        /// </remarks>
+        /// <exception cref="ArgumentException">The pin, user name, or private key is empty.</exception>
+        /// <exception cref="FormatException">The pin or a peer packet is invalid.</exception>
+        /// <exception cref="CryptographicException">The host key does not match the pin, or its signature is invalid.</exception>
+        /// <exception cref="NotSupportedException">The peer has no shared algorithm, or the user key is not Ed25519.</exception>
+        public static async Task<bool> AuthenticateAsync(
+            Stream stream,
+            string pinnedHostKey,
+            string userName,
+            string privateKey,
+            CancellationToken cancellationToken = default)
+        {
+            ArgumentNullException.ThrowIfNull(stream);
+            ArgumentException.ThrowIfNullOrWhiteSpace(pinnedHostKey);
+            ArgumentException.ThrowIfNullOrWhiteSpace(userName);
+            ArgumentException.ThrowIfNullOrWhiteSpace(privateKey);
+            var pinned = SshUserAuth.ParseEd25519PublicKey(pinnedHostKey);
+            using var identity = SshPrivateKey.Parse(privateKey);
+            if (identity.Algorithm != HostAlgorithm)
+                throw new NotSupportedException("The SSH client authenticates with an Ed25519 key.");
+
+            await stream.WriteAsync("SSH-2.0-Neotales\r\n"u8.ToArray(), cancellationToken).ConfigureAwait(false);
+            var serverIdentification = (await SshIdentification.ReadAsync(stream, cancellationToken)
+                .ConfigureAwait(false))[..^2];
+            using var transport = new SshPacketTransport(stream);
+            var clientInit = CreateInit();
+            await transport.WriteAsync(clientInit, cancellationToken).ConfigureAwait(false);
+            var serverInit = await transport.ReadAsync(cancellationToken).ConfigureAwait(false);
+            var strict = Negotiate(serverInit);
+            if (strict.DiscardGuess)
+                _ = await transport.ReadAsync(cancellationToken).ConfigureAwait(false);
+
+            var privateScalar = new byte[32];
+            var sharedSecret = new byte[32];
+            byte[]? sendKey = null;
+            byte[]? receiveKey = null;
+            try
+            {
+                KeyAgreement.GeneratePrivateKey(KeyAgreementAlgorithm.X25519, privateScalar);
+                var clientPublic = new byte[32];
+                KeyAgreement.DerivePublicKey(KeyAgreementAlgorithm.X25519, privateScalar, clientPublic);
+                await transport.WriteAsync(
+                    SshBinaryWriter.Concat([30], SshBinaryWriter.String(clientPublic)),
+                    cancellationToken).ConfigureAwait(false);
+                var reply = new SshBinaryReader(await transport.ReadAsync(cancellationToken).ConfigureAwait(false));
+                if (reply.ReadByte() != 31)
+                    throw new FormatException("Unexpected SSH key exchange reply.");
+
+                var hostKey = reply.ReadStringBytes();
+                var serverPublic = reply.ReadStringBytes();
+                var signature = reply.ReadStringBytes();
+                if (!reply.Remaining.IsEmpty)
+                    throw new FormatException("SSH key exchange reply has trailing data.");
+                if (serverPublic.Length != 32)
+                    throw new FormatException("SSH Curve25519 public key requires 32 bytes.");
+
+                // Fail closed before NEWKEYS, the service request, or any userauth packet.
+                RequirePinnedHostKey(hostKey, pinned);
+                if (!KeyAgreement.TryDeriveSharedSecret(
+                    KeyAgreementAlgorithm.X25519,
+                    privateScalar,
+                    serverPublic,
+                    sharedSecret))
+                {
+                    throw new CryptographicException("SSH Curve25519 shared secret is zero.");
+                }
+
+                var hash = SshKeyExchange.ComputeHash(
+                    Identification,
+                    serverIdentification,
+                    clientInit,
+                    serverInit,
+                    hostKey,
+                    clientPublic,
+                    serverPublic,
+                    sharedSecret);
+                if (!SignatureVerifies(signature, hash, hostKey))
+                    throw new CryptographicException("SSH host key signature is invalid.");
+
+                var newKeys = new SshBinaryReader(await ReadExpectedAsync(transport, 21, cancellationToken)
+                    .ConfigureAwait(false));
+                if (newKeys.ReadByte() != 21 || !newKeys.Remaining.IsEmpty)
+                    throw new FormatException("Unexpected SSH NEWKEYS.");
+
+                receiveKey = SshKeyExchange.DeriveKey(sharedSecret, hash, (byte)'D');
+                sendKey = SshKeyExchange.DeriveKey(sharedSecret, hash, (byte)'C');
+                transport.ActivateReceive(receiveKey, strict.ResetSequences);
+                await transport.WriteAsync([21], cancellationToken).ConfigureAwait(false);
+                transport.ActivateSend(sendKey, strict.ResetSequences);
+                await transport.WriteAsync(
+                    SshBinaryWriter.Concat([5], SshBinaryWriter.String("ssh-userauth")),
+                    cancellationToken).ConfigureAwait(false);
+                var accepted = new SshBinaryReader(await ReadExpectedAsync(transport, 6, cancellationToken)
+                    .ConfigureAwait(false));
+                if (accepted.ReadByte() != 6 || accepted.ReadString() != "ssh-userauth" || !accepted.Remaining.IsEmpty)
+                    throw new FormatException("SSH service accept is invalid.");
+
+                return await AuthenticateKeyAsync(
+                    transport,
+                    identity,
+                    userName,
+                    hash,
+                    cancellationToken).ConfigureAwait(false);
+            }
+            finally
+            {
+                CryptographicOperations.ZeroMemory(privateScalar);
+                CryptographicOperations.ZeroMemory(sharedSecret);
+                if (sendKey is not null)
+                    CryptographicOperations.ZeroMemory(sendKey);
+                if (receiveKey is not null)
+                    CryptographicOperations.ZeroMemory(receiveKey);
+            }
+        }
+
+        private static async Task<bool> AuthenticateKeyAsync(
+            SshPacketTransport transport,
+            SshPrivateKey identity,
+            string userName,
+            byte[] sessionId,
+            CancellationToken cancellationToken)
+        {
+            var blob = identity.PublicKeyBlob;
+            await transport.WriteAsync(PublicKeyRequest(userName, blob, signature: null), cancellationToken)
+                .ConfigureAwait(false);
+            if (!await AcceptedQueryAsync(transport, cancellationToken).ConfigureAwait(false))
+                return false;
+
+            var signed = SshBinaryWriter.Concat(
+                SshBinaryWriter.String(sessionId),
+                [50],
+                SshBinaryWriter.String(userName),
+                SshBinaryWriter.String("ssh-connection"),
+                SshBinaryWriter.String("publickey"),
+                [1],
+                SshBinaryWriter.String(HostAlgorithm),
+                SshBinaryWriter.String(blob));
+            var signature = identity.Sign(signed);
+            try
+            {
+                await transport.WriteAsync(PublicKeyRequest(userName, blob, signature), cancellationToken)
+                    .ConfigureAwait(false);
+            }
+            finally
+            {
+                CryptographicOperations.ZeroMemory(signed);
+            }
+
+            return await ReadAuthResultAsync(transport, cancellationToken).ConfigureAwait(false);
+        }
+
+        private static async Task<bool> AcceptedQueryAsync(
+            SshPacketTransport transport,
+            CancellationToken cancellationToken)
+        {
+            while (true)
+            {
+                var payload = await transport.ReadAsync(cancellationToken).ConfigureAwait(false);
+                if (payload.Length == 0 || payload[0] == 1)
+                    throw new IOException("SSH peer closed during userauth.");
+                if (payload[0] is 2 or 3 or 4 or 7 or 53)
+                    continue;
+                if (payload[0] == 51)
+                    return false;
+                if (payload[0] != 60)
+                    throw new FormatException("Unexpected SSH publickey query reply.");
+
+                return true;
+            }
+        }
+
+        private static async Task<bool> ReadAuthResultAsync(
+            SshPacketTransport transport,
+            CancellationToken cancellationToken)
+        {
+            while (true)
+            {
+                var payload = await transport.ReadAsync(cancellationToken).ConfigureAwait(false);
+                if (payload.Length == 0 || payload[0] == 1)
+                    throw new IOException("SSH peer closed during userauth.");
+                if (payload[0] is 2 or 3 or 4 or 7 or 53)
+                    continue;
+                if (payload[0] == 51)
+                    return false;
+                if (payload[0] == 52)
+                    return true;
+
+                throw new FormatException("Unexpected SSH userauth result.");
+            }
+        }
+
+        private static byte[] PublicKeyRequest(string userName, byte[] blob, byte[]? signature)
+        {
+            var request = SshBinaryWriter.Concat(
+                [50],
+                SshBinaryWriter.String(userName),
+                SshBinaryWriter.String("ssh-connection"),
+                SshBinaryWriter.String("publickey"),
+                [signature is null ? (byte)0 : (byte)1],
+                SshBinaryWriter.String(HostAlgorithm),
+                SshBinaryWriter.String(blob));
+            return signature is null
+                ? request
+                : SshBinaryWriter.Concat(request, SshBinaryWriter.String(signature));
+        }
+
+        private static void RequirePinnedHostKey(byte[] presented, byte[] pinned)
+        {
+            if (presented.Length != pinned.Length ||
+                !CryptographicOperations.FixedTimeEquals(presented, pinned))
+            {
+                throw new CryptographicException("SSH host key does not match the pin.");
+            }
+        }
+
+        private static bool SignatureVerifies(byte[] signature, byte[] hash, byte[] hostKey)
+        {
+            var signatureReader = new SshBinaryReader(signature);
+            if (signatureReader.ReadString() != HostAlgorithm)
+                return false;
+
+            var rawSignature = signatureReader.ReadStringBytes();
+            if (rawSignature.Length != 64 || !signatureReader.Remaining.IsEmpty)
+                return false;
+
+            var hostReader = new SshBinaryReader(hostKey);
+            if (hostReader.ReadString() != HostAlgorithm)
+                return false;
+
+            var rawKey = hostReader.ReadStringBytes();
+            return rawKey.Length == 32 &&
+                hostReader.Remaining.IsEmpty &&
+                Ed25519.Verify(rawSignature, hash, rawKey);
+        }
+
+        private static byte[] CreateInit()
+        {
+            // The MAC names are negotiation only. The selected cipher is AEAD, so no
+            // separate MAC is computed. hmac-sha1 is not offered.
+            return SshBinaryWriter.Concat(
+                [20],
+                RandomNumberGenerator.GetBytes(16),
+                SshBinaryWriter.String(Kex + "," + KexAlias + ",ext-info-c,kex-strict-c-v00@openssh.com"),
+                SshBinaryWriter.String(HostAlgorithm),
+                SshBinaryWriter.String(Cipher),
+                SshBinaryWriter.String(Cipher),
+                SshBinaryWriter.String("hmac-sha2-256-etm@openssh.com,hmac-sha2-256"),
+                SshBinaryWriter.String("hmac-sha2-256-etm@openssh.com,hmac-sha2-256"),
+                SshBinaryWriter.String("none"),
+                SshBinaryWriter.String("none"),
+                SshBinaryWriter.String(string.Empty),
+                SshBinaryWriter.String(string.Empty),
+                [0],
+                SshBinaryWriter.UInt32(0));
+        }
+
+        private static StrictKex Negotiate(byte[] payload)
+        {
+            var reader = new SshBinaryReader(payload);
+            if (reader.ReadByte() != 20)
+                throw new FormatException("Unexpected SSH KEXINIT.");
+
+            for (var index = 0; index < 16; index++)
+                _ = reader.ReadByte();
+
+            var kex = reader.ReadString().Split(',');
+            var host = reader.ReadString().Split(',');
+            if (!kex.Contains(Kex) && !kex.Contains(KexAlias))
+                throw new NotSupportedException("No shared SSH key exchange algorithm.");
+            if (!host.Contains(HostAlgorithm))
+                throw new NotSupportedException("No shared SSH host key algorithm.");
+            if (!reader.ReadString().Split(',').Contains(Cipher) ||
+                !reader.ReadString().Split(',').Contains(Cipher))
+            {
+                throw new NotSupportedException("No shared SSH cipher.");
+            }
+
+            _ = reader.ReadString();
+            _ = reader.ReadString();
+            if (!reader.ReadString().Split(',').Contains("none") ||
+                !reader.ReadString().Split(',').Contains("none"))
+            {
+                throw new NotSupportedException("No shared SSH compression algorithm.");
+            }
+
+            _ = reader.ReadString();
+            _ = reader.ReadString();
+            var follows = reader.ReadBoolean();
+            if (reader.ReadUInt32() != 0 || !reader.Remaining.IsEmpty)
+                throw new FormatException("SSH KEXINIT is invalid.");
+
+            var selected = kex.Contains(Kex) ? Kex : KexAlias;
+            return new StrictKex(
+                kex.Contains("kex-strict-s-v00@openssh.com"),
+                follows && (kex[0] != selected || host[0] != HostAlgorithm));
+        }
+
+        private static async Task<byte[]> ReadExpectedAsync(
+            SshPacketTransport transport,
+            byte expected,
+            CancellationToken cancellationToken)
+        {
+            while (true)
+            {
+                var payload = await transport.ReadAsync(cancellationToken).ConfigureAwait(false);
+                if (payload.Length == 0)
+                    throw new FormatException("SSH packet is empty.");
+                if (payload[0] is 2 or 3 or 4 or 7)
+                    continue;
+                if (payload[0] == 1)
+                    throw new IOException("SSH peer disconnected.");
+                if (payload[0] != expected)
+                    throw new FormatException("Unexpected SSH message.");
+
+                return payload;
+            }
+        }
+
+        private sealed record StrictKex(bool ResetSequences, bool DiscardGuess);
+    }
+}
