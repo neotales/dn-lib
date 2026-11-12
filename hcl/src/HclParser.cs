@@ -3,7 +3,7 @@ using System.Text;
 
 namespace Neotales.Hcl;
 
-/// <summary>Parses the supported literal and block subset of HCL without evaluating it.</summary>
+/// <summary>Parses the supported value, conditional, equality, and block subset of HCL without evaluating it.</summary>
 public static class HclParser
 {
     /// <summary>Parses all input or throws; unsupported expressions and malformed syntax never return partial documents.</summary>
@@ -15,6 +15,11 @@ public static class HclParser
         return new Reader(text).Document();
     }
 
+    /// <summary>Parses one complete interpolation expression without evaluating references.</summary>
+    /// <param name="text">Expression source without interpolation delimiters.</param>
+    /// <returns>The unevaluated expression.</returns>
+    internal static HclValue ParseExpression(string text) => new Reader(text).Expression();
+
     private sealed class Reader(string text)
     {
         public HclDocument Document()
@@ -24,7 +29,14 @@ public static class HclParser
             return new HclDocument(attributes, blocks);
         }
 
-        private static void Fail(Token token, string construct) => throw new HclParseException($"Unsupported or invalid {construct}", token.Line, token.Column);
+        public HclValue Expression()
+        {
+            var value = this.Value();
+            this.Expect(TokenKind.End, "end of expression");
+            return value;
+        }
+
+        private static void Fail(Token token, string construct) => throw new HclParseException($"Unsupported or invalid {(token.Kind == TokenKind.Unsupported ? token.Text : construct)}", token.Line, token.Column);
 
         private readonly List<Token> tokens = Lex(text);
         private int index;
@@ -71,6 +83,26 @@ public static class HclParser
         }
 
         private HclValue Value()
+        {
+            var value = this.Primary();
+            if (this.Current.Kind is TokenKind.Equal or TokenKind.NotEqual)
+            {
+                var operation = this.Take().Kind == TokenKind.Equal ? "equal" : "not-equal";
+                value = HclValue.FromExpression(operation, value, this.Primary());
+            }
+
+            if (this.Current.Kind == TokenKind.Question)
+            {
+                this.Take();
+                var whenTrue = this.Value();
+                this.Expect(TokenKind.Colon, "conditional colon");
+                value = HclValue.FromExpression("conditional", value, whenTrue, this.Value());
+            }
+
+            return value;
+        }
+
+        private HclValue Primary()
         {
             if (this.Current.Kind is TokenKind.LeftBracket or TokenKind.LeftBrace && this.Peek(1).Text == "for")
                 Fail(this.Current, "for expression");
@@ -127,6 +159,8 @@ public static class HclParser
                 return HclValue.FromBoolean(false);
             if (value.Kind == TokenKind.Identifier && value.Text == "null")
                 return HclValue.Null;
+            if (value.Kind == TokenKind.Identifier)
+                return HclValue.FromReference(value.Text);
             Fail(value, value.Kind == TokenKind.Identifier ? $"expression '{value.Text}'" : "literal value");
             throw new InvalidOperationException();
         }
@@ -150,6 +184,9 @@ public static class HclParser
             String,
             Number,
             Equals,
+            Equal,
+            NotEqual,
+            Question,
             LeftBrace,
             RightBrace,
             LeftBracket,
@@ -187,8 +224,6 @@ public static class HclParser
             while (i < input.Length)
             {
                 char c = input[i];
-                if (c == '?')
-                    Error("conditional expression", ln, col);
                 if (c == '(')
                     Error("function call or parenthesized expression", ln, col);
                 if (c == '<' && i + 1 < input.Length && input[i + 1] == '<')
@@ -323,9 +358,18 @@ public static class HclParser
                     continue;
                 }
 
+                if (c is '=' or '!' && i + 1 < input.Length && input[i + 1] == '=')
+                {
+                    Advance();
+                    Advance();
+                    result.Add(new(c == '=' ? TokenKind.Equal : TokenKind.NotEqual, input[start..i], sl, sc));
+                    continue;
+                }
+
                 Advance();
                 var kind = c switch
                 {
+                    '?' => TokenKind.Question,
                     '=' => TokenKind.Equals,
                     '{' => TokenKind.LeftBrace,
                     '}' => TokenKind.RightBrace,
@@ -339,7 +383,14 @@ public static class HclParser
                     ',' => TokenKind.Comma,
                     _ => TokenKind.Unsupported,
                 };
-                result.Add(new(kind, c.ToString(), sl, sc));
+                var tokenText = c switch
+                {
+                    '&' => "&& operator",
+                    '|' => "|| operator",
+                    '<' or '>' => $"{c} operator",
+                    _ => c.ToString(),
+                };
+                result.Add(new(kind, tokenText, sl, sc));
             }
 
             result.Add(new(TokenKind.End, string.Empty, ln, col));

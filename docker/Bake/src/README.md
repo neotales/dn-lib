@@ -89,7 +89,7 @@ interpolation, `target`, and `group` blocks. Supported target attributes are:
 - `context`, `dockerfile`, `target`, and `description`: strings.
 - `tags`, `platforms`, and `inherits`: lists of strings.
 - `args`, `labels`, and `contexts`: maps whose values are strings.
-- `no-cache` and `pull`: literal booleans.
+- `no-cache` and `pull`: booleans.
 - `cache-from`, `cache-to`, `secret`, `ssh`, `attest`, and `output`: lists that may
   mix strings and maps whose values are strings, such as
   `["type=docker", { type = "oci", dest = "result.oci.tar" }]` for `output`.
@@ -99,9 +99,20 @@ including strings in lists and maps. Nested maps such as `attrs`, list-valued ma
 entries such as SSH `paths`, and other non-string map values are not accepted in
 HCL. Unknown target or group attributes still fail closed and name the attribute.
 
-Unbound variables and variables without defaults fail. `for` expressions, splats,
-function calls, conditionals, `%{ }` directives, heredocs, modules, external
-variable overrides fail closed by construct name. No process environment or
+Attributes and `${...}` accept `condition ? when_true : when_false`, including
+nested conditionals and interpolated branch values. A condition is a boolean
+literal, a boolean variable, or `==` / `!=` between strings, exact numeric tokens,
+or booleans. Numeric equality compares source spelling, without rounding (so
+`9007199254740993 != 9007199254740992` is true, as is `1.0 != 1.00`). For example:
+`context = ENABLED ? "./release" : "./debug"` and
+`tags = ["app:${TAG == "release" ? "stable" : "dev"}"]`.
+Only the selected branch is evaluated; an unbound variable in the other branch
+does not fail. Unsupported syntax in either branch still fails closed.
+
+Selected unbound variables and variables without literal defaults fail.
+`&&`, `||`, `<`, `>`, `for` expressions, splats, function calls, `%{ }` directives,
+heredocs, modules, and external variable overrides fail closed by construct name.
+No process environment or
 external variable overrides are read. JSON behavior is unchanged,
 including its literal handling of `${NAME}` strings.
 

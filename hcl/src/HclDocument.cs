@@ -71,7 +71,7 @@ public sealed class HclAttribute
 {
     /// <summary>Initializes a new instance of the <see cref="HclAttribute"/> class.Creates an attribute.</summary>
     /// <param name="name">Attribute name.</param>
-    /// <param name="value">Attribute literal value.</param>
+    /// <param name="value">Attribute value or unevaluated expression.</param>
     public HclAttribute(string name, HclValue value)
     {
         this.Name = name;
@@ -84,14 +84,14 @@ public sealed class HclAttribute
         get;
     }
 
-    /// <summary>Gets its literal value.</summary>
+    /// <summary>Gets its value, which may contain unevaluated expressions.</summary>
     public HclValue Value
     {
         get;
     }
 }
 
-/// <summary>A literal HCL value, including collections; string templates remain text until evaluated.</summary>
+/// <summary>An HCL value, including collections and unevaluated expressions; string templates remain text until evaluated.</summary>
 public sealed class HclValue
 {
     private HclValue(string kind, string? text, double number, bool boolean)
@@ -102,13 +102,13 @@ public sealed class HclValue
         this.Boolean = boolean;
     }
 
-    /// <summary>Gets the literal kind: string, number, bool, null, list, or map.</summary>
+    /// <summary>Gets the value kind: string, number, bool, null, list, map, reference, conditional, equal, or not-equal. Expression operands remain unevaluated until evaluation.</summary>
     public string Kind
     {
         get;
     }
 
-    /// <summary>Gets string content, preserving interpolation as text.</summary>
+    /// <summary>Gets string content, preserving interpolation as text, or the variable name for an unresolved reference.</summary>
     public string? Text
     {
         get;
@@ -126,7 +126,7 @@ public sealed class HclValue
         get;
     }
 
-    /// <summary>Gets list elements in source order, or an empty list for other kinds.</summary>
+    /// <summary>Gets list elements or expression operands in source order, or an empty list for other kinds.</summary>
     public IReadOnlyList<HclValue> Items { get; private init; } = [];
 
     /// <summary>Gets map entries in source order, or an empty list for other kinds.</summary>
@@ -171,6 +171,17 @@ public sealed class HclValue
     /// <param name="number">The approximate double value exposed for compatibility.</param>
     /// <returns>A number with its source spelling preserved.</returns>
     internal static HclValue FromNumberToken(string token, double number) => new("number", null, number, false) { NumberToken = token };
+
+    /// <summary>Creates an unresolved reference for the evaluator.</summary>
+    /// <param name="name">Variable name to resolve only when evaluated.</param>
+    /// <returns>An unevaluated reference.</returns>
+    internal static HclValue FromReference(string name) => new("reference", name, 0, false);
+
+    /// <summary>Creates an expression retaining its unevaluated operands.</summary>
+    /// <param name="kind">Conditional or equality operation.</param>
+    /// <param name="operands">Operands in source order.</param>
+    /// <returns>An unevaluated expression.</returns>
+    internal static HclValue FromExpression(string kind, params HclValue[] operands) => new(kind, null, 0, false) { Items = operands };
 }
 
 /// <summary>A syntax or unsupported-construct error with source coordinates.</summary>

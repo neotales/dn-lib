@@ -6,6 +6,53 @@ namespace Neotales.Docker.Bake.Tests;
 public sealed class BakeHclTests
 {
     [Theory]
+    [InlineData("true ? \"yes\" : \"no\"", "yes")]
+    [InlineData("false ? \"yes\" : \"no\"", "no")]
+    [InlineData("ENABLED ? \"yes\" : \"no\"", "yes")]
+    [InlineData("9007199254740993 == 9007199254740993 ? \"yes\" : \"no\"", "yes")]
+    [InlineData("9007199254740993 == 9007199254740992 ? \"yes\" : \"no\"", "no")]
+    [InlineData("9007199254740993 != 9007199254740992 ? \"yes\" : \"no\"", "yes")]
+    [InlineData("1.0 == 1.00 ? \"yes\" : \"no\"", "no")]
+    [InlineData("\"${TAG == \"release\" ? \"yes\" : \"no\"}\"", "yes")]
+    [InlineData("true ? \"${TAG}\" : UNKNOWN", "release")]
+    [InlineData("false ? UNKNOWN : \"${TAG}\"", "release")]
+    [InlineData("true ? false ? \"wrong\" : \"yes\" : \"no\"", "yes")]
+    [InlineData("false ? \"no\" : true ? \"yes\" : \"wrong\"", "yes")]
+    [InlineData("\"${true ? \"${TAG}\" : UNKNOWN}\"", "release")]
+    [InlineData("\"${false ? UNKNOWN : \"yes\"}\"", "yes")]
+    [InlineData("true ? \"yes\" : \"${UNKNOWN}\"", "yes")]
+    [InlineData("\"${9007199254740993 == 9007199254740993 ? \"yes\" : \"no\"}\"", "yes")]
+    [InlineData("\"${9007199254740993 != 9007199254740992 ? \"yes\" : \"no\"}\"", "yes")]
+    [InlineData("\"${true ? \"}\" : \"no\"}\"", "}")]
+    [InlineData("true == ENABLED ? \"yes\" : \"no\"", "yes")]
+    [InlineData("TAG != \"debug\" ? \"yes\" : \"no\"", "yes")]
+    public void Conditional_evaluates_only_the_selected_branch(string expression, string expected)
+    {
+        var plan = BakePlanParser.Parse($$"""
+            variable "ENABLED" { default = true }
+            variable "TAG" { default = "release" }
+            target "app" { context = {{expression}} }
+            """);
+        Assert.Equal(expected, Assert.Single(plan.Targets).Context);
+    }
+
+    [Fact]
+    public void Conditional_selects_collection_values()
+    {
+        var actual = BakePlanParser.Parse("""
+            target "app" {
+              tags = true ? ["app:yes"] : UNKNOWN
+              args = false ? UNKNOWN : { SELECTED = "yes" }
+              pull = false ? UNKNOWN : true
+            }
+            """);
+        var expected = BakePlanParser.Parse("""
+            {"target":{"app":{"tags":["app:yes"],"args":{"SELECTED":"yes"},"pull":true}}}
+            """);
+        Assert.Equal(JsonSerializer.Serialize(expected), JsonSerializer.Serialize(actual));
+    }
+
+    [Theory]
     [InlineData("9007199254740993")]
     [InlineData("-9007199254740993")]
     [InlineData("1.2300")]
@@ -119,7 +166,26 @@ public sealed class BakeHclTests
     [InlineData("target \"app\" { tags = [for x in xs : x] }", "for expression")]
     [InlineData("target \"app\" { tags = xs[*] }", "splat")]
     [InlineData("target \"app\" { context = upper(\"x\") }", "function call")]
-    [InlineData("target \"app\" { context = true ? \"a\" : \"b\" }", "conditional")]
+    [InlineData("target \"app\" { context = true ? UNKNOWN : \"b\" }", "unbound variable")]
+    [InlineData("target \"app\" { context = false ? \"a\" : UNKNOWN }", "unbound variable")]
+    [InlineData("target \"app\" { context = \"${false ? \"a\" : UNKNOWN}\" }", "unbound variable")]
+    [InlineData("target \"app\" { context = 1 ? \"a\" : \"b\" }", "boolean")]
+    [InlineData("target \"app\" { context = true ? \"a\" : upper(\"b\") }", "function call")]
+    [InlineData("target \"app\" { context = false ? [for x in xs : x] : \"b\" }", "for expression")]
+    [InlineData("target \"app\" { context = true ? \"a\" : xs[*] }", "splat")]
+    [InlineData("target \"app\" { context = true ? \"a\" : \"%{ if true }b%{ endif }\" }", "directive")]
+    [InlineData("target \"app\" { context = true ? \"a\" : \"${upper(\"b\")}\" }", "function call")]
+    [InlineData("target \"app\" { context = false ? \"${UNKNOWN}\" : upper(\"b\") }", "function call")]
+    [InlineData("target \"app\" { context = true ? \"a\" : <<EOF\nb\nEOF\n }", "heredoc")]
+    [InlineData("target \"app\" { context = \"${false ? \"%{ if true }b%{ endif }\" : \"a\"}\" }", "directive")]
+    [InlineData("target \"app\" { context = \"${true ? \"a\" : [for x in xs : x]}\" }", "for expression")]
+    [InlineData("target \"app\" { context = \"${true ? \"a\" : xs[*]}\" }", "splat")]
+    [InlineData("target \"app\" { context = \"${true ? \"a\" : true && false}\" }", "&&")]
+    [InlineData("target \"app\" { context = \"${true ? \"a\" : upper(\"b\")}\" }", "function call")]
+    [InlineData("target \"app\" { context = true && false ? \"a\" : \"b\" }", "&&")]
+    [InlineData("target \"app\" { context = true || false ? \"a\" : \"b\" }", "||")]
+    [InlineData("target \"app\" { context = 1 < 2 ? \"a\" : \"b\" }", "<")]
+    [InlineData("target \"app\" { context = \"${1 > 2 ? \"a\" : \"b\"}\" }", ">")]
     [InlineData("target \"app\" { context = \"%{ if true }x%{ endif }\" }", "directive")]
     [InlineData("target \"app\" { context = <<EOF\nx\nEOF\n }", "heredoc")]
     [InlineData("module \"app\" {}", "module")]
@@ -136,7 +202,7 @@ public sealed class BakeHclTests
     [InlineData("target \"app\" { attest = [{ attrs = { mode = \"max\" } }] }", "attest")]
     [InlineData("target \"app\" { output = [{ type = \"docker\", type = \"oci\" }] }", "duplicate")]
     [InlineData("target \"app\" { context = \"${upper(TAG)}\" }", "function call")]
-    [InlineData("target \"app\" { context = \"${true ? TAG : OTHER}\" }", "conditional")]
+    [InlineData("target \"app\" { context = \"${true ? TAG : OTHER}\" }", "unbound variable")]
     [InlineData("target \"app\" { context = \"${xs[*]}\" }", "splat")]
     [InlineData("target \"app\" { context = \"\\q\" }", "string escape")]
     [InlineData("target \"app\" { context = \"${upper(\"x\")}\" }", "function call")]
