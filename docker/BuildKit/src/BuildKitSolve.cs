@@ -21,7 +21,8 @@ namespace Neotales.Docker.BuildKit
             BuildKitSolveOptions? options = null)
         {
             var platforms = options?.Platforms ?? [];
-            RequireIndexExporter(platforms, options?.ImageExports ?? []);
+            if ((options?.UseDefaultExporter ?? true) || (options?.ImageExports.Count ?? 0) > 0)
+                RequireIndexExporter(platforms, options?.ImageExports ?? []);
 
             var output = new List<byte>();
             Protobuf.AppendString(output, 1, reference);
@@ -47,10 +48,13 @@ namespace Neotales.Docker.BuildKit
             if (options?.AdditionalContexts.Count > 0)
                 attributes["frontend.caps"] = "moby.buildkit.frontend.contexts+forward";
 
+            if (options?.CacheImports.Count > 0)
+                attributes["cache-imports"] = CacheImportsJson(options.CacheImports);
+
             foreach (var attribute in attributes.OrderBy(pair => pair.Key, StringComparer.Ordinal))
                 AppendMapEntry(output, 7, attribute.Key, attribute.Value);
 
-            AppendCache(output, options?.CacheExports ?? []);
+            AppendCache(output, options?.CacheExports ?? [], options?.CacheImports ?? []);
             AppendImageExports(output, options?.ImageExports ?? []);
             return [.. output];
         }
@@ -85,9 +89,9 @@ namespace Neotales.Docker.BuildKit
         internal static IReadOnlyDictionary<string, string> ReadResponse(ReadOnlySpan<byte> message)
             => Protobuf.ReadStringMap(message, 1);
 
-        private static void AppendCache(List<byte> output, IReadOnlyList<BuildKitCacheExport> exports)
+        private static void AppendCache(List<byte> output, IReadOnlyList<BuildKitCacheExport> exports, IReadOnlyList<BuildKitCacheImport> imports)
         {
-            if (exports.Count == 0)
+            if (exports.Count == 0 && imports.Count == 0)
                 return;
 
             var cache = new List<byte>();
@@ -100,6 +104,15 @@ namespace Neotales.Docker.BuildKit
                     AppendMapEntry(entry, 2, attribute.Key, attribute.Value);
 
                 Protobuf.AppendBytes(cache, 4, [.. entry]);
+            }
+
+            foreach (var import in imports)
+            {
+                var entry = new List<byte>();
+                Protobuf.AppendString(entry, 1, import.Type);
+                foreach (var attribute in import.Attributes.OrderBy(pair => pair.Key, StringComparer.Ordinal))
+                    AppendMapEntry(entry, 2, attribute.Key, attribute.Value);
+                Protobuf.AppendBytes(cache, 5, [.. entry]);
             }
 
             Protobuf.AppendBytes(output, 8, [.. cache]);
@@ -136,6 +149,29 @@ namespace Neotales.Docker.BuildKit
             Protobuf.AppendString(entry, 1, key);
             Protobuf.AppendString(entry, 2, value);
             Protobuf.AppendBytes(output, field, [.. entry]);
+        }
+
+        private static string CacheImportsJson(IReadOnlyList<BuildKitCacheImport> imports)
+        {
+            using var stream = new MemoryStream();
+            using (var writer = new System.Text.Json.Utf8JsonWriter(stream))
+            {
+                writer.WriteStartArray();
+                foreach (var import in imports)
+                {
+                    writer.WriteStartObject();
+                    writer.WriteString("type", import.Type);
+                    writer.WriteStartObject("attrs");
+                    foreach (var attribute in import.Attributes.OrderBy(pair => pair.Key, StringComparer.Ordinal))
+                        writer.WriteString(attribute.Key, attribute.Value);
+                    writer.WriteEndObject();
+                    writer.WriteEndObject();
+                }
+
+                writer.WriteEndArray();
+            }
+
+            return System.Text.Encoding.UTF8.GetString(stream.ToArray());
         }
     }
 }

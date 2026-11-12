@@ -192,7 +192,7 @@ namespace Neotales.Docker.BuildKit
         {
             ArgumentNullException.ThrowIfNull(session);
             this.ThrowIfDisposed();
-            if (this.engine is not null && (options?.ImageExports.Count ?? 0) == 0)
+            if (this.engine is not null && (options?.UseDefaultExporter ?? true) && (options?.ImageExports.Count ?? 0) == 0)
             {
                 options = (options ?? new BuildKitSolveOptions()) with
                 {

@@ -52,6 +52,15 @@ namespace Neotales.Docker.Bake
             }
         }
 
+        private static JsonElement WriteJson(Action<Utf8JsonWriter> write)
+        {
+            using var stream = new MemoryStream();
+            using (var writer = new Utf8JsonWriter(stream))
+                write(writer);
+            using var document = JsonDocument.Parse(stream.ToArray());
+            return document.RootElement.Clone();
+        }
+
         private static void RejectNonJson(string json)
         {
             var first = FirstSignificant(json);
@@ -62,7 +71,7 @@ namespace Neotales.Docker.Bake
 
             if (first != '{' && first != '[')
             {
-                throw new BakeException("HCL bake files are not supported.");
+                throw new BakeException("HCL bake files are not supported. HCL bake waits on the HCL evaluator.");
             }
         }
 
@@ -156,6 +165,9 @@ namespace Neotales.Docker.Bake
                 NoCache = ReadBool(element, name, "no-cache"),
                 Pull = ReadBool(element, name, "pull"),
                 Inherits = inherits,
+                Options = element.EnumerateObject()
+                    .Where(property => property.Name is not ("context" or "dockerfile" or "tags" or "args" or "platforms" or "target" or "no-cache" or "pull" or "inherits"))
+                    .ToDictionary(property => property.Name, property => property.Value.Clone(), StringComparer.Ordinal),
             };
         }
 
@@ -403,6 +415,8 @@ namespace Neotales.Docker.Bake
         /// <summary>A target exactly as the document wrote it, before inheritance.</summary>
         private sealed class RawTarget
         {
+            public Dictionary<string, JsonElement> Options { get; set; } = new(StringComparer.Ordinal);
+
             public string? Context
             {
                 get;
@@ -460,6 +474,8 @@ namespace Neotales.Docker.Bake
         /// </summary>
         private sealed class MergedTarget
         {
+            public Dictionary<string, JsonElement> Options { get; } = new(StringComparer.Ordinal);
+
             public string? Context
             {
                 get;
@@ -510,6 +526,7 @@ namespace Neotales.Docker.Bake
 
             public void Overlay(MergedTarget source)
             {
+                this.MergeOptions(source.Options);
                 this.Apply(
                     source.Context,
                     source.Dockerfile,
@@ -523,6 +540,7 @@ namespace Neotales.Docker.Bake
 
             public void Overlay(RawTarget source)
             {
+                this.MergeOptions(source.Options);
                 this.Apply(
                     source.Context,
                     source.Dockerfile,
@@ -566,7 +584,56 @@ namespace Neotales.Docker.Bake
                     this.Platforms ?? [],
                     this.Stage,
                     this.NoCache,
-                    this.Pull);
+                    this.Pull,
+                    this.Options);
+            }
+
+            private void MergeOptions(Dictionary<string, JsonElement> source)
+            {
+                foreach (var pair in source)
+                {
+                    if (pair.Value.ValueKind == JsonValueKind.Null)
+                    {
+                        this.Options.Remove(pair.Key);
+                        continue;
+                    }
+
+                    if (this.Options.TryGetValue(pair.Key, out var previous))
+                    {
+                        if (pair.Key is "contexts" or "labels" && previous.ValueKind == JsonValueKind.Object && pair.Value.ValueKind == JsonValueKind.Object)
+                        {
+                            var values = previous.EnumerateObject().ToDictionary(property => property.Name, property => property.Value, StringComparer.Ordinal);
+                            foreach (var property in pair.Value.EnumerateObject())
+                                values[property.Name] = property.Value;
+                            this.Options[pair.Key] = WriteJson(writer =>
+                            {
+                                writer.WriteStartObject();
+                                foreach (var value in values)
+                                {
+                                    writer.WritePropertyName(value.Key);
+                                    value.Value.WriteTo(writer);
+                                }
+
+                                writer.WriteEndObject();
+                            });
+                            continue;
+                        }
+
+                        if (pair.Key is "secret" or "ssh" or "attest" or "cache-from" && previous.ValueKind == JsonValueKind.Array && pair.Value.ValueKind == JsonValueKind.Array)
+                        {
+                            this.Options[pair.Key] = WriteJson(writer =>
+                            {
+                                writer.WriteStartArray();
+                                foreach (var value in previous.EnumerateArray().Concat(pair.Value.EnumerateArray()))
+                                    value.WriteTo(writer);
+                                writer.WriteEndArray();
+                            });
+                            continue;
+                        }
+                    }
+
+                    this.Options[pair.Key] = pair.Value;
+                }
             }
 
             private void Apply(

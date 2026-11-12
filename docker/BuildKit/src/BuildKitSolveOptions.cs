@@ -272,6 +272,12 @@ namespace Neotales.Docker.BuildKit
     /// <summary>Options for a BuildKit Dockerfile solve.</summary>
     public sealed record BuildKitSolveOptions
     {
+        /// <summary>Gets cache sources passed to both the solver and Dockerfile frontend.</summary>
+        public IReadOnlyList<BuildKitCacheImport> CacheImports { get; init; } = [];
+
+        /// <summary>Gets a value indicating whether an empty exporter list loads into the Engine on the docker driver. Set false for a cache-only solve.</summary>
+        public bool UseDefaultExporter { get; init; } = true;
+
         /// <summary>Gets attestation types mapped to frontend options, such as provenance to mode=max.</summary>
         public IReadOnlyDictionary<string, string> Attestations { get; init; } = new Dictionary<string, string>(StringComparer.Ordinal);
 

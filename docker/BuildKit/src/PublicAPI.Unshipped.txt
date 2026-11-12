@@ -1,4 +1,12 @@
 #nullable enable
+Neotales.Docker.BuildKit.BuildKitCacheImport
+Neotales.Docker.BuildKit.BuildKitCacheImport.Attributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+Neotales.Docker.BuildKit.BuildKitCacheImport.BuildKitCacheImport(string! type, System.Collections.Generic.IReadOnlyDictionary<string!, string!>! attributes) -> void
+Neotales.Docker.BuildKit.BuildKitCacheImport.Type.get -> string!
+Neotales.Docker.BuildKit.BuildKitSolveOptions.CacheImports.get -> System.Collections.Generic.IReadOnlyList<Neotales.Docker.BuildKit.BuildKitCacheImport!>!
+Neotales.Docker.BuildKit.BuildKitSolveOptions.CacheImports.init -> void
+Neotales.Docker.BuildKit.BuildKitSolveOptions.UseDefaultExporter.get -> bool
+Neotales.Docker.BuildKit.BuildKitSolveOptions.UseDefaultExporter.init -> void
 static Neotales.Docker.BuildKit.BuildKitClient.ConnectDocker(Neotales.Docker.DockerClient! client) -> Neotales.Docker.BuildKit.BuildKitClient!
 static Neotales.Docker.BuildKit.BuildKitClient.ConnectStream(System.Func<System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<System.IO.Stream!>>! dialer, Neotales.Docker.DockerClient! engine) -> Neotales.Docker.BuildKit.BuildKitClient!
 Neotales.Docker.BuildKit.BuildKitSolveOptions.Attestations.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!

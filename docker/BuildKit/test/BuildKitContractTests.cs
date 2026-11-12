@@ -7,6 +7,37 @@ namespace Neotales.Docker.BuildKit.Tests
     [Trait(BuildKitTestTraits.Kind, BuildKitTestTraits.Unit)]
     public sealed class BuildKitContractTests
     {
+        // Critical codec: a cache-only solve must not gain an image exporter.
+        [Fact]
+        public void Cache_only_solve_can_target_multiple_platforms_without_an_image_exporter()
+        {
+            var payload = BuildKitSolve.Dockerfile("reference", "session", new BuildKitSolveOptions
+            {
+                UseDefaultExporter = false,
+                Platforms = [BuildKitPlatform.Parse("linux/amd64"), BuildKitPlatform.Parse("linux/arm64")],
+            });
+            Assert.Empty(Protobuf.ReadBytesField(payload, 13));
+            Assert.Equal("linux/amd64,linux/arm64", Protobuf.ReadStringMap(payload, 7)["platform"]);
+        }
+
+        // Critical codec: the Dockerfile frontend and the solver need the same import.
+        [Fact]
+        public void Cache_import_is_encoded_for_the_frontend_and_solver()
+        {
+            var options = new BuildKitSolveOptions
+            {
+                CacheImports = [new BuildKitCacheImport("registry", new Dictionary<string, string> { ["ref"] = "example/cache:latest" })],
+            };
+            var payload = BuildKitSolve.Dockerfile("reference", "session", options);
+            var cache = Protobuf.ReadBytesField(payload, 8);
+            var import = Protobuf.ReadBytesField(cache, 5);
+            Assert.Equal("registry", Protobuf.ReadStringField(import, 1));
+            Assert.Equal("example/cache:latest", Protobuf.ReadStringMap(import, 2)["ref"]);
+            using var frontend = JsonDocument.Parse(Protobuf.ReadStringMap(payload, 7)["cache-imports"]);
+            Assert.Equal("registry", frontend.RootElement[0].GetProperty("type").GetString());
+            Assert.Equal("example/cache:latest", frontend.RootElement[0].GetProperty("attrs").GetProperty("ref").GetString());
+        }
+
         [Fact]
         public void Image_export_is_encoded_as_a_solve_exporter()
         {

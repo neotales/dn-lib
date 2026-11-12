@@ -1,24 +1,88 @@
 #nullable enable
+Neotales.Docker.Bake.BakeBuildRequest
+Neotales.Docker.Bake.BakeBuildRequest.ContextPath.get -> string!
+Neotales.Docker.Bake.BakeBuildRequest.Dockerfile.get -> string!
+Neotales.Docker.Bake.BakeBuildRequest.Name.get -> string!
+Neotales.Docker.Bake.BakeBuildRequest.Outputs.get -> System.Collections.Generic.IReadOnlyList<Neotales.Docker.Bake.BakeOutput!>!
+Neotales.Docker.Bake.BakeBuildRequest.Secrets.get -> System.Collections.Generic.IReadOnlyList<Neotales.Docker.Bake.BakeSecretSource!>!
+Neotales.Docker.Bake.BakeBuildRequest.SolveOptions.get -> Neotales.Docker.BuildKit.BuildKitSolveOptions!
+Neotales.Docker.Bake.BakeBuildRequest.SshMounts.get -> System.Collections.Generic.IReadOnlyList<Neotales.Docker.BuildKit.BuildKitSshMount!>!
+Neotales.Docker.Bake.BakeBuildRequest.WorkingDirectory.get -> string!
 Neotales.Docker.Bake.BakeException
 Neotales.Docker.Bake.BakeException.BakeException(string! message, System.Exception! innerException) -> void
 Neotales.Docker.Bake.BakeException.BakeException(string! message) -> void
+Neotales.Docker.Bake.BakeExecutionOptions
+Neotales.Docker.Bake.BakeExecutionOptions.<Clone>$() -> Neotales.Docker.Bake.BakeExecutionOptions!
+Neotales.Docker.Bake.BakeExecutionOptions.BakeExecutionOptions() -> void
+Neotales.Docker.Bake.BakeExecutionOptions.Environment.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+Neotales.Docker.Bake.BakeExecutionOptions.Environment.init -> void
+Neotales.Docker.Bake.BakeExecutionOptions.Equals(Neotales.Docker.Bake.BakeExecutionOptions? other) -> bool
+Neotales.Docker.Bake.BakeExecutionOptions.ReadRoots.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Neotales.Docker.Bake.BakeExecutionOptions.ReadRoots.init -> void
+Neotales.Docker.Bake.BakeExecutionOptions.Secrets.get -> System.Collections.Generic.IReadOnlyList<Neotales.Docker.BuildKit.BuildKitSecret!>!
+Neotales.Docker.Bake.BakeExecutionOptions.Secrets.init -> void
+Neotales.Docker.Bake.BakeExecutionOptions.Targets.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Neotales.Docker.Bake.BakeExecutionOptions.Targets.init -> void
+Neotales.Docker.Bake.BakeExecutionOptions.WriteRoots.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Neotales.Docker.Bake.BakeExecutionOptions.WriteRoots.init -> void
+Neotales.Docker.Bake.BakeExecutor
+Neotales.Docker.Bake.BakeExecutor.BakeExecutor(Neotales.Docker.DockerClient! engine) -> void
+Neotales.Docker.Bake.BakeExecutor.BuildAsync(Neotales.Docker.Bake.BakeBuildRequest! request, Neotales.Docker.Bake.BakeExecutionOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Neotales.Docker.BuildKit.BuildKitSolveResult!>!
+Neotales.Docker.Bake.BakeExecutor.ExecuteFileAsync(string! path, Neotales.Docker.Bake.BakeExecutionOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyDictionary<string!, Neotales.Docker.BuildKit.BuildKitSolveResult!>!>!
 Neotales.Docker.Bake.BakeGroup
 Neotales.Docker.Bake.BakeGroup.Name.get -> string!
 Neotales.Docker.Bake.BakeGroup.Targets.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Neotales.Docker.Bake.BakeOutput
+Neotales.Docker.Bake.BakeOutput.<Clone>$() -> Neotales.Docker.Bake.BakeOutput!
+Neotales.Docker.Bake.BakeOutput.BakeOutput(string! Type, string? Destination) -> void
+Neotales.Docker.Bake.BakeOutput.Deconstruct(out string! Type, out string? Destination) -> void
+Neotales.Docker.Bake.BakeOutput.Destination.get -> string?
+Neotales.Docker.Bake.BakeOutput.Destination.init -> void
+Neotales.Docker.Bake.BakeOutput.Equals(Neotales.Docker.Bake.BakeOutput? other) -> bool
+Neotales.Docker.Bake.BakeOutput.Type.get -> string!
+Neotales.Docker.Bake.BakeOutput.Type.init -> void
 Neotales.Docker.Bake.BakePlan
 Neotales.Docker.Bake.BakePlan.Groups.get -> System.Collections.Generic.IReadOnlyList<Neotales.Docker.Bake.BakeGroup!>!
 Neotales.Docker.Bake.BakePlanParser
 Neotales.Docker.Bake.BakePlan.Targets.get -> System.Collections.Generic.IReadOnlyList<Neotales.Docker.Bake.BakeTarget!>!
+Neotales.Docker.Bake.BakeSecretSource
+Neotales.Docker.Bake.BakeSecretSource.<Clone>$() -> Neotales.Docker.Bake.BakeSecretSource!
+Neotales.Docker.Bake.BakeSecretSource.BakeSecretSource(string! Id, string? File, string? Environment) -> void
+Neotales.Docker.Bake.BakeSecretSource.Deconstruct(out string! Id, out string? File, out string? Environment) -> void
+Neotales.Docker.Bake.BakeSecretSource.Environment.get -> string?
+Neotales.Docker.Bake.BakeSecretSource.Environment.init -> void
+Neotales.Docker.Bake.BakeSecretSource.Equals(Neotales.Docker.Bake.BakeSecretSource? other) -> bool
+Neotales.Docker.Bake.BakeSecretSource.File.get -> string?
+Neotales.Docker.Bake.BakeSecretSource.File.init -> void
+Neotales.Docker.Bake.BakeSecretSource.Id.get -> string!
+Neotales.Docker.Bake.BakeSecretSource.Id.init -> void
 Neotales.Docker.Bake.BakeTarget
 Neotales.Docker.Bake.BakeTarget.Args.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
 Neotales.Docker.Bake.BakeTarget.Context.get -> string?
 Neotales.Docker.Bake.BakeTarget.Dockerfile.get -> string?
 Neotales.Docker.Bake.BakeTarget.Name.get -> string!
 Neotales.Docker.Bake.BakeTarget.NoCache.get -> bool?
+Neotales.Docker.Bake.BakeTarget.Options.get -> System.Collections.Generic.IReadOnlyDictionary<string!, System.Text.Json.JsonElement>!
 Neotales.Docker.Bake.BakeTarget.Platforms.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Neotales.Docker.Bake.BakeTarget.Pull.get -> bool?
 Neotales.Docker.Bake.BakeTarget.Stage.get -> string?
 Neotales.Docker.Bake.BakeTarget.Tags.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Neotales.Docker.Bake.ComposeBuildSupport
+override Neotales.Docker.Bake.BakeExecutionOptions.Equals(object? obj) -> bool
+override Neotales.Docker.Bake.BakeExecutionOptions.GetHashCode() -> int
+override Neotales.Docker.Bake.BakeExecutionOptions.ToString() -> string!
+override Neotales.Docker.Bake.BakeOutput.Equals(object? obj) -> bool
+override Neotales.Docker.Bake.BakeOutput.GetHashCode() -> int
+override Neotales.Docker.Bake.BakeOutput.ToString() -> string!
+override Neotales.Docker.Bake.BakeSecretSource.Equals(object? obj) -> bool
+override Neotales.Docker.Bake.BakeSecretSource.GetHashCode() -> int
+override Neotales.Docker.Bake.BakeSecretSource.ToString() -> string!
+static Neotales.Docker.Bake.BakeExecutionOptions.operator !=(Neotales.Docker.Bake.BakeExecutionOptions? left, Neotales.Docker.Bake.BakeExecutionOptions? right) -> bool
+static Neotales.Docker.Bake.BakeExecutionOptions.operator ==(Neotales.Docker.Bake.BakeExecutionOptions? left, Neotales.Docker.Bake.BakeExecutionOptions? right) -> bool
+static Neotales.Docker.Bake.BakeExecutor.CreateRequest(Neotales.Docker.Bake.BakeTarget! target, string! workingDirectory) -> Neotales.Docker.Bake.BakeBuildRequest!
+static Neotales.Docker.Bake.BakeOutput.operator !=(Neotales.Docker.Bake.BakeOutput? left, Neotales.Docker.Bake.BakeOutput? right) -> bool
+static Neotales.Docker.Bake.BakeOutput.operator ==(Neotales.Docker.Bake.BakeOutput? left, Neotales.Docker.Bake.BakeOutput? right) -> bool
 static Neotales.Docker.Bake.BakePlanParser.Parse(string! json) -> Neotales.Docker.Bake.BakePlan!
+static Neotales.Docker.Bake.BakeSecretSource.operator !=(Neotales.Docker.Bake.BakeSecretSource? left, Neotales.Docker.Bake.BakeSecretSource? right) -> bool
+static Neotales.Docker.Bake.BakeSecretSource.operator ==(Neotales.Docker.Bake.BakeSecretSource? left, Neotales.Docker.Bake.BakeSecretSource? right) -> bool
 static Neotales.Docker.Bake.ComposeBuildSupport.ExplainGap() -> System.Collections.Generic.IReadOnlyList<string!>!

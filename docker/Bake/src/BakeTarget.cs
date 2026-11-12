@@ -1,3 +1,5 @@
+using System.Text.Json;
+
 namespace Neotales.Docker.Bake
 {
 
@@ -5,10 +7,9 @@ namespace Neotales.Docker.Bake
     /// One bake target after <c>inherits</c> has been applied.
     /// </summary>
     /// <remarks>
-    /// Only the fields this type lists are modelled. A bake target carries more
-    /// fields than these, and they are ignored rather than refused, so a document
-    /// that sets one still parses. Nothing here builds: this is the resolved
-    /// document, not an execution.
+    /// Core fields are modelled directly and remaining JSON fields are retained in
+    /// Options. BakeExecutor validates execution fields before building. This type
+    /// itself is the resolved document, not an execution.
     /// </remarks>
     public sealed class BakeTarget
     {
@@ -24,6 +25,7 @@ namespace Neotales.Docker.Bake
         /// <param name="stage">The Dockerfile stage, or <see langword="null"/>.</param>
         /// <param name="noCache">Whether the build skips the cache, or <see langword="null"/>.</param>
         /// <param name="pull">Whether the build pulls first, or <see langword="null"/>.</param>
+        /// <param name="options">Additional JSON build fields after inheritance.</param>
         internal BakeTarget(
             string name,
             string? context,
@@ -33,7 +35,8 @@ namespace Neotales.Docker.Bake
             IReadOnlyList<string> platforms,
             string? stage,
             bool? noCache,
-            bool? pull)
+            bool? pull,
+            IReadOnlyDictionary<string, JsonElement> options)
         {
             ArgumentNullException.ThrowIfNull(name);
             ArgumentNullException.ThrowIfNull(tags);
@@ -48,6 +51,13 @@ namespace Neotales.Docker.Bake
             this.Stage = stage;
             this.NoCache = noCache;
             this.Pull = pull;
+            this.Options = new System.Collections.ObjectModel.ReadOnlyDictionary<string, JsonElement>(new Dictionary<string, JsonElement>(options, StringComparer.Ordinal));
+        }
+
+        /// <summary>Gets additional JSON fields after inheritance. The executor validates these before reading inputs or building; unknown execution fields are refused.</summary>
+        public IReadOnlyDictionary<string, JsonElement> Options
+        {
+            get;
         }
 
         /// <summary>Gets the bake target name.</summary>

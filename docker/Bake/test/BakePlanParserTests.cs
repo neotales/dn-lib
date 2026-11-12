@@ -163,7 +163,7 @@ namespace Neotales.Docker.Bake.Tests
 
             var error = Assert.Throws<BakeException>(() => BakePlanParser.Parse(hcl));
 
-            Assert.Equal("HCL bake files are not supported.", error.Message);
+            Assert.Equal("HCL bake files are not supported. HCL bake waits on the HCL evaluator.", error.Message);
         }
 
         [Fact]

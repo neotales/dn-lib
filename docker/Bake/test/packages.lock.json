@@ -157,8 +157,38 @@
           "xunit.v3.runner.common": "[4.0.1]"
         }
       },
-      "neotales.docker.bake": {
+      "neotales.core": {
         "type": "Project"
+      },
+      "neotales.crypto": {
+        "type": "Project"
+      },
+      "neotales.docker": {
+        "type": "Project",
+        "dependencies": {
+          "Neotales.Ssh": "[0.0.0, )"
+        }
+      },
+      "neotales.docker.bake": {
+        "type": "Project",
+        "dependencies": {
+          "Neotales.Docker": "[0.0.0, )",
+          "Neotales.Docker.BuildKit": "[0.0.0, )"
+        }
+      },
+      "neotales.docker.buildkit": {
+        "type": "Project",
+        "dependencies": {
+          "Neotales.Docker": "[0.0.0, )",
+          "Neotales.Ssh": "[0.0.0, )"
+        }
+      },
+      "neotales.ssh": {
+        "type": "Project",
+        "dependencies": {
+          "Neotales.Core": "[0.0.0, )",
+          "Neotales.Crypto": "[0.0.0, )"
+        }
       }
     }
   }

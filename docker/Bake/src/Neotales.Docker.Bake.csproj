@@ -17,9 +17,9 @@
       satisfied without renaming a published namespace in a move.
     -->
     <RootNamespace>Neotales.Docker.Bake</RootNamespace>
-    <Description>Docker Bake document parsing and target resolution: groups, targets, and `inherits` applied, as an immutable plan.
+    <Description>Docker Bake JSON parsing, target resolution, and execution on the default Docker Engine driver.
 
-It reads the JSON form of a bake file, resolves inheritance, and stops there. Nothing in it builds an image, calls a daemon, or talks to BuildKit, so it composes with whichever builder the caller already has rather than choosing one.
+It resolves inheritance and groups, compiles cache, secrets, SSH, attestations, and outputs into BuildKit requests, and executes through Engine sessions without shelling out or starting a daemon. The parser remains daemon-free.
 
 It is not a Compose document, not a Dockerfile parser, and not an HCL reader: an HCL bake file is refused by name rather than partially parsed.</Description>
     <PackageTags>docker bake dockerfile buildx buildkit container json dotnet</PackageTags>
@@ -51,6 +51,8 @@ It is not a Compose document, not a Dockerfile parser, and not an HCL reader: an
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="../../BuildKit/src/Neotales.Docker.BuildKit.csproj" />
+    <ProjectReference Include="../../Docker/src/Neotales.Docker.csproj" />
     <!--
       The test project asserts the resolution rules, which is behaviour reachable
       from outside the assembly through BakePlanParser, so the attribute is on the

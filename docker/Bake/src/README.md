@@ -1,11 +1,11 @@
 # Neotales.Docker.Bake
 
-Docker Bake document parsing and target resolution for .NET: groups, targets, and
-`inherits` applied, as an immutable plan.
+Docker Bake JSON parsing, target resolution, and execution for .NET.
 
-It reads the bake file and stops there. Nothing in it builds an image, calls a
-daemon, or talks to BuildKit, so it composes with whichever builder you already
-have instead of choosing one for you.
+`BakePlanParser` resolves groups and inheritance without contacting a daemon.
+`BakeExecutor` builds selected targets through the default Engine docker driver,
+using `Neotales.Docker.BuildKit` and Engine `/grpc` and `/session`. It never shells
+out or starts a daemon.
 
 ## Install
 
@@ -14,6 +14,30 @@ dotnet add package Neotales.Docker.Bake
 ```
 
 ## Use
+
+Execute the file's `default` group or target:
+
+```csharp
+using Neotales.Docker;
+using Neotales.Docker.Bake;
+
+using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(5));
+using var engine = new DockerClientBuilder().Build();
+var results = await new BakeExecutor(engine).ExecuteFileAsync(
+    "docker-bake.json", cancellationToken: timeout.Token);
+foreach (var result in results)
+    Console.WriteLine($"{result.Key}: {result.Value.ExporterResponse.GetValueOrDefault("containerimage.digest")}");
+```
+
+Use `BakeExecutionOptions.Targets` for explicit targets/groups. Results are keyed
+by target name; duplicate group entries build once. Without a `default` group or
+target, supply a selection explicitly. Paths are relative to the Bake file's
+directory, not the process working directory.
+
+`BakeExecutor.CreateRequest(target, workingDirectory)` compiles a target without
+reading files or secrets. The request exposes `SolveOptions`, deferred `Secrets`,
+`SshMounts`, and `Outputs`; `BuildAsync` executes it. The parser alone remains
+useful for inspecting plans:
 
 ```csharp
 using Neotales.Docker.Bake;
@@ -57,17 +81,44 @@ one, and an unknown or circular inherit is an error rather than a partial result
 
 ## What this package is not
 
-- not a builder. Nothing here calls BuildKit, a daemon or the Buildx CLI, so a
-  target is a resolved description and not an image
 - not an HCL reader. A bake file that starts with an HCL `group` block is refused
-  by name, so a caller gets "not supported" rather than a parse of the first
-  object it happened to find
+  with **HCL bake waits on the HCL evaluator**. No HCL evaluator is called
 - not a Compose document and not a Dockerfile parser. It reads the bake file's own
-  grammar; the fields a bake target can carry that this type does not model are
-  ignored, not rejected
-- not a Dockerfile builder front end. `ComposeBuildSupport.ExplainGap` names the
-  Buildx features an Engine `POST /build` path does not reach, which is the honest
-  answer for a caller who wants to know the boundary before starting
+  grammar and sends Dockerfiles to BuildKit
+
+### Execution fields and boundaries
+
+Execution carries args, tags, platforms, stage, pull/no-cache, labels, contexts,
+`cache-from`, `cache-to`, `secret`, `ssh`, `attest`, and `output`. Flag arrays accept
+CSV strings or JSON objects (including `attrs` objects). Inheritance merges
+secrets by ID, SSH mounts by ID, attestations by type, cache imports, and map keys;
+child cache exports and outputs replace inherited lists. Parsing preserves extra
+JSON fields in `BakeTarget.Options`; execution refuses unimplemented fields rather
+than silently building a different target.
+
+- Cache sources/exports use daemon-side backends, such as registry and inline.
+  Local cache directories require a content-store provider and are refused.
+- Secrets use file or env sources. `BakeExecutionOptions.Environment` supplies
+  explicit env values; the process environment is not read for secrets. In-memory
+  `Secrets` override matching sources. Values are limited to 500 KiB.
+- SSH forwards existing agent sockets, including the default agent; private-key
+  files and multiple paths per mount are not supported by the BuildKit provider.
+- Default/docker outputs load into the Engine; image/registry outputs use its
+  image exporter. Docker/OCI/tar file outputs are captured and written to `dest`.
+  Local outputs are materialized from a tar export, refusing links and special
+  files. `cacheonly` does not accidentally load an image. Stdout and directory-form
+  OCI/docker outputs are refused.
+- File access defaults to the Bake file's directory. Explicit `ReadRoots` and
+  `WriteRoots` can widen it. Symlinks and output archive traversal are refused;
+  existing output files are replaced. Cancellation/failure does not roll back
+  images or completed outputs, and host outputs may be partial.
+- Contexts can be local directories or daemon-resolved sources. Main contexts
+  must be local. Linked target and OCI-layout contexts are refused.
+- Exporter/attestation support still depends on the Engine's image store, as it
+  does with Buildx. Registry cache and attestations need the containerd image store.
+
+The old `ComposeBuildSupport.ExplainGap` describes only the legacy Engine
+`POST /build` boundary, not `BakeExecutor`.
 
 ## Compatibility
 
