@@ -102,13 +102,13 @@ public sealed class HclValue
         this.Boolean = boolean;
     }
 
-    /// <summary>Gets the value kind: string, number, bool, null, list, map, reference, conditional, equal, not-equal, and, or, call, list-for, map-for, &lt;, &gt;, &lt;=, &gt;=, or !. The and/or kinds represent &amp;&amp;/|| operators, not calls. Comparison and negation kinds use their operator spelling. Expression operands remain unevaluated until evaluation.</summary>
+    /// <summary>Gets the value kind: string, number, bool, null, list, map, reference, conditional, equal, not-equal, and, or, call, list-for, map-for, splat, attribute-splat, &lt;, &gt;, &lt;=, &gt;=, or !. The and/or kinds represent &amp;&amp;/|| operators, not calls. Comparison and negation kinds use their operator spelling. Splat kinds are full <c>subject[*]</c> and attribute <c>subject.*</c> projections. Expression operands remain unevaluated until evaluation.</summary>
     public string Kind
     {
         get;
     }
 
-    /// <summary>Gets string content, preserving interpolation as text, the variable name for an unresolved reference or for-expression binding, or the function name for a call.</summary>
+    /// <summary>Gets string content, preserving interpolation as text, the variable name for an unresolved reference or for-expression binding, the function name for a call, or the projected attribute name for a splat.</summary>
     public string? Text
     {
         get;
@@ -126,7 +126,7 @@ public sealed class HclValue
         get;
     }
 
-    /// <summary>Gets list elements, call arguments, or expression operands in source order, or an empty list for other kinds. For expressions contain collection, key (null for lists), result, and filter operands.</summary>
+    /// <summary>Gets list elements, call arguments, expression operands, or the subject of a splat in source order, or an empty list for other kinds. For expressions contain collection, key (null for lists), result, and filter operands.</summary>
     public IReadOnlyList<HclValue> Items { get; private init; } = [];
 
     /// <summary>Gets map entries in source order, or an empty list for other kinds.</summary>
@@ -188,6 +188,17 @@ public sealed class HclValue
     /// <param name="operands">Operands in source order.</param>
     /// <returns>An unevaluated expression.</returns>
     internal static HclValue FromExpression(string kind, params HclValue[] operands) => new(kind, null, 0, false) { Items = operands };
+
+    /// <summary>Creates an unevaluated splat projection.</summary>
+    /// <param name="kind">Full splat or attribute splat.</param>
+    /// <param name="subject">The value being projected.</param>
+    /// <param name="attribute">The projected attribute name, or null to keep the subject list intact.</param>
+    /// <returns>An unevaluated splat projection.</returns>
+    internal static HclValue FromSplat(string kind, HclValue subject, string? attribute) =>
+        new(kind, attribute, 0, false)
+        {
+            Items = [subject],
+        };
 
     /// <summary>Creates a scoped for expression with unevaluated operands.</summary>
     /// <param name="kind">List-for or map-for.</param>

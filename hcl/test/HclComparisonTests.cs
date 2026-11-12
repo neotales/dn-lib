@@ -57,7 +57,7 @@ public sealed class HclComparisonTests
     [InlineData("!1", "!")]
     [InlineData("!\"true\"", "!")]
     [InlineData("!null", "!")]
-    [InlineData("false && value[*] < 2", "splat")]
+    [InlineData("[1][*] < 2", "<")]
     [InlineData("!value.*", "splat")]
     public void Invalid_operands_and_splats_fail_closed_with_the_cause(string expression, string cause)
     {

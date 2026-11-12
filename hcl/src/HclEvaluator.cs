@@ -2,11 +2,11 @@ using System.Globalization;
 
 namespace Neotales.Hcl;
 
-/// <summary>Evaluates literal variable defaults, string interpolation and directives, scalar equality, exact numeric comparisons, boolean negation, short-circuit boolean operators, lazy conditionals, scoped for expressions, and a bounded pure function set in Bake-sized HCL documents.</summary>
+/// <summary>Evaluates literal variable defaults, string interpolation and directives, scalar equality, exact numeric comparisons, boolean negation, short-circuit boolean operators, lazy conditionals, scoped for expressions, splat projections, and a bounded pure function set in Bake-sized HCL documents.</summary>
 public static partial class HclEvaluator
 {
     /// <summary>Returns a new document with variable blocks removed and expressions evaluated. Numeric interpolation and equality preserve exact source tokens. Operators &lt;, &gt;, &lt;=, and &gt;= compare exact decimal token values without rounding, rejecting non-numbers and numbers without tokens by operator name. Unary ! requires a boolean. Negation binds tighter than numeric comparisons, which bind tighter than equality and &amp;&amp;. Only selected conditional branches and included for results resolve references, but all expressions reject unsupported syntax. For bindings are local to each iteration; map results reject duplicate keys. Does not read the environment or mutate the input.</summary>
-    /// <remarks>Operators &amp;&amp; and || require boolean operands and skip the right operand when the left determines the result; unsupported syntax is still rejected on both sides. Equality binds tighter than &amp;&amp;, then ||, then conditionals; parentheses can group expressions. Quoted templates and heredocs support interpolation and if/else/endif and for/endfor directives with local bindings; tilde markers trim adjacent literal whitespace. Only selected template branches resolve references, but all bodies validate syntax. Both &lt;&lt;MARKER and &lt;&lt;-MARKER heredocs are accepted in attributes, lists, and maps. MARKER is an identifier; its closing line contains only that identifier, optionally preceded by indentation for &lt;&lt;-. The &lt;&lt;- form strips up to the closing marker's number of leading spaces or tabs from each body line. The closing marker and the newline immediately before it are not part of the value. Only lower, upper, trimspace, replace, join, split, length, and, or, and not calls are accepted. Call arguments evaluate left to right, without boolean short-circuiting. Case conversion is invariant; string length counts UTF-16 code units. Calls perform no I/O and read no clock. Variable defaults must remain literals.</remarks>
+    /// <remarks>Operators &amp;&amp; and || require boolean operands and skip the right operand when the left determines the result; unsupported syntax is still rejected on both sides. Equality binds tighter than &amp;&amp;, then ||, then conditionals; parentheses can group expressions. Quoted templates and heredocs support interpolation and if/else/endif and for/endfor directives with local bindings; tilde markers trim adjacent literal whitespace. Only selected template branches resolve references, but all bodies validate syntax. Both &lt;&lt;MARKER and &lt;&lt;-MARKER heredocs are accepted in attributes, lists, and maps. MARKER is an identifier; its closing line contains only that identifier, optionally preceded by indentation for &lt;&lt;-. The &lt;&lt;- form strips up to the closing marker's number of leading spaces or tabs from each body line. The closing marker and the newline immediately before it are not part of the value. Full <c>subject[*]</c> splats require a list or null and return the list itself or an empty list. Attribute <c>subject.*.name</c> splats wrap a non-list subject in a one-element list and project an identifier attribute from each map element; a null subject yields an empty list. Projected values must be strings, numbers, booleans, or null; missing keys, non-map elements, and collection-valued attributes fail closed. A bare <c>.*</c> is refused while parsing. Only lower, upper, trimspace, replace, join, split, length, and, or, and not calls are accepted. Call arguments evaluate left to right, without boolean short-circuiting. Case conversion is invariant; string length counts UTF-16 code units. Calls perform no I/O and read no clock. Variable defaults must remain literals.</remarks>
     /// <param name="document">A complete document from <see cref="HclParser.Parse"/>. Only variable, target, and group blocks are accepted.</param>
     /// <returns>Target and group blocks in source order, with evaluated attributes. Inheritance is left to the consumer.</returns>
     /// <exception cref="InvalidOperationException">A variable has no literal default, an evaluated reference is unbound, or an unsupported construct occurs, even in an unselected branch or unused block.</exception>
@@ -93,7 +93,7 @@ public static partial class HclEvaluator
     private static void CheckLiteral(HclValue value)
     {
         ValidateValue(value);
-        if (value.Kind is "reference" or "conditional" or "equal" or "not-equal" or "and" or "or" or "list-for" or "map-for" or "call" or "<" or ">" or "<=" or ">=" or "!")
+        if (value.Kind is "reference" or "conditional" or "equal" or "not-equal" or "and" or "or" or "list-for" or "map-for" or "call" or "splat" or "attribute-splat" or "<" or ">" or "<=" or ">=" or "!")
             throw Unsupported("variable default expression (a literal is required)");
         if (value.Kind == "string" && value.Text!.Contains("%{", StringComparison.Ordinal))
             throw Unsupported("template directive in variable default");
@@ -175,6 +175,9 @@ public static partial class HclEvaluator
             return EvaluateValue(value.Items[condition.Boolean ? 1 : 2], variables, strictEquality);
         }
 
+        if (value.Kind is "splat" or "attribute-splat")
+            return EvaluateSplat(value, variables, strictEquality);
+
         if (value.Kind is "equal" or "not-equal")
         {
             var left = EvaluateValue(value.Items[0], variables, strictEquality);
@@ -204,6 +207,44 @@ public static partial class HclEvaluator
         }
 
         return value;
+    }
+
+    private static HclValue EvaluateSplat(HclValue expression, Dictionary<string, HclValue> variables, bool strictEquality)
+    {
+        // The subject is always evaluated: projection is not lazy, and a refused
+        // construct inside it must still name that construct.
+        var subject = EvaluateValue(expression.Items[0], variables, strictEquality);
+        if (subject.Kind == "null")
+            return HclValue.FromList([]);
+        if (expression.Kind == "splat")
+        {
+            if (subject.Kind != "list")
+                throw Unsupported("splat expression operand (a list or null is required)");
+            if (expression.Text is null)
+                return subject;
+        }
+        else if (subject.Kind != "list")
+        {
+            // Attribute splats wrap a single non-list value so one projection rule
+            // serves both forms.
+            subject = HclValue.FromList([subject]);
+        }
+
+        string attribute = expression.Text!;
+        var projected = new List<HclValue>();
+        foreach (var element in subject.Items)
+        {
+            if (element.Kind != "map")
+                throw Unsupported($"splat expression element (a map is required to project '{attribute}')");
+            var entry = element.Entries.FirstOrDefault(candidate => string.Equals(candidate.Name, attribute, StringComparison.Ordinal));
+            if (entry is null)
+                throw Unsupported($"splat expression attribute '{attribute}' (no such key in an element)");
+            if (entry.Value.Kind is not ("string" or "number" or "bool" or "null"))
+                throw Unsupported($"splat expression attribute '{attribute}' (a string, number, boolean, or null is required)");
+            projected.Add(entry.Value);
+        }
+
+        return HclValue.FromList(projected);
     }
 
     private static int CompareNumericTokens(string left, string right)

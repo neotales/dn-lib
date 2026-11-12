@@ -46,7 +46,7 @@ public sealed class HclHeredocTests
     [InlineData("<<-TEXT\nbody\n TEXT suffix", "heredoc")]
     [InlineData("<<123\nbody\n123", "heredoc")]
     [InlineData("<<TEXT body\nTEXT", "heredoc")]
-    [InlineData("<<TEXT\n%{if false}${value[*]}%{endif}\nTEXT", "splat")]
+    [InlineData("<<TEXT\n%{if false}${value.*}%{endif}\nTEXT", "splat")]
     [InlineData("<<-TEXT\n  %{for name in []}${value.*}%{endfor}\n  TEXT", "splat")]
     [InlineData("<<TEXT\n%{if false}${timestamp()}%{endif}\nTEXT", "timestamp")]
     [InlineData("<<TEXT\n%{if true}body\nTEXT", "if")]

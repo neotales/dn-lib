@@ -240,11 +240,30 @@ value. Body text is literal (backslashes are not escapes), but `${...}`,
 strings. Refused body constructs still fail closed by name, even in skipped
 branches; an unclosed heredoc fails closed and names the heredoc.
 
+Attributes, `${...}`, conditionals, for expressions, and templates also accept
+these splat forms:
+
+```hcl
+tags = ["app:one", "app:two"][*]
+names = [{ name = "first" }, { name = "second" }][*].name
+single = { name = "first" }.*.name
+```
+
+`subject[*]` requires a list or null: a list is returned unchanged and null
+becomes an empty list; any other subject fails closed and names the splat.
+`subject[*].key` and `subject.*.key` project the identifier `key` from each map
+element, with `subject.*` wrapping a non-list subject as a one-element list.
+`null.*.key` is an empty list. A projected attribute must be a string, number,
+boolean, or null; a missing key, a non-map element, or a list or map attribute
+fails closed and names the splat. Projected numeric tokens keep their exact
+source spelling. A bare `subject.*` with no attribute is refused while parsing.
+
 Selected unbound variables and variables with neither override nor default fail.
-Splats, unknown directives, and modules remain refused by construct name. Overrides must be supplied
-through the overload, not top-level HCL attributes. JSON declares no HCL variables,
-so nonempty overrides fail closed; otherwise JSON behavior is unchanged, including
-its literal handling of `${NAME}` strings.
+Unknown directives and module blocks remain refused by construct name; a bare
+`.*` is refused while parsing. Overrides must be supplied through the overload,
+not top-level HCL attributes. JSON declares no HCL variables, so nonempty
+overrides fail closed; otherwise JSON behavior is unchanged, including its
+literal handling of `${NAME}` strings.
 
 This is not a Compose document or Dockerfile parser. It reads the Bake file's
 own grammar and sends Dockerfiles to BuildKit.

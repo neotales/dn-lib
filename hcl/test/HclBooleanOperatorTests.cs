@@ -61,13 +61,13 @@ public sealed class HclBooleanOperatorTests
     [InlineData("false || null", "||")]
     [InlineData("true && UNKNOWN", "unbound variable")]
     [InlineData("false || UNKNOWN", "unbound variable")]
-    [InlineData("false && value[*]", "splat")]
+    [InlineData("false && value.*", "splat")]
     [InlineData("true || value.*", "splat")]
-    [InlineData("value[*] || true", "splat")]
+    [InlineData("[true][*] || true", "||")]
     [InlineData("false && timestamp()", "timestamp")]
     [InlineData("true || timestamp()", "timestamp")]
     [InlineData("timestamp() && false", "timestamp")]
-    [InlineData("false && \"${value[*]}\"", "splat")]
+    [InlineData("false && \"${value.*}\"", "splat")]
     [InlineData("true || \"%{ unsupported }x\"", "directive")]
     public void Invalid_operands_and_refused_constructs_fail_closed(string expression, string cause)
     {

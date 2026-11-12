@@ -3,7 +3,7 @@ using System.Text;
 
 namespace Neotales.Hcl;
 
-/// <summary>Parses the supported value, conditional, boolean-operator, numeric-comparison, negation, equality, function-call, for-expression, and block subset of HCL without evaluating it.</summary>
+/// <summary>Parses the supported value, conditional, boolean-operator, numeric-comparison, negation, equality, function-call, for-expression, splat-projection, and block subset of HCL without evaluating it.</summary>
 public static class HclParser
 {
     /// <summary>Parses all input or throws; unsupported expressions and malformed syntax never return partial documents.</summary>
@@ -155,10 +155,42 @@ public static class HclParser
         private HclValue Primary()
         {
             var value = this.PrimaryValue();
+            if (this.Current.Kind == TokenKind.Dot && this.Peek(1).Kind == TokenKind.Star)
+            {
+                this.Take();
+                this.Take();
+                value = this.Splat("attribute-splat", value, true);
+            }
+            else if (this.Current.Kind == TokenKind.LeftBracket && this.Peek(1).Kind == TokenKind.Star)
+            {
+                this.Take();
+                this.Take();
+                this.Expect(TokenKind.RightBracket, "splat closing bracket");
+                value = this.Splat("splat", value, false);
+            }
+
             if (this.Current.Kind is TokenKind.Dot or TokenKind.Star ||
                 (this.Current.Kind == TokenKind.LeftBracket && this.Peek(1).Kind == TokenKind.Star))
                 Fail(this.Current, "splat expression");
             return value;
+        }
+
+        private HclValue Splat(string kind, HclValue subject, bool projectionRequired)
+        {
+            string? attribute = null;
+            if (this.Current.Kind == TokenKind.Dot)
+            {
+                this.Take();
+                if (this.Current.Kind != TokenKind.Identifier)
+                    Fail(this.Current, "splat expression");
+                attribute = this.Take().Text;
+            }
+            else if (projectionRequired)
+            {
+                Fail(this.Current, "splat expression");
+            }
+
+            return HclValue.FromSplat(kind, subject, attribute);
         }
 
         private HclValue PrimaryValue()

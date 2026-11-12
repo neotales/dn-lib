@@ -110,7 +110,7 @@ public sealed class HclFunctionTests
     [InlineData("replace(\"x\", SECOND, THIRD)", "unbound variable 'SECOND'")]
     [InlineData("lower(FIRST, SECOND)", "unbound variable 'FIRST'")]
     [InlineData("replace(not(1), SECOND, THIRD)", "function 'not'")]
-    [InlineData("upper([\"a\"][*])", "splat")]
+    [InlineData("upper([\"a\"][*])", "upper")]
     [InlineData("upper(\"a\").*", "splat")]
     public void Invalid_calls_fail_closed_and_name_the_cause(string expression, string cause)
     {

@@ -128,7 +128,7 @@ public sealed class HclEvaluatorTests
     [InlineData("[for x in 1 : x]", "for collection")]
     [InlineData("[for x in [true] : x if 1]", "boolean")]
     [InlineData("{for x in [true] : x => x}", "map key")]
-    [InlineData("[for x in [] : \"${x[*]}\"]", "splat")]
+    [InlineData("[for x in [] : \"${x.*}\"]", "splat")]
     [InlineData("[for x in [] : \"%{ unsupported }x\"]", "directive")]
     [InlineData("[for x in [] : \"${unsupported_function(x)}\"]", "unsupported_function")]
     public void For_evaluation_failures_still_fail_closed(string expression, string construct)
