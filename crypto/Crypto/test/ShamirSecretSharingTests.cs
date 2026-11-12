@@ -15,6 +15,18 @@ namespace Neotales.Crypto.Tests
         }
 
         [Fact]
+        public void Combine_Recovers_A_Known_Share_Set()
+        {
+            var shares = new[]
+            {
+                new ShamirShare(1, [0x51]),
+                new ShamirShare(2, [0x64]),
+            };
+
+            Assert.Equal(new byte[] { 0x42 }, ShamirSecretSharing.Combine(shares));
+        }
+
+        [Fact]
         public void Split_Creates_Different_Shares()
         {
             var shares = ShamirSecretSharing.Split("secret"u8.ToArray(), 2, 3);

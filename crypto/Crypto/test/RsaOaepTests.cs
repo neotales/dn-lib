@@ -77,6 +77,27 @@ namespace Neotales.Crypto.Tests
         }
 
         [Fact]
+        public void Private_Operation_Round_Trips_A_Valid_Ciphertext()
+        {
+            var key = CreateKey();
+            var message = "blinded private operation"u8.ToArray();
+
+            var ciphertext = RsaOaep.Encrypt(
+                message,
+                key,
+                HashAlgorithmName.SHA256,
+                "blinded label"u8);
+
+            Assert.Equal(
+                message,
+                RsaOaep.Decrypt(
+                    ciphertext,
+                    key,
+                    HashAlgorithmName.SHA256,
+                    "blinded label"u8));
+        }
+
+        [Fact]
         public void Rejects_Nonzero_Padding_Before_The_Separator()
         {
             var key = CreateKey();

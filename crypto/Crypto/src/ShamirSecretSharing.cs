@@ -76,26 +76,35 @@ namespace Neotales.Crypto
             var shareArray = shares.ToArray();
             ValidateCombine(shareArray);
             var secret = new byte[shareArray[0].Value.Length];
+            var basis = new int[shareArray.Length];
+
+            // The interpolation coefficients depend only on the public share
+            // indices, so they are computed once per share set instead of once
+            // per secret byte.
+            for (var i = 0; i < shareArray.Length; i++)
+            {
+                var xi = shareArray[i].Index;
+                var coefficient = 1;
+                for (var j = 0; j < shareArray.Length; j++)
+                {
+                    if (i == j)
+                    {
+                        continue;
+                    }
+
+                    var xj = shareArray[j].Index;
+                    coefficient = Multiply(coefficient, Divide(xj, xi ^ xj));
+                }
+
+                basis[i] = coefficient;
+            }
 
             for (var byteIndex = 0; byteIndex < secret.Length; byteIndex++)
             {
                 var value = 0;
                 for (var i = 0; i < shareArray.Length; i++)
                 {
-                    var xi = shareArray[i].Index;
-                    var basis = 1;
-                    for (var j = 0; j < shareArray.Length; j++)
-                    {
-                        if (i == j)
-                        {
-                            continue;
-                        }
-
-                        var xj = shareArray[j].Index;
-                        basis = Multiply(basis, Divide(xj, xi ^ xj));
-                    }
-
-                    value ^= Multiply(shareArray[i].Value[byteIndex], basis);
+                    value ^= Multiply(shareArray[i].Value[byteIndex], basis[i]);
                 }
 
                 secret[byteIndex] = (byte)value;
@@ -175,56 +184,40 @@ namespace Neotales.Crypto
                 throw new DivideByZeroException();
             }
 
-            return left == 0 ? 0 : Exp((Log(left) + 255 - Log(right)) % 255);
+            return left == 0 ? 0 : Multiply(left, Invert(right));
         }
 
-        private static int Multiply(int left, int right) => left == 0 || right == 0 ? 0 : Exp((Log(left) + Log(right)) % 255);
-
-        private static int Exp(int exponent)
+        private static int Invert(int value)
         {
-            var value = 1;
-            for (var i = 0; i < exponent; i++)
+            // In GF(256) every nonzero element satisfies value^254 = value^-1.
+            // Bits 1 through 7 of 254 are set, so seven squarings and multiplies
+            // give a fixed trip count independent of the value.
+            var result = 1;
+            var factor = Multiply(value, value);
+            for (var i = 0; i < 7; i++)
             {
-                value = MultiplyNoLut(value, 0x03);
+                result = Multiply(result, factor);
+                factor = Multiply(factor, factor);
             }
 
-            return value;
+            return result;
         }
 
-        private static int Log(int value)
+        private static int Multiply(int left, int right)
         {
-            var current = 1;
-            for (var i = 0; i < 255; i++)
-            {
-                if (current == value)
-                {
-                    return i;
-                }
-
-                current = MultiplyNoLut(current, 0x03);
-            }
-
-            throw new ArgumentOutOfRangeException(nameof(value), "Value is not in GF(256).");
-        }
-
-        private static int MultiplyNoLut(int left, int right)
-        {
+            // Russian-peasant multiplication with a fixed eight rounds. The
+            // conditional XORs are mask arithmetic, so the loop count and the
+            // control flow do not depend on either operand.
+            var a = left & 0xFF;
+            var b = right & 0xFF;
             var product = 0;
-            var a = left;
-            var b = right;
-            while (b > 0)
+            for (var i = 0; i < 8; i++)
             {
-                if ((b & 1) != 0)
-                {
-                    product ^= a;
-                }
-
-                a <<= 1;
-                if ((a & 0x100) != 0)
-                {
-                    a ^= 0x11B;
-                }
-
+                var bit = b & 1;
+                product ^= a & (0 - bit);
+                var carry = (a >> 7) & 1;
+                a = (a << 1) & 0xFF;
+                a ^= 0x1B & (0 - carry);
                 b >>= 1;
             }
 

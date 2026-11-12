@@ -200,77 +200,89 @@ namespace Neotales.Crypto
         {
             plaintext = null;
             var hashLength = GetHashLength(hashAlgorithm);
-            var (modulus, exponent, modulusLength) = ReadPrivateKey(key);
-            if (ciphertext.Length != modulusLength)
-                return false;
-
-            _ = GetMaxMessageLength(modulusLength, hashLength, label.Length);
-            var encoded = Exponentiate(ciphertext, modulus, exponent, modulusLength);
-            var dataBlockLength = checked(modulusLength - hashLength - 1);
-            var dataBlock = new byte[dataBlockLength];
-            var seed = new byte[hashLength];
-            var labelHash = HashData(hashAlgorithm, label);
-            var dataBlockMask = new byte[dataBlockLength];
-            var seedMask = new byte[hashLength];
-            uint valid = 0;
-
+            var (modulus, publicExponent, privateExponentBytes, modulusLength) = ReadPrivateKey(key);
             try
             {
-                valid |= encoded[0];
-                var seedMaskInput = encoded.AsSpan(1 + hashLength, dataBlockLength);
-                encoded.AsSpan(1 + hashLength, dataBlockLength).CopyTo(dataBlock);
-                Mgf1(seedMaskInput, hashLength, hashAlgorithm, seedMask);
-                for (var index = 0; index < hashLength; index++)
-                {
-                    seed[index] = (byte)(encoded[1 + index] ^ seedMask[index]);
-                }
-
-                // The first MGF1 mask is applied to the data block, and the second
-                // mask is applied to the encoded seed. Recompute the data-block
-                // mask after recovering the seed.
-                Mgf1(seed, dataBlockLength, hashAlgorithm, dataBlockMask);
-                for (var index = 0; index < dataBlockLength; index++)
-                {
-                    dataBlock[index] ^= dataBlockMask[index];
-                }
-
-                for (var index = 0; index < hashLength; index++)
-                {
-                    valid |= (uint)(dataBlock[index] ^ labelHash[index]);
-                }
-
-                var foundSeparator = 0u;
-                var separatorIndex = 0u;
-                for (var index = hashLength; index < dataBlockLength; index++)
-                {
-                    var difference = (uint)(dataBlock[index] ^ 1);
-                    var isSeparator = 1u ^ ((difference | (0u - difference)) >> 31);
-                    var paddingMask = (foundSeparator ^ 1u) & (isSeparator ^ 1u);
-                    valid |= (uint)dataBlock[index] & (0u - paddingMask);
-                    var takeSeparator = isSeparator & (foundSeparator ^ 1u);
-                    separatorIndex |= (uint)index * takeSeparator;
-                    foundSeparator |= isSeparator;
-                }
-
-                valid |= foundSeparator ^ 1u;
-                var separator = separatorIndex;
-                if (valid != 0 || separator >= (uint)dataBlockLength)
-                {
+                if (ciphertext.Length != modulusLength)
                     return false;
-                }
 
-                var message = dataBlock.AsSpan((int)separator + 1).ToArray();
-                plaintext = message;
-                return true;
+                _ = GetMaxMessageLength(modulusLength, hashLength, label.Length);
+                var encoded = PrivateExponentiate(
+                    ciphertext,
+                    modulus,
+                    publicExponent,
+                    privateExponentBytes,
+                    modulusLength);
+                var dataBlockLength = checked(modulusLength - hashLength - 1);
+                var dataBlock = new byte[dataBlockLength];
+                var seed = new byte[hashLength];
+                var labelHash = HashData(hashAlgorithm, label);
+                var dataBlockMask = new byte[dataBlockLength];
+                var seedMask = new byte[hashLength];
+                uint valid = 0;
+
+                try
+                {
+                    valid |= encoded[0];
+                    var seedMaskInput = encoded.AsSpan(1 + hashLength, dataBlockLength);
+                    encoded.AsSpan(1 + hashLength, dataBlockLength).CopyTo(dataBlock);
+                    Mgf1(seedMaskInput, hashLength, hashAlgorithm, seedMask);
+                    for (var index = 0; index < hashLength; index++)
+                    {
+                        seed[index] = (byte)(encoded[1 + index] ^ seedMask[index]);
+                    }
+
+                    // The first MGF1 mask is applied to the data block, and the second
+                    // mask is applied to the encoded seed. Recompute the data-block
+                    // mask after recovering the seed.
+                    Mgf1(seed, dataBlockLength, hashAlgorithm, dataBlockMask);
+                    for (var index = 0; index < dataBlockLength; index++)
+                    {
+                        dataBlock[index] ^= dataBlockMask[index];
+                    }
+
+                    for (var index = 0; index < hashLength; index++)
+                    {
+                        valid |= (uint)(dataBlock[index] ^ labelHash[index]);
+                    }
+
+                    var foundSeparator = 0u;
+                    var separatorIndex = 0u;
+                    for (var index = hashLength; index < dataBlockLength; index++)
+                    {
+                        var difference = (uint)(dataBlock[index] ^ 1);
+                        var isSeparator = 1u ^ ((difference | (0u - difference)) >> 31);
+                        var paddingMask = (foundSeparator ^ 1u) & (isSeparator ^ 1u);
+                        valid |= (uint)dataBlock[index] & (0u - paddingMask);
+                        var takeSeparator = isSeparator & (foundSeparator ^ 1u);
+                        separatorIndex |= (uint)index * takeSeparator;
+                        foundSeparator |= isSeparator;
+                    }
+
+                    valid |= foundSeparator ^ 1u;
+                    var separator = separatorIndex;
+                    if (valid != 0 || separator >= (uint)dataBlockLength)
+                    {
+                        return false;
+                    }
+
+                    var message = dataBlock.AsSpan((int)separator + 1).ToArray();
+                    plaintext = message;
+                    return true;
+                }
+                finally
+                {
+                    CryptographicOperations.ZeroMemory(encoded);
+                    CryptographicOperations.ZeroMemory(dataBlock);
+                    CryptographicOperations.ZeroMemory(seed);
+                    CryptographicOperations.ZeroMemory(labelHash);
+                    CryptographicOperations.ZeroMemory(dataBlockMask);
+                    CryptographicOperations.ZeroMemory(seedMask);
+                }
             }
             finally
             {
-                CryptographicOperations.ZeroMemory(encoded);
-                CryptographicOperations.ZeroMemory(dataBlock);
-                CryptographicOperations.ZeroMemory(seed);
-                CryptographicOperations.ZeroMemory(labelHash);
-                CryptographicOperations.ZeroMemory(dataBlockMask);
-                CryptographicOperations.ZeroMemory(seedMask);
+                CryptographicOperations.ZeroMemory(privateExponentBytes);
             }
         }
 
@@ -314,16 +326,19 @@ namespace Neotales.Crypto
             return (modulus, exponent, modulusBytes.Length);
         }
 
-        private static (BigInteger modulus, BigInteger exponent, int length) ReadPrivateKey(
+        private static (BigInteger modulus, BigInteger publicExponent, byte[] privateExponentBytes, int length) ReadPrivateKey(
             RSAParameters key)
         {
             var publicKey = ReadPublicKey(key);
             var privateExponentBytes = NormalizeUnsigned(key.D, "RSA private exponent");
             var privateExponent = new BigInteger(privateExponentBytes, isUnsigned: true, isBigEndian: true);
             if (privateExponent <= BigInteger.Zero || privateExponent >= publicKey.modulus)
+            {
+                CryptographicOperations.ZeroMemory(privateExponentBytes);
                 throw new CryptographicException("The RSA private exponent is invalid.");
+            }
 
-            return (publicKey.modulus, privateExponent, publicKey.length);
+            return (publicKey.modulus, publicKey.exponent, privateExponentBytes, publicKey.length);
         }
 
         private static byte[] NormalizeUnsigned(byte[]? value, string name)
@@ -383,11 +398,97 @@ namespace Neotales.Crypto
                 throw new CryptographicException("The RSA input representative is out of range.");
 
             var result = BigInteger.ModPow(value, exponent, modulus);
-            var output = new byte[modulusLength];
-            var resultBytes = result.ToByteArray(isUnsigned: true, isBigEndian: true);
-            var copyLength = Math.Min(resultBytes.Length, modulusLength);
-            resultBytes.AsSpan(resultBytes.Length - copyLength).CopyTo(output.AsSpan(modulusLength - copyLength));
-            CryptographicOperations.ZeroMemory(resultBytes);
+            return ToFixedWidth(result, modulusLength);
+        }
+
+        /// <summary>
+        /// Raises the input to the private exponent with base blinding so the
+        /// unblinded representative is never the base of the private exponentiation.
+        /// </summary>
+        private static byte[] PrivateExponentiate(
+            ReadOnlySpan<byte> input,
+            BigInteger modulus,
+            BigInteger publicExponent,
+            ReadOnlySpan<byte> privateExponentBytes,
+            int modulusLength)
+        {
+            var value = new BigInteger(input, isUnsigned: true, isBigEndian: true);
+            if (value >= modulus)
+                throw new CryptographicException("The RSA input representative is out of range.");
+
+            // Base blinding: with r uniform in [1, n), gcd(r, n) = 1, and e*d = 1
+            // modulo the group order, (c * r^e)^d * r^-1 = c^d (mod n). The base of
+            // the private ModPow is random, so a timing signal no longer tracks the
+            // secret exponent's correlation with a chosen ciphertext.
+            var (blindingFactor, blindingInverse) = CreateBlindingPair(modulus);
+            var blindedValue = (value * BigInteger.ModPow(blindingFactor, publicExponent, modulus)) % modulus;
+            var privateExponent = new BigInteger(privateExponentBytes, isUnsigned: true, isBigEndian: true);
+            var blindedResult = BigInteger.ModPow(blindedValue, privateExponent, modulus);
+            var result = (blindedResult * blindingInverse) % modulus;
+            return ToFixedWidth(result, modulusLength);
+        }
+
+        private static (BigInteger factor, BigInteger inverse) CreateBlindingPair(BigInteger modulus)
+        {
+            var upper = modulus - BigInteger.One;
+            var buffer = new byte[modulus.GetByteCount(isUnsigned: true)];
+            try
+            {
+                while (true)
+                {
+                    RandomNumberGenerator.Fill(buffer);
+                    var factor = (new BigInteger(buffer, isUnsigned: true, isBigEndian: true) % upper) + BigInteger.One;
+                    if (TryModularInverse(factor, modulus, out var inverse))
+                        return (factor, inverse);
+                }
+            }
+            finally
+            {
+                CryptographicOperations.ZeroMemory(buffer);
+            }
+        }
+
+        private static bool TryModularInverse(BigInteger value, BigInteger modulus, out BigInteger inverse)
+        {
+            var previousRemainder = value;
+            var remainder = modulus;
+            var previousCoefficient = BigInteger.One;
+            var coefficient = BigInteger.Zero;
+
+            while (!remainder.IsZero)
+            {
+                var quotient = previousRemainder / remainder;
+                (previousRemainder, remainder) = (remainder, previousRemainder - (quotient * remainder));
+                (previousCoefficient, coefficient) = (coefficient, previousCoefficient - (quotient * coefficient));
+            }
+
+            if (!previousRemainder.IsOne)
+            {
+                inverse = BigInteger.Zero;
+                return false;
+            }
+
+            inverse = previousCoefficient % modulus;
+            if (inverse.Sign < 0)
+                inverse += modulus;
+
+            return true;
+        }
+
+        private static byte[] ToFixedWidth(BigInteger value, int length)
+        {
+            var output = new byte[length];
+            var bytes = value.ToByteArray(isUnsigned: true, isBigEndian: true);
+            try
+            {
+                var copyLength = Math.Min(bytes.Length, length);
+                bytes.AsSpan(bytes.Length - copyLength).CopyTo(output.AsSpan(length - copyLength));
+            }
+            finally
+            {
+                CryptographicOperations.ZeroMemory(bytes);
+            }
+
             return output;
         }
 
