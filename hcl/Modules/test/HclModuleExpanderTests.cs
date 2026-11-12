@@ -141,6 +141,25 @@ public sealed class HclModuleExpanderTests
     }
 
     [Fact]
+    public void A_group_label_does_not_make_an_inherits_entry_child_local()
+    {
+        var document = Expand(
+            """module "edge" { source = "child" }""",
+            new Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                ["child"] = """
+                    group "base" { targets = ["app"] }
+                    target "app" { inherits = ["base"] }
+                    """,
+            });
+        var app = Assert.Single(document.Blocks, block => block.Labels[0] == "edge.app");
+        var inherits = Assert.Single(app.Attributes, attribute => attribute.Name == "inherits");
+        Assert.Equal(["base"], inherits.Value.Items.Select(item => item.Text));
+        var group = Assert.Single(document.Blocks, block => block.Labels[0] == "edge.base");
+        Assert.Equal(["edge.app"], Assert.Single(group.Attributes).Value.Items.Select(item => item.Text));
+    }
+
+    [Fact]
     public void A_nested_module_rewrites_references_at_each_level()
     {
         var document = Expand(

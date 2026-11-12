@@ -7,12 +7,13 @@ namespace Neotales.Hcl.Modules;
 /// with the child's target and group blocks, prefixes every label with the module
 /// name and a dot, and evaluates the child with the module's remaining attributes as
 /// string overrides for the variables the child declares. References to child-local
-/// targets and groups in a group's <c>targets</c> list or a target's <c>inherits</c>
-/// list are prefixed too; a reference that is not child-local keeps its name. Nested
-/// modules expand first against the same map. A missing source, a cycle, an
-/// undeclared override, a non-string override, or a duplicate label after prefixing
-/// fails closed and names what is wrong. No file, environment variable, or network
-/// resource is read.
+/// targets in a group's <c>targets</c> list or a target's <c>inherits</c> list are
+/// prefixed too; a reference that is not a child-local target keeps its name. A
+/// group label never makes a reference look child-local, because both lists name
+/// targets. Nested modules expand first against the same map. A missing source, a
+/// cycle, an undeclared override, a non-string override, or a duplicate label after
+/// prefixing fails closed and names what is wrong. No file, environment variable, or
+/// network resource is read.
 /// </remarks>
 public static class HclModuleExpander
 {
@@ -134,25 +135,28 @@ public static class HclModuleExpander
             throw new InvalidOperationException($"Module '{name}': {exception.Message}", exception);
         }
 
-        var local = evaluated.Blocks
-            .Where(childBlock => childBlock.Type is "target" or "group")
+        // Both reference attributes name targets: inherits is resolved against the
+        // target set, and a group's targets list names targets. A group label must
+        // not make an entry look child-local, so only target labels are collected.
+        var localTargets = evaluated.Blocks
+            .Where(childBlock => childBlock.Type == "target")
             .SelectMany(childBlock => childBlock.Labels)
             .ToHashSet(StringComparer.Ordinal);
-        return [.. evaluated.Blocks.Select(childBlock => Prefix(childBlock, name, local))];
+        return [.. evaluated.Blocks.Select(childBlock => Prefix(childBlock, name, localTargets))];
     }
 
-    private static HclBlock Prefix(HclBlock block, string module, HashSet<string> local)
+    private static HclBlock Prefix(HclBlock block, string module, HashSet<string> localTargets)
     {
         var attributes = block.Attributes
-            .Select(attribute => new HclAttribute(attribute.Name, Rewrite(block.Type, attribute, module, local)))
+            .Select(attribute => new HclAttribute(attribute.Name, Rewrite(block.Type, attribute, module, localTargets)))
             .ToArray();
         return new(block.Type, [.. block.Labels.Select(label => $"{module}.{label}")], attributes, block.Blocks);
     }
 
-    private static HclValue Rewrite(string type, HclAttribute attribute, string module, HashSet<string> local)
+    private static HclValue Rewrite(string type, HclAttribute attribute, string module, HashSet<string> localTargets)
     {
-        // Only the two attributes that name another target or group are references.
-        // An item that is not child-local keeps its name, which is how an outer
+        // Only the two attributes that name another target are references. An item
+        // that is not a child-local target keeps its name, which is how an outer
         // target can still be named on purpose.
         bool references = (type == "group" && attribute.Name == "targets") ||
             (type == "target" && attribute.Name == "inherits");
@@ -162,7 +166,7 @@ public static class HclModuleExpander
         }
 
         return HclValue.FromList([.. attribute.Value.Items.Select(item =>
-            item.Kind == "string" && local.Contains(item.Text!)
+            item.Kind == "string" && localTargets.Contains(item.Text!)
                 ? HclValue.FromString($"{module}.{item.Text}")
                 : item)]);
     }
