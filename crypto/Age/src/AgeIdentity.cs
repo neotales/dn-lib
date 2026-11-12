@@ -182,6 +182,11 @@ namespace Neotales.Age
         /// <param name="encryptedPrivateKey">The encrypted private-key PEM bytes.</param>
         /// <param name="passphraseCallback">The callback that supplies passphrase bytes.</param>
         /// <returns>An encrypted SSH identity.</returns>
+        /// <remarks>
+        /// The callback transfers ownership of the array it returns: the identity
+        /// clears it after every unwrap, including when unwrapping fails. A caller
+        /// that must keep the passphrase returns a copy from the callback.
+        /// </remarks>
         public static AgeIdentity FromEncryptedSshPrivateKey(
             string publicKey,
             byte[] encryptedPrivateKey,
@@ -197,6 +202,11 @@ namespace Neotales.Age
         /// <param name="encryptedPrivateKey">The encrypted private-key PEM text.</param>
         /// <param name="passphraseCallback">The callback that supplies a passphrase.</param>
         /// <returns>An encrypted SSH identity.</returns>
+        /// <remarks>
+        /// The passphrase text is encoded into bytes and those bytes are cleared after
+        /// every unwrap, including when unwrapping fails. The string itself cannot be
+        /// cleared by this library.
+        /// </remarks>
         public static AgeIdentity FromEncryptedSshPrivateKey(
             string publicKey,
             string encryptedPrivateKey,
@@ -212,6 +222,11 @@ namespace Neotales.Age
         /// <param name="encryptedPrivateKey">The encrypted private-key PEM text.</param>
         /// <param name="passphraseCallback">The callback that supplies passphrase bytes.</param>
         /// <returns>An encrypted SSH identity.</returns>
+        /// <remarks>
+        /// The callback transfers ownership of the array it returns: the identity
+        /// clears it after every unwrap, including when unwrapping fails. A caller
+        /// that must keep the passphrase returns a copy from the callback.
+        /// </remarks>
         public static AgeIdentity FromEncryptedSshPrivateKey(
             string publicKey,
             string encryptedPrivateKey,

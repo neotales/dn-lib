@@ -12,6 +12,11 @@ namespace Neotales.Age
     /// is encountered. The decrypted identity is cached only after the private key
     /// has been parsed and matched to the public key the caller supplied. This type
     /// never prompts: a caller that wants a prompt supplies the callback.
+    /// <para>
+    /// The byte-array callback transfers ownership of the array it returns. The
+    /// identity clears it after every unwrap, including on failure, so a caller that
+    /// must keep the value returns a copy.
+    /// </para>
     /// </remarks>
     public class EncryptedSshIdentity : AgeIdentity
     {
@@ -38,6 +43,13 @@ namespace Neotales.Age
             ArgumentNullException.ThrowIfNull(passphraseCallback);
             if (encryptedPrivateKey.Length == 0)
                 throw new ArgumentException("The encrypted private key must not be empty.", nameof(encryptedPrivateKey));
+
+            if (encryptedPrivateKey.Length > AgeIdentity.MaximumSecretBytes)
+            {
+                throw new ArgumentException(
+                    "The encrypted private key is too large.",
+                    nameof(encryptedPrivateKey));
+            }
 
             this.recipient = AgeRecipient.FromSshPublicKey(publicKey);
             this.wireKey = GetWireKey(this.recipient);
@@ -178,6 +190,13 @@ namespace Neotales.Age
         private static byte[] EncodePrivateKey(string encryptedPrivateKey)
         {
             ArgumentNullException.ThrowIfNull(encryptedPrivateKey);
+            if (Encoding.UTF8.GetByteCount(encryptedPrivateKey) > AgeIdentity.MaximumSecretBytes)
+            {
+                throw new ArgumentException(
+                    "The encrypted private key is too large.",
+                    nameof(encryptedPrivateKey));
+            }
+
             return Encoding.UTF8.GetBytes(encryptedPrivateKey);
         }
 

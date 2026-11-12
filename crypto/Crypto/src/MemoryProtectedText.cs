@@ -610,7 +610,16 @@ namespace Neotales.Crypto
         /// Determines whether another instance holds the same text.
         /// </summary>
         /// <param name="other">The instance to compare with.</param>
-        /// <returns><see langword="true"/> when the plaintexts match.</returns>
+        /// <returns>
+        /// <see langword="true"/> when the plaintexts match and the protection states
+        /// agree.
+        /// </returns>
+        /// <remarks>
+        /// The comparison copies the first plaintext before decrypting the second, so
+        /// a protection action that reuses its buffer cannot make two different
+        /// values compare equal. Both copies are cleared before this member returns,
+        /// including when the second decryption throws.
+        /// </remarks>
         public bool Equals(MemoryProtectedText? other)
         {
             this.CheckDisposed();
@@ -618,16 +627,42 @@ namespace Neotales.Crypto
             if (other is null)
                 return false;
 
+            if (this.IsProtected != other.IsProtected)
+                return false;
+
             var left = this.Decrypt();
-            var right = other.Decrypt();
+            byte[] leftCopy;
             try
             {
-                return CryptographicOperations.FixedTimeEquals(left, right);
+                leftCopy = left.ToArray();
             }
             finally
             {
                 ZeroTransient(left);
-                ZeroTransient(right);
+            }
+
+            byte[]? rightCopy = null;
+            try
+            {
+                var right = other.Decrypt();
+                try
+                {
+                    rightCopy = right.ToArray();
+                }
+                finally
+                {
+                    ZeroTransient(right);
+                }
+
+                return CryptographicOperations.FixedTimeEquals(leftCopy, rightCopy);
+            }
+            finally
+            {
+                CryptographicOperations.ZeroMemory(leftCopy);
+                if (rightCopy is not null)
+                {
+                    CryptographicOperations.ZeroMemory(rightCopy);
+                }
             }
         }
 

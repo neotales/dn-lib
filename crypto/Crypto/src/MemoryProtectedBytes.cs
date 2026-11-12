@@ -329,8 +329,11 @@ namespace Neotales.Crypto
         /// Instances with different protection states or different lengths are not
         /// equal, even when their plaintexts agree, because the two would decrypt to
         /// different things under a shared action. Two empty instances are equal.
-        /// Equality decrypts both values and clears both transient buffers before it
-        /// returns; no plaintext digest is kept on either instance.
+        /// Equality copies the first plaintext before decrypting the second, so a
+        /// protection action that reuses its buffer cannot make two different values
+        /// compare equal. Both copies are cleared before this member returns, including
+        /// when the second decryption throws; no plaintext digest is kept on either
+        /// instance.
         /// </remarks>
         /// <exception cref="ObjectDisposedException">The instance is disposed.</exception>
         public bool Equals(MemoryProtectedBytes? other)
@@ -350,20 +353,44 @@ namespace Neotales.Crypto
                 return true;
 
             var left = this.Decrypt();
-            var right = other.Decrypt();
+            byte[] leftCopy;
             try
             {
-                if (left.Length < this.Length || right.Length < other.Length)
+                if (left.Length < this.Length)
                     return false;
 
-                return CryptographicOperations.FixedTimeEquals(
-                    left[..this.Length],
-                    right[..other.Length]);
+                leftCopy = left[..this.Length].ToArray();
             }
             finally
             {
                 ZeroTransient(left);
-                ZeroTransient(right);
+            }
+
+            byte[]? rightCopy = null;
+            try
+            {
+                var right = other.Decrypt();
+                try
+                {
+                    if (right.Length < other.Length)
+                        return false;
+
+                    rightCopy = right[..other.Length].ToArray();
+                }
+                finally
+                {
+                    ZeroTransient(right);
+                }
+
+                return CryptographicOperations.FixedTimeEquals(leftCopy, rightCopy);
+            }
+            finally
+            {
+                CryptographicOperations.ZeroMemory(leftCopy);
+                if (rightCopy is not null)
+                {
+                    CryptographicOperations.ZeroMemory(rightCopy);
+                }
             }
         }
 

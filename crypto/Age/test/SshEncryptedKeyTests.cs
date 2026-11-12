@@ -115,6 +115,22 @@ namespace Neotales.Age.Tests
         }
 
         [Fact]
+        public void EncryptedIdentity_Rejects_An_Oversized_Key_Before_Copying()
+        {
+            var oversizedBytes = new byte[AgeIdentity.MaximumSecretBytes + 1];
+            Assert.Throws<ArgumentException>(() => AgeIdentity.FromEncryptedSshPrivateKey(
+                Ed25519PublicKey,
+                oversizedBytes,
+                () => new byte[1]));
+
+            var oversizedText = new string('A', AgeIdentity.MaximumSecretBytes + 1);
+            Assert.Throws<ArgumentException>(() => AgeIdentity.FromEncryptedSshPrivateKey(
+                Ed25519PublicKey,
+                oversizedText,
+                () => "password"));
+        }
+
+        [Fact]
         public void EncryptedIdentity_Does_Not_Call_The_Callback_For_A_NonMatch()
         {
             var calls = 0;

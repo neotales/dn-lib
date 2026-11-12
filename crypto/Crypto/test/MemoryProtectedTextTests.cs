@@ -59,6 +59,23 @@ namespace Neotales.Crypto.Tests
         }
 
         [Fact]
+        public void Equality_and_hash_code_use_the_same_protection_state()
+        {
+            using var first = new MemoryProtectedText("same text");
+            using var equal = new MemoryProtectedText("same text");
+            using var unprotected = new MemoryProtectedText(
+                "same text"u8.ToArray(),
+                Encoding.UTF8,
+                encrypt: false);
+
+            Assert.True(first.Equals(equal));
+            Assert.Equal(first.GetHashCode(), equal.GetHashCode());
+            var lookup = new Dictionary<MemoryProtectedText, int> { [first] = 1 };
+            Assert.True(lookup.ContainsKey(equal));
+            Assert.False(first.Equals(unprotected));
+        }
+
+        [Fact]
         public void Finalizer_Dispose_Path_Marks_Value_Disposed()
         {
             var text = new FinalizerPathText("finalizer secret");
