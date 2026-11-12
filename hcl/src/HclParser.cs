@@ -3,7 +3,7 @@ using System.Text;
 
 namespace Neotales.Hcl;
 
-/// <summary>Parses the supported value, conditional, boolean-operator, equality, function-call, for-expression, and block subset of HCL without evaluating it.</summary>
+/// <summary>Parses the supported value, conditional, boolean-operator, numeric-comparison, negation, equality, function-call, for-expression, and block subset of HCL without evaluating it.</summary>
 public static class HclParser
 {
     /// <summary>Parses all input or throws; unsupported expressions and malformed syntax never return partial documents.</summary>
@@ -122,14 +122,34 @@ public static class HclParser
 
         private HclValue Equality()
         {
-            var value = this.Primary();
+            var value = this.Comparison();
             if (this.Current.Kind is TokenKind.Equal or TokenKind.NotEqual)
             {
                 var operation = this.Take().Kind == TokenKind.Equal ? "equal" : "not-equal";
-                value = HclValue.FromExpression(operation, value, this.Primary());
+                value = HclValue.FromExpression(operation, value, this.Comparison());
             }
 
             return value;
+        }
+
+        private HclValue Comparison()
+        {
+            var value = this.Unary();
+            if (this.Current.Kind is TokenKind.Less or TokenKind.Greater or TokenKind.LessEqual or TokenKind.GreaterEqual)
+            {
+                string operation = this.Take().Text;
+                value = HclValue.FromExpression(operation, value, this.Unary());
+            }
+
+            return value;
+        }
+
+        private HclValue Unary()
+        {
+            if (this.Current.Kind != TokenKind.Not)
+                return this.Primary();
+            this.Take();
+            return HclValue.FromExpression("!", this.Unary());
         }
 
         private HclValue Primary()
@@ -280,6 +300,11 @@ public static class HclParser
             Equals,
             Equal,
             NotEqual,
+            Less,
+            Greater,
+            LessEqual,
+            GreaterEqual,
+            Not,
             And,
             Or,
             Arrow,
@@ -468,9 +493,20 @@ public static class HclParser
                     continue;
                 }
 
+                if (c is '<' or '>' && i + 1 < input.Length && input[i + 1] == '=')
+                {
+                    Advance();
+                    Advance();
+                    result.Add(new(c == '<' ? TokenKind.LessEqual : TokenKind.GreaterEqual, input[start..i], sl, sc));
+                    continue;
+                }
+
                 Advance();
                 var kind = c switch
                 {
+                    '<' => TokenKind.Less,
+                    '>' => TokenKind.Greater,
+                    '!' => TokenKind.Not,
                     '?' => TokenKind.Question,
                     '=' => TokenKind.Equals,
                     '{' => TokenKind.LeftBrace,
@@ -490,7 +526,6 @@ public static class HclParser
                 {
                     '&' => "&& operator",
                     '|' => "|| operator",
-                    '<' or '>' => $"{c} operator",
                     _ => c.ToString(),
                 };
                 result.Add(new(kind, tokenText, sl, sc));

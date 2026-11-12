@@ -2,10 +2,10 @@ using System.Globalization;
 
 namespace Neotales.Hcl;
 
-/// <summary>Evaluates literal variable defaults, string interpolation and directives, scalar equality, short-circuit boolean operators, lazy conditionals, scoped for expressions, and a bounded pure function set in Bake-sized HCL documents.</summary>
+/// <summary>Evaluates literal variable defaults, string interpolation and directives, scalar equality, exact numeric comparisons, boolean negation, short-circuit boolean operators, lazy conditionals, scoped for expressions, and a bounded pure function set in Bake-sized HCL documents.</summary>
 public static partial class HclEvaluator
 {
-    /// <summary>Returns a new document with variable blocks removed and expressions evaluated. Numeric interpolation and equality preserve exact source tokens. Only selected conditional branches and included for results resolve references, but all expressions reject unsupported syntax. For bindings are local to each iteration; map results reject duplicate keys. Does not read the environment or mutate the input.</summary>
+    /// <summary>Returns a new document with variable blocks removed and expressions evaluated. Numeric interpolation and equality preserve exact source tokens. Operators &lt;, &gt;, &lt;=, and &gt;= compare exact decimal token values without rounding, rejecting non-numbers and numbers without tokens by operator name. Unary ! requires a boolean. Negation binds tighter than numeric comparisons, which bind tighter than equality and &amp;&amp;. Only selected conditional branches and included for results resolve references, but all expressions reject unsupported syntax. For bindings are local to each iteration; map results reject duplicate keys. Does not read the environment or mutate the input.</summary>
     /// <remarks>Operators &amp;&amp; and || require boolean operands and skip the right operand when the left determines the result; unsupported syntax is still rejected on both sides. Equality binds tighter than &amp;&amp;, then ||, then conditionals; parentheses can group expressions. Quoted templates and heredocs support interpolation and if/else/endif and for/endfor directives with local bindings; tilde markers trim adjacent literal whitespace. Only selected template branches resolve references, but all bodies validate syntax. Both &lt;&lt;MARKER and &lt;&lt;-MARKER heredocs are accepted in attributes, lists, and maps. MARKER is an identifier; its closing line contains only that identifier, optionally preceded by indentation for &lt;&lt;-. The &lt;&lt;- form strips up to the closing marker's number of leading spaces or tabs from each body line. The closing marker and the newline immediately before it are not part of the value. Only lower, upper, trimspace, replace, join, split, length, and, or, and not calls are accepted. Call arguments evaluate left to right, without boolean short-circuiting. Case conversion is invariant; string length counts UTF-16 code units. Calls perform no I/O and read no clock. Variable defaults must remain literals.</remarks>
     /// <param name="document">A complete document from <see cref="HclParser.Parse"/>. Only variable, target, and group blocks are accepted.</param>
     /// <returns>Target and group blocks in source order, with evaluated attributes. Inheritance is left to the consumer.</returns>
@@ -93,7 +93,7 @@ public static partial class HclEvaluator
     private static void CheckLiteral(HclValue value)
     {
         ValidateValue(value);
-        if (value.Kind is "reference" or "conditional" or "equal" or "not-equal" or "and" or "or" or "list-for" or "map-for" or "call")
+        if (value.Kind is "reference" or "conditional" or "equal" or "not-equal" or "and" or "or" or "list-for" or "map-for" or "call" or "<" or ">" or "<=" or ">=" or "!")
             throw Unsupported("variable default expression (a literal is required)");
         if (value.Kind == "string" && value.Text!.Contains("%{", StringComparison.Ordinal))
             throw Unsupported("template directive in variable default");
@@ -125,6 +125,32 @@ public static partial class HclEvaluator
             if (!variables.TryGetValue(value.Text!, out var bound))
                 throw new InvalidOperationException($"HCL unbound variable '{value.Text}'.");
             return bound;
+        }
+
+        if (value.Kind == "!")
+        {
+            var operand = EvaluateValue(value.Items[0], variables, strictEquality);
+            if (operand.Kind != "bool")
+                throw Unsupported("operator '!' operand (a boolean is required)");
+            return HclValue.FromBoolean(!operand.Boolean);
+        }
+
+        if (value.Kind is "<" or ">" or "<=" or ">=")
+        {
+            var left = EvaluateValue(value.Items[0], variables, strictEquality);
+            var right = EvaluateValue(value.Items[1], variables, strictEquality);
+            if (left.Kind != "number" || right.Kind != "number")
+                throw Unsupported($"operator '{value.Kind}' operands (numeric tokens are required)");
+            if (left.NumberToken is null || right.NumberToken is null)
+                throw Unsupported($"operator '{value.Kind}' operands (exact numeric tokens are required; rounding is refused)");
+            int order = CompareNumericTokens(left.NumberToken, right.NumberToken);
+            return HclValue.FromBoolean(value.Kind switch
+            {
+                "<" => order < 0,
+                ">" => order > 0,
+                "<=" => order <= 0,
+                _ => order >= 0,
+            });
         }
 
         if (value.Kind is "and" or "or")
@@ -178,6 +204,33 @@ public static partial class HclEvaluator
         }
 
         return value;
+    }
+
+    private static int CompareNumericTokens(string left, string right)
+    {
+        // The lexer admits signed decimal tokens only (no exponents). Normalize
+        // zero and insignificant digits, then compare magnitudes without rounding
+        // or allocating a power of ten, even for tokens beyond double's range.
+        static (bool negative, string integer, string fraction) Parts(string token)
+        {
+            bool negative = token.StartsWith('-');
+            string magnitude = negative ? token[1..] : token;
+            int dot = magnitude.IndexOf('.', StringComparison.Ordinal);
+            string integer = (dot < 0 ? magnitude : magnitude[..dot]).TrimStart('0');
+            string fraction = dot < 0 ? string.Empty : magnitude[(dot + 1)..].TrimEnd('0');
+            return (negative && (integer.Length != 0 || fraction.Length != 0), integer, fraction);
+        }
+
+        var a = Parts(left);
+        var b = Parts(right);
+        if (a.negative != b.negative)
+            return a.negative ? -1 : 1;
+        int order = a.integer.Length.CompareTo(b.integer.Length);
+        if (order == 0)
+            order = string.CompareOrdinal(a.integer, b.integer);
+        if (order == 0)
+            order = string.CompareOrdinal(a.fraction, b.fraction);
+        return a.negative ? -order : order;
     }
 
     private static int FunctionArity(string name) => name switch

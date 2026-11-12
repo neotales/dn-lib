@@ -113,13 +113,27 @@ Boolean expressions also accept `left && right` and `left || right` in
 attributes, `${...}`, conditionals, and for elements, keys, values, and conditions.
 Operands must be booleans: literals, variables, equality comparisons, `and`, `or`,
 or `not` calls, boolean-yielding conditionals, or other boolean operators.
-Precedence from tightest to loosest is equality, `&&`, `||`, then conditional;
+Precedence from tightest to loosest is unary `!`, numeric comparisons, equality,
+`&&`, `||`, then conditional;
 parentheses can group expressions. Thus `a && b ? c : d` means
 `(a && b) ? c : d`, and `a ? b : c && d` means `a ? b : (c && d)`.
 Operators short-circuit: `&&` skips the right operand when the left is false;
 `||` skips it when the left is true. An unbound variable on the skipped side
 does not fail, but unsupported constructs on either side still fail by name.
 An evaluated non-boolean operand fails and names the operator.
+
+Numeric comparisons `left < right`, `left > right`, `left <= right`, and
+`left >= right`, and boolean negation `!operand` work in attributes, `${...}`,
+conditionals, for conditions, and template directives. Comparisons require numeric
+tokens and compare their exact decimal values, not double approximations:
+`9007199254740993 < 9007199254740994` is true, comparing the former to itself
+with `<` is false, and even 400-digit integers compare exactly. Decimal scale
+does not change ordering (`1.2300 <= 1.23` is true). A non-numeric operand or a
+number without an exact token fails closed and names the operator; no rounding
+or string-to-number coercion is used. Unary `!` accepts only booleans already
+produced by the evaluator: `!true` is false and `!!true` is true; non-booleans
+fail closed and name `!`. Thus `!a && b` means `(!a) && b`, and `a < b && c`
+means `(a < b) && c`.
 
 Attributes and values inside lists or maps also accept these for expressions:
 
@@ -227,8 +241,7 @@ strings. Refused body constructs still fail closed by name, even in skipped
 branches; an unclosed heredoc fails closed and names the heredoc.
 
 Selected unbound variables and variables with neither override nor default fail.
-`<`, `>`, unary `!`, splats, unknown directives,
-and modules remain refused by construct name. Overrides must be supplied
+Splats, unknown directives, and modules remain refused by construct name. Overrides must be supplied
 through the overload, not top-level HCL attributes. JSON declares no HCL variables,
 so nonempty overrides fail closed; otherwise JSON behavior is unchanged, including
 its literal handling of `${NAME}` strings.

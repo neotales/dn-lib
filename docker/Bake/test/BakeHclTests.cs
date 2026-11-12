@@ -143,8 +143,6 @@ public sealed class BakeHclTests
     [InlineData("tags = [for name in [] : unsupported_function(name)]", "unsupported_function")]
     [InlineData("tags = [for name in [\"one\"] : name if true && 1]", "&&")]
     [InlineData("tags = [for name in [\"one\"] : name if false || 1]", "||")]
-    [InlineData("tags = [for name in [] : name if 1 < 2]", "<")]
-    [InlineData("tags = [for name in [] : name if 2 > 1]", ">")]
     [InlineData("args = {for name in [\"one\", \"two\"] : \"same\" => name}", "duplicate map key 'same'")]
     public void For_expression_failures_name_the_construct(string attributes, string construct)
     {
@@ -181,6 +179,8 @@ public sealed class BakeHclTests
 
     [Theory]
     [InlineData("true ? \"yes\" : \"no\"", "yes")]
+    [InlineData("1 < 2 ? \"yes\" : \"no\"", "yes")]
+    [InlineData("\"${1 > 2 ? \"yes\" : \"no\"}\"", "no")]
     [InlineData("false ? \"yes\" : \"no\"", "no")]
     [InlineData("ENABLED ? \"yes\" : \"no\"", "yes")]
     [InlineData("9007199254740993 == 9007199254740993 ? \"yes\" : \"no\"", "yes")]
@@ -208,6 +208,31 @@ public sealed class BakeHclTests
             target "app" { context = {{expression}} }
             """);
         Assert.Equal(expected, Assert.Single(plan.Targets).Context);
+    }
+
+    [Theory]
+    [InlineData("1 < 2")]
+    [InlineData("2 > 1")]
+    [InlineData("2 <= 2")]
+    [InlineData("2 >= 2")]
+    [InlineData("!false")]
+    public void Comparison_and_negation_work_through_Bake(string expression)
+    {
+        var plan = BakePlanParser.Parse($$"""
+            target "app" {
+              pull = {{expression}}
+              context = "${{{expression}}}"
+              dockerfile = {{expression}} ? "Dockerfile" : UNKNOWN
+              tags = [for name in ["app:yes"] : name if {{expression}}]
+              args = { RESULT = "%{if {{expression}}}yes%{else}no%{endif}" }
+            }
+            """);
+        var target = Assert.Single(plan.Targets);
+        Assert.True(target.Pull);
+        Assert.Equal("true", target.Context);
+        Assert.Equal("Dockerfile", target.Dockerfile);
+        Assert.Equal("app:yes", Assert.Single(target.Tags));
+        Assert.Equal("yes", target.Args["RESULT"]);
     }
 
     [Fact]
@@ -397,8 +422,6 @@ public sealed class BakeHclTests
     [InlineData("target \"app\" { context = \"${true ? \"a\" : unsupported_function(\"b\")}\" }", "unsupported_function")]
     [InlineData("target \"app\" { context = true && 1 ? \"a\" : \"b\" }", "&&")]
     [InlineData("target \"app\" { context = false || 1 ? \"a\" : \"b\" }", "||")]
-    [InlineData("target \"app\" { context = 1 < 2 ? \"a\" : \"b\" }", "<")]
-    [InlineData("target \"app\" { context = \"${1 > 2 ? \"a\" : \"b\"}\" }", ">")]
     [InlineData("target \"app\" { context = \"%{ if true }x\" }", "if")]
     [InlineData("target \"app\" { context = <<EOF\nx\n }", "heredoc")]
     [InlineData("module \"app\" {}", "module")]

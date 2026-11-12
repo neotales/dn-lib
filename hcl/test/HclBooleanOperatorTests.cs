@@ -69,8 +69,6 @@ public sealed class HclBooleanOperatorTests
     [InlineData("timestamp() && false", "timestamp")]
     [InlineData("false && \"${value[*]}\"", "splat")]
     [InlineData("true || \"%{ unsupported }x\"", "directive")]
-    [InlineData("false && 1 < 2", "<")]
-    [InlineData("true || !false", "!")]
     public void Invalid_operands_and_refused_constructs_fail_closed(string expression, string cause)
     {
         var error = Assert.ThrowsAny<Exception>(() => Evaluate(expression));

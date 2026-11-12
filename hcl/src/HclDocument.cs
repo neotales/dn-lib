@@ -102,7 +102,7 @@ public sealed class HclValue
         this.Boolean = boolean;
     }
 
-    /// <summary>Gets the value kind: string, number, bool, null, list, map, reference, conditional, equal, not-equal, and, or, call, list-for, or map-for. The and/or kinds represent &amp;&amp;/|| operators, not calls. Expression operands remain unevaluated until evaluation.</summary>
+    /// <summary>Gets the value kind: string, number, bool, null, list, map, reference, conditional, equal, not-equal, and, or, call, list-for, map-for, &lt;, &gt;, &lt;=, &gt;=, or !. The and/or kinds represent &amp;&amp;/|| operators, not calls. Comparison and negation kinds use their operator spelling. Expression operands remain unevaluated until evaluation.</summary>
     public string Kind
     {
         get;
