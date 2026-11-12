@@ -114,6 +114,7 @@ namespace Neotales.Age.Tests
                     options: options);
                 var recipient = identity.Recipient();
                 Assert.Equal("<identity-based recipient>", recipient.ToString());
+                Assert.DoesNotContain(identity.Encoding, identity.ToString(), StringComparison.Ordinal);
                 var plaintext = CreatePlaintext();
 
                 using var input = new MemoryStream(plaintext);

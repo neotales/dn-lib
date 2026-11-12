@@ -121,5 +121,12 @@ namespace Neotales.Age
 
             throw new AgeIdentityMismatchException(this.Kind);
         }
+
+        /// <inheritdoc/>
+        protected override void Dispose(bool disposing)
+        {
+            CryptographicOperations.ZeroMemory(this.privateKey);
+            base.Dispose(disposing);
+        }
     }
 }

@@ -131,6 +131,13 @@ namespace Neotales.Age
             return null;
         }
 
+        /// <inheritdoc/>
+        protected override void Dispose(bool disposing)
+        {
+            CryptographicOperations.ZeroMemory(this.privateKey);
+            base.Dispose(disposing);
+        }
+
         private static byte[] ConvertPrivateKey(byte[] seed)
         {
             var privateKey = new byte[32];

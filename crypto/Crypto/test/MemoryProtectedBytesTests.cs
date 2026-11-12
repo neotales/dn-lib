@@ -15,6 +15,30 @@ namespace Neotales.Crypto.Tests
         }
 
         [Fact]
+        public void Reading_an_unprotected_value_does_not_erase_the_stored_value()
+        {
+            using var value = new MemoryProtectedBytes("plain text"u8, encrypt: false);
+
+            Assert.Equal("plain text"u8.ToArray(), value.ToArray());
+            Assert.Equal("plain text"u8.ToArray(), value.ToArray());
+            Assert.True(value.Equals("plain text"u8));
+        }
+
+        [Fact]
+        public void Equality_does_not_need_a_plaintext_digest()
+        {
+            using var left = new MemoryProtectedBytes("same secret"u8);
+            using var right = new MemoryProtectedBytes("same secret"u8);
+            using var other = new MemoryProtectedBytes("other secret"u8);
+
+            Assert.True(left.Equals(right));
+            Assert.True(left == right);
+            Assert.Equal(left.GetHashCode(), right.GetHashCode());
+            Assert.False(left.Equals(other));
+            Assert.False(left.Equals("different secret"u8));
+        }
+
+        [Fact]
         public void Finalizer_Dispose_Path_Marks_Value_Disposed()
         {
             var value = new FinalizerPathBytes("finalizer secret"u8);

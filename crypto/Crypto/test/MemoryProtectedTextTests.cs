@@ -17,6 +17,48 @@ namespace Neotales.Crypto.Tests
         }
 
         [Fact]
+        public void Text_is_protected_by_default()
+        {
+            using var text = new MemoryProtectedText("protected text");
+
+            Assert.True(text.IsProtected);
+        }
+
+        [Fact]
+        public void Reading_does_not_erase_the_stored_value()
+        {
+            using var text = new MemoryProtectedText("protected text");
+
+            Assert.Equal("protected text", text.ToString(true));
+            Assert.True(text.IsProtected);
+            Assert.Equal("protected text", text.ToString(true));
+            Assert.Equal("protected text"u8.ToArray(), text.ToByteSpan().ToArray());
+        }
+
+        [Fact]
+        public void Reading_an_unprotected_value_does_not_erase_the_stored_value()
+        {
+            using var text = new MemoryProtectedText(
+                "plain text"u8.ToArray(),
+                Encoding.UTF8,
+                encrypt: false);
+
+            Assert.Equal("plain text", text.ToString(true));
+            Assert.Equal("plain text", text.ToString(true));
+            Assert.Equal("plain text"u8.ToArray(), text.ToByteSpan().ToArray());
+        }
+
+        [Fact]
+        public void Too_small_destination_leaves_the_stored_value_intact()
+        {
+            using var text = new MemoryProtectedText("protected text");
+
+            Assert.Throws<ArgumentException>(() => text.CopyTo(new char[4]));
+
+            Assert.Equal("protected text", text.ToString(true));
+        }
+
+        [Fact]
         public void Finalizer_Dispose_Path_Marks_Value_Disposed()
         {
             var text = new FinalizerPathText("finalizer secret");

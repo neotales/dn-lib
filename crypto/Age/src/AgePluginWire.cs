@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using System.Text;
 
 namespace Neotales.Age
@@ -8,6 +9,18 @@ namespace Neotales.Age
     /// same <c>-&gt; type arg</c> line and 64-column body as an age header, over binary
     /// streams rather than text.
     /// </summary>
+    /// <remarks>
+    /// <para>
+    /// A stanza body can be a file key or another secret. The encoded Base64 text is
+    /// an immutable <see cref="string"/>, so it cannot be cleared; this writer creates
+    /// the encoded text once per body and writes spans of it rather than taking
+    /// substrings, and the byte buffers it controls are zeroed before returning.
+    /// </para>
+    /// <para>
+    /// Reading keeps the decoded body bytes, which the caller owns, and zeroes the
+    /// line buffer and the per-line decoded copy it no longer needs.
+    /// </para>
+    /// </remarks>
     internal static class AgePluginWire
     {
         /// <summary>The Base64 body line width the protocol fixes.</summary>
@@ -56,12 +69,14 @@ namespace Neotales.Age
             opening.Append('\n');
             output.Write(opening.ToString());
 
+            // The Base64 text is an immutable string and cannot be wiped. It is
+            // created once here by AgeBase64.Encode, and the writer below sends spans
+            // of it rather than making substring copies of the body.
             var encoded = AgeBase64.Encode(stanza.Body);
             for (var offset = 0; offset < encoded.Length; offset += BodyColumns)
             {
                 var length = Math.Min(BodyColumns, encoded.Length - offset);
-                var line = encoded.Substring(offset, length);
-                output.Write(line);
+                output.Write(encoded.AsSpan(offset, length));
                 if (length == BodyColumns)
                     output.Write('\n');
             }
@@ -144,55 +159,84 @@ namespace Neotales.Age
         private static byte[] ReadBody(Stream input)
         {
             using var body = new MemoryStream();
-            while (true)
+            try
             {
-                var line = ReadLine(input, MaxLineBytes);
-                if (line.Length > BodyColumns)
-                    throw new AgePluginWireException("A stanza body line is too long.");
-
-                byte[] decoded;
-                try
+                while (true)
                 {
-                    decoded = AgeBase64.Decode(line);
+                    var line = ReadLine(input, MaxLineBytes);
+                    if (line.Length > BodyColumns)
+                        throw new AgePluginWireException("A stanza body line is too long.");
+
+                    byte[] decoded;
+                    try
+                    {
+                        decoded = AgeBase64.Decode(line);
+                    }
+                    catch (FormatException exception)
+                    {
+                        throw new AgePluginWireException("A stanza body line is invalid.", exception);
+                    }
+
+                    try
+                    {
+                        if (decoded.Length > BodyBytesPerLine)
+                            throw new AgePluginWireException("A stanza body line is too long.");
+
+                        if (body.Length + decoded.Length > MaxBodyBytes)
+                            throw new AgePluginWireException("The stanza body is too large.");
+
+                        body.Write(decoded, 0, decoded.Length);
+                        if (decoded.Length < BodyBytesPerLine)
+                            return body.ToArray();
+                    }
+                    finally
+                    {
+                        CryptographicOperations.ZeroMemory(decoded);
+                    }
                 }
-                catch (FormatException exception)
+            }
+            finally
+            {
+                if (body.TryGetBuffer(out var buffer) && buffer.Array is not null)
                 {
-                    throw new AgePluginWireException("A stanza body line is invalid.", exception);
+                    CryptographicOperations.ZeroMemory(
+                        buffer.Array.AsSpan(buffer.Offset, (int)body.Length));
                 }
-
-                if (decoded.Length > BodyBytesPerLine)
-                    throw new AgePluginWireException("A stanza body line is too long.");
-
-                if (body.Length + decoded.Length > MaxBodyBytes)
-                    throw new AgePluginWireException("The stanza body is too large.");
-
-                body.Write(decoded, 0, decoded.Length);
-                if (decoded.Length < BodyBytesPerLine)
-                    return body.ToArray();
             }
         }
 
         private static string ReadLine(Stream input, int maximumLength)
         {
             using var line = new MemoryStream();
-            while (true)
+            try
             {
-                var value = input.ReadByte();
-                if (value < 0)
+                while (true)
                 {
-                    throw new EndOfStreamException("The plugin ended before a complete stanza.");
+                    var value = input.ReadByte();
+                    if (value < 0)
+                    {
+                        throw new EndOfStreamException("The plugin ended before a complete stanza.");
+                    }
+
+                    if (value == '\n')
+                        return Encoding.ASCII.GetString(line.GetBuffer(), 0, (int)line.Length);
+
+                    if (value == '\r' || value > 0x7f)
+                        throw new AgePluginWireException("A stanza line contains a non-ASCII character.");
+
+                    if (line.Length >= maximumLength)
+                        throw new AgePluginWireException("A stanza line is too long.");
+
+                    line.WriteByte((byte)value);
                 }
-
-                if (value == '\n')
-                    return Encoding.ASCII.GetString(line.ToArray());
-
-                if (value == '\r' || value > 0x7f)
-                    throw new AgePluginWireException("A stanza line contains a non-ASCII character.");
-
-                if (line.Length >= maximumLength)
-                    throw new AgePluginWireException("A stanza line is too long.");
-
-                line.WriteByte((byte)value);
+            }
+            finally
+            {
+                if (line.TryGetBuffer(out var buffer) && buffer.Array is not null)
+                {
+                    CryptographicOperations.ZeroMemory(
+                        buffer.Array.AsSpan(buffer.Offset, (int)line.Length));
+                }
             }
         }
 

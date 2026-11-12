@@ -26,7 +26,10 @@ namespace Neotales.Extensions.Configuration.KeePass
     /// </para>
     /// <para>
     /// The database is opened and read once per load, and every buffer holding
-    /// key material, a secret or a password is cleared before the load returns.
+    /// key material, a secret or a password is cleared before the load returns. The
+    /// loaded database is disposed before the load returns, including when selecting
+    /// or projecting an entry fails; only the strings published to the
+    /// configuration provider outlive it.
     /// The <c>Data</c> dictionary it publishes is a set of strings, so anything bound
     /// from it is a string in the application's heap; that is what
     /// <see cref="IConfiguration"/> is, and it is worth knowing before putting a
@@ -123,7 +126,7 @@ namespace Neotales.Extensions.Configuration.KeePass
             cancellationToken.ThrowIfCancellationRequested();
             await using var stream = await this.OpenReadAsync(cancellationToken);
             using var credentials = await this.ResolveCredentialsAsync(cancellationToken);
-            var database = await KdbxFile.LoadAsync(stream, credentials, cancellationToken);
+            using var database = await KdbxFile.LoadAsync(stream, credentials, cancellationToken);
             var selectedGroup = database.FindGroupByPath(this.options.EntryPathPrefix ?? string.Empty, this.options.PathOptions);
             var data = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
 

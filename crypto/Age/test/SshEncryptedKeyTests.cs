@@ -94,6 +94,27 @@ namespace Neotales.Age.Tests
         }
 
         [Fact]
+        public void EncryptedIdentity_Clears_The_Callback_Passphrase()
+        {
+            var passphrase = Encoding.UTF8.GetBytes("password");
+            var identity = AgeIdentity.FromEncryptedSshPrivateKey(
+                Ed25519PublicKey,
+                EncryptedEd25519,
+                () => passphrase);
+            using var encrypted = new MemoryStream();
+            AgeFile.Encrypt(
+                new MemoryStream("payload"u8.ToArray()),
+                encrypted,
+                [AgeRecipient.FromSshPublicKey(Ed25519PublicKey)]);
+            encrypted.Position = 0;
+
+            AgeFile.Decrypt(encrypted, new MemoryStream(), [identity]);
+
+            Assert.All(passphrase, value => Assert.Equal(0, value));
+            identity.Dispose();
+        }
+
+        [Fact]
         public void EncryptedIdentity_Does_Not_Call_The_Callback_For_A_NonMatch()
         {
             var calls = 0;

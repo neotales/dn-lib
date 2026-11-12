@@ -15,7 +15,7 @@ namespace Neotales.Age
     /// </code>
     /// </example>
     /// </remarks>
-    public abstract class AgeRecipient
+    public abstract class AgeRecipient : IDisposable
     {
         /// <summary>
         /// Initializes a new instance of the <see cref="AgeRecipient"/> class.
@@ -23,6 +23,19 @@ namespace Neotales.Age
         /// </summary>
         protected AgeRecipient()
         {
+        }
+
+        /// <summary>
+        /// Disposes the recipient and clears any secret it holds.
+        /// </summary>
+        /// <remarks>
+        /// A passphrase recipient holds passphrase bytes; it overrides
+        /// <see cref="Dispose(bool)"/> and zeroes them. Disposing twice is harmless.
+        /// </remarks>
+        public void Dispose()
+        {
+            this.Dispose(true);
+            GC.SuppressFinalize(this);
         }
 
         /// <summary>
@@ -136,6 +149,13 @@ namespace Neotales.Age
                 throw new ArgumentException("The passphrase must not be empty.", nameof(passphrase));
             }
 
+            if (Encoding.UTF8.GetByteCount(passphrase) > AgeIdentity.MaximumSecretBytes)
+            {
+                throw new ArgumentException(
+                    "The passphrase is too large.",
+                    nameof(passphrase));
+            }
+
             ScryptAge.ValidateWorkFactor(workFactor);
             return new ScryptAgeRecipient(Encoding.UTF8.GetBytes(passphrase), workFactor);
         }
@@ -146,5 +166,18 @@ namespace Neotales.Age
         /// <param name="fileKey">The file key to wrap.</param>
         /// <returns>One or more recipient stanzas.</returns>
         public abstract IReadOnlyList<Stanza> Wrap(byte[] fileKey);
+
+        /// <summary>
+        /// Clears any secret held by the recipient.
+        /// </summary>
+        /// <param name="disposing">
+        /// <see langword="true"/> when called from <see cref="Dispose()"/>.
+        /// </param>
+        /// <remarks>
+        /// The base implementation does nothing.
+        /// </remarks>
+        protected virtual void Dispose(bool disposing)
+        {
+        }
     }
 }

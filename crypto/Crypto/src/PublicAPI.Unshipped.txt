@@ -286,8 +286,6 @@ Neotales.Crypto.MemoryProtectedBytes.CopyTo(byte[]! array) -> void
 Neotales.Crypto.MemoryProtectedBytes.Dispose() -> void
 Neotales.Crypto.MemoryProtectedBytes.Equals(Neotales.Crypto.MemoryProtectedBytes? other) -> bool
 Neotales.Crypto.MemoryProtectedBytes.Equals(System.ReadOnlySpan<byte> bytes) -> bool
-Neotales.Crypto.MemoryProtectedBytes.Hash.get -> System.Memory<byte>
-Neotales.Crypto.MemoryProtectedBytes.Hash.set -> void
 Neotales.Crypto.MemoryProtectedBytes.Id.get -> long
 Neotales.Crypto.MemoryProtectedBytes.Init(System.ReadOnlySpan<byte> bytes, bool encrypt = true) -> void
 Neotales.Crypto.MemoryProtectedBytes.IsProtected.get -> bool
@@ -702,5 +700,4 @@ virtual Neotales.Crypto.MemoryProtectedBytes.Dispose(bool disposing) -> void
 virtual Neotales.Crypto.MemoryProtectedBytes.Encrypt(System.ReadOnlySpan<byte> bytes) -> System.ReadOnlySpan<byte>
 virtual Neotales.Crypto.MemoryProtectedBytes.ToArray() -> byte[]!
 virtual Neotales.Crypto.MemoryProtectedBytes.Update(System.ReadOnlySpan<byte> decryptedBytes) -> void
-virtual Neotales.Crypto.MemoryProtectedBytes.UpdateHash(System.ReadOnlySpan<byte> bytes) -> void
 virtual Neotales.Crypto.MemoryProtectionAction.Invoke(System.ReadOnlySpan<byte> bytes, object! state, Neotales.Crypto.MemoryProtectionActionType action) -> System.ReadOnlySpan<byte>

@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Security.Cryptography;
 using System.Text;
 
 namespace Neotales.Age
@@ -161,6 +162,7 @@ namespace Neotales.Age
             ArgumentNullException.ThrowIfNull(stanzas);
             using var connection = AgePluginConnection.Start(name, "identity-v1", options);
             byte[]? fileKey = null;
+            var returned = false;
             try
             {
                 Write(name, connection, new Stanza("add-identity", [encoding], []));
@@ -182,8 +184,17 @@ namespace Neotales.Age
                     switch (incoming.Type)
                     {
                         case "file-key":
-                            ValidateFileKey(name, incoming, fileKey is not null);
-                            fileKey = [.. incoming.Body];
+                            try
+                            {
+                                ValidateFileKey(name, incoming, fileKey is not null);
+                                fileKey = incoming.Body;
+                            }
+                            catch
+                            {
+                                CryptographicOperations.ZeroMemory(incoming.Body);
+                                throw;
+                            }
+
                             WriteAck(name, connection);
                             break;
                         case "error":
@@ -206,6 +217,7 @@ namespace Neotales.Age
                         [.. stanzas.Select(stanza => stanza.Type)]);
                 }
 
+                returned = true;
                 return fileKey;
             }
             catch (AgePluginException)
@@ -219,6 +231,13 @@ namespace Neotales.Age
             catch (IOException exception)
             {
                 throw new AgePluginProtocolException(name, "the plugin process pipe failed", exception);
+            }
+            finally
+            {
+                if (!returned && fileKey is not null)
+                {
+                    CryptographicOperations.ZeroMemory(fileKey);
+                }
             }
         }
 
@@ -390,10 +409,19 @@ namespace Neotales.Age
                         return true;
                     }
 
-                    Write(
-                        name,
-                        connection,
-                        new Stanza("ok", [], Encoding.UTF8.GetBytes(value)));
+                    var secret = Encoding.UTF8.GetBytes(value);
+                    try
+                    {
+                        Write(
+                            name,
+                            connection,
+                            new Stanza("ok", [], secret));
+                    }
+                    finally
+                    {
+                        CryptographicOperations.ZeroMemory(secret);
+                    }
+
                     return true;
                 case "confirm":
                     return HandleConfirm(name, connection, ui, incoming);

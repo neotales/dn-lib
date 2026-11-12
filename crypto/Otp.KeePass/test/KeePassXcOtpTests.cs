@@ -55,6 +55,7 @@ namespace Neotales.KeePass.Otp.Tests
 
             var field = Assert.Single(entry.Fields, field => field.Key == KeePassXcOtp.FieldName);
             Assert.True(field.Value.IsProtected);
+            Assert.StartsWith("otpauth://", field.Value.RevealText(), StringComparison.Ordinal);
             Assert.Equal(["Before", "TOTP Seed", "After", "otp"], entry.Fields.Select(field => field.Key));
             Assert.Equal("legacy seed", entry.Get("TOTP Seed"));
         }

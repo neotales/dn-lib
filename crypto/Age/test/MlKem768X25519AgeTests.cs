@@ -151,6 +151,29 @@ namespace Neotales.Age.Tests
         }
 
         [Fact]
+        public void Formatting_does_not_include_the_private_key()
+        {
+            var identity = MlKem768X25519AgeIdentity.Generate();
+
+            var formatted = identity.ToString();
+
+            Assert.DoesNotContain(identity.PrivateKey, formatted, StringComparison.Ordinal);
+            Assert.DoesNotContain("AGE-SECRET-KEY", formatted, StringComparison.Ordinal);
+        }
+
+        [Fact]
+        public void Key_formatting_does_not_include_the_private_key()
+        {
+            var key = MlKem768X25519AgeKey.Create();
+
+            var formatted = key.ToString();
+
+            Assert.DoesNotContain(key.PrivateKey, formatted, StringComparison.Ordinal);
+            Assert.DoesNotContain("AGE-SECRET-KEY", formatted, StringComparison.Ordinal);
+            Assert.Contains(key.PublicKey, formatted, StringComparison.Ordinal);
+        }
+
+        [Fact]
         public void Malformed_Matching_Stanza_Arguments_Are_Fatal()
         {
             var identity = MlKem768X25519AgeIdentity.Generate();

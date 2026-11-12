@@ -96,7 +96,7 @@ namespace Neotales.Age
         /// <inheritdoc />
         public override string ToString()
         {
-            return this.Encoding;
+            return $"plugin {this.Name}";
         }
 
         /// <inheritdoc/>

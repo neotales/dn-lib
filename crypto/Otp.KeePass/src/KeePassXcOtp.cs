@@ -103,7 +103,7 @@ namespace Neotales.KeePass.Otp
                 throw new ArgumentException("KeePassXC stores only TOTP URIs in its OTP field.", nameof(otp));
             }
 
-            entry.Set(FieldName, ProtectedValue.FromText(otp.ToString(), isProtected: true));
+            entry.Set(FieldName, ProtectedValue.FromText(otp.ToUriString(), isProtected: true));
         }
 
         /// <summary>

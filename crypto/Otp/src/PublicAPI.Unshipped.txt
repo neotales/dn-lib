@@ -27,6 +27,7 @@ Neotales.KeePass.Otp.OtpUri.Dispose() -> void
 Neotales.KeePass.Otp.OtpUri.Issuer.get -> string?
 Neotales.KeePass.Otp.OtpUri.OtpUri(string! accountName, string? issuer, Neotales.KeePass.Otp.OtpParameters! parameters) -> void
 Neotales.KeePass.Otp.OtpUri.Parameters.get -> Neotales.KeePass.Otp.OtpParameters!
+Neotales.KeePass.Otp.OtpUri.ToUriString() -> string!
 Neotales.KeePass.Otp.Totp
 Neotales.KeePass.Otp.TotpParameters
 Neotales.KeePass.Otp.TotpParameters.Period.get -> int

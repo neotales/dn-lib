@@ -71,6 +71,20 @@ namespace Neotales.Age
         }
 
         /// <summary>
+        /// Returns a description of the key pair that excludes the private key.
+        /// </summary>
+        /// <returns>The public key and a fixed mask for the private key.</returns>
+        /// <remarks>
+        /// This is a record, whose compiler-generated formatting would otherwise print
+        /// both properties. Use <see cref="PrivateKey"/> when the private key is
+        /// genuinely needed.
+        /// </remarks>
+        public override string ToString()
+        {
+            return $"{this.GetType().Name} {{ PublicKey = {this.PublicKey}, PrivateKey = *** }}";
+        }
+
+        /// <summary>
         /// Creates a new age X25519 key pair.
         /// </summary>
         /// <returns>A generated age key pair.</returns>

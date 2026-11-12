@@ -21,8 +21,8 @@ namespace Neotales.Age
         private const string Label = "age-encryption.org/v1/ssh-rsa";
         private static readonly byte[] labelBytes = Encoding.ASCII.GetBytes(Label);
 
-        private readonly RSAParameters privateKey;
         private readonly byte[] wireKey;
+        private RSAParameters privateKey;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="SshRsaAgeIdentity"/> class.
@@ -80,6 +80,26 @@ namespace Neotales.Age
             }
 
             return null;
+        }
+
+        /// <inheritdoc/>
+        protected override void Dispose(bool disposing)
+        {
+            Zero(this.privateKey.D);
+            Zero(this.privateKey.P);
+            Zero(this.privateKey.Q);
+            Zero(this.privateKey.DP);
+            Zero(this.privateKey.DQ);
+            Zero(this.privateKey.InverseQ);
+            base.Dispose(disposing);
+        }
+
+        private static void Zero(byte[]? value)
+        {
+            if (value is not null)
+            {
+                CryptographicOperations.ZeroMemory(value);
+            }
         }
     }
 }

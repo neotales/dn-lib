@@ -82,15 +82,22 @@ namespace Neotales.Age
 
             using var encryptor = CreateEncryptor(output, recipients, armored);
             var buffer = new byte[AgeStreamCipher.ChunkSize];
-            while (true)
+            try
             {
-                var read = input.Read(buffer, 0, buffer.Length);
-                if (read == 0)
+                while (true)
                 {
-                    break;
-                }
+                    var read = input.Read(buffer, 0, buffer.Length);
+                    if (read == 0)
+                    {
+                        break;
+                    }
 
-                encryptor.Write(buffer.AsSpan(0, read));
+                    encryptor.Write(buffer.AsSpan(0, read));
+                }
+            }
+            finally
+            {
+                CryptographicOperations.ZeroMemory(buffer);
             }
 
             encryptor.Complete();
@@ -363,8 +370,15 @@ namespace Neotales.Age
         private static byte[] ComputeHeaderMac(string headerPrefix, byte[] fileKey)
         {
             var key = CryptoPrimitives.Hkdf(fileKey, [], "header");
-            using var hmac = new HMACSHA256(key);
-            return hmac.ComputeHash(Encoding.ASCII.GetBytes(headerPrefix));
+            try
+            {
+                using var hmac = new HMACSHA256(key);
+                return hmac.ComputeHash(Encoding.ASCII.GetBytes(headerPrefix));
+            }
+            finally
+            {
+                CryptographicOperations.ZeroMemory(key);
+            }
         }
 
         private static void VerifyHeaderMac(string headerPrefix, byte[] mac, byte[] fileKey)

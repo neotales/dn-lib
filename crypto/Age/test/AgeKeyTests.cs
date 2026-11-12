@@ -28,6 +28,27 @@ namespace Neotales.Age.Tests
         }
 
         [Fact]
+        public void Oversized_passphrases_are_rejected_before_copying()
+        {
+            var oversized = new string('a', AgeIdentity.MaximumSecretBytes + 1);
+
+            Assert.Throws<ArgumentException>(() => AgeIdentity.FromPassphrase(oversized));
+            Assert.Throws<ArgumentException>(() => AgeRecipient.FromPassphrase(oversized));
+        }
+
+        [Fact]
+        public void Formatting_does_not_include_the_private_key()
+        {
+            var key = AgeKey.Create();
+
+            var formatted = key.ToString();
+
+            Assert.DoesNotContain(key.PrivateKey, formatted, StringComparison.Ordinal);
+            Assert.DoesNotContain("AGE-SECRET-KEY-", formatted, StringComparison.Ordinal);
+            Assert.Contains(key.PublicKey, formatted, StringComparison.Ordinal);
+        }
+
+        [Fact]
         public void FromPrivateKey_Rejects_Unicode_Case_Folding_In_Hrp()
         {
             var key = AgeKey.Create();

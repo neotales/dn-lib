@@ -18,14 +18,39 @@ namespace Neotales.Age
     /// </code>
     /// </example>
     /// </remarks>
-    public abstract class AgeIdentity
+    public abstract class AgeIdentity : IDisposable
     {
+        /// <summary>
+        /// The largest passphrase or private-key payload this library accepts before
+        /// copying it into a managed array.
+        /// </summary>
+        /// <remarks>
+        /// No age specification bound exists for a passphrase, so this is the
+        /// one-mebibyte ceiling the crypto review chose. A caller that genuinely needs
+        /// a larger passphrase has to stream it through its own identity
+        /// implementation.
+        /// </remarks>
+        internal const int MaximumSecretBytes = 1024 * 1024;
+
         /// <summary>
         /// Initializes a new instance of the <see cref="AgeIdentity"/> class.
         /// Initializes an identity implementation.
         /// </summary>
         protected AgeIdentity()
         {
+        }
+
+        /// <summary>
+        /// Disposes the identity and clears any secret it holds.
+        /// </summary>
+        /// <remarks>
+        /// A derived type that holds key material overrides <see cref="Dispose(bool)"/>
+        /// and zeroes the buffers there. Disposing twice is harmless.
+        /// </remarks>
+        public void Dispose()
+        {
+            this.Dispose(true);
+            GC.SuppressFinalize(this);
         }
 
         /// <summary>
@@ -118,7 +143,16 @@ namespace Neotales.Age
         {
             ArgumentNullException.ThrowIfNull(pem);
             ArgumentNullException.ThrowIfNull(passphrase);
-            return FromSshPrivateKey(pem, Encoding.UTF8.GetBytes(passphrase));
+            ValidatePassphraseLength(passphrase);
+            var bytes = Encoding.UTF8.GetBytes(passphrase);
+            try
+            {
+                return FromSshPrivateKey(pem, bytes);
+            }
+            finally
+            {
+                CryptographicOperations.ZeroMemory(bytes);
+            }
         }
 
         /// <summary>
@@ -244,6 +278,7 @@ namespace Neotales.Age
                 throw new ArgumentException("The passphrase must not be empty.", nameof(passphrase));
             }
 
+            ValidatePassphraseLength(passphrase);
             ScryptAge.ValidateMaxWorkFactor(maxWorkFactor);
             return new ScryptAgeIdentity(
                 Encoding.UTF8.GetBytes(passphrase),
@@ -300,6 +335,30 @@ namespace Neotales.Age
         /// exception indicates a fatal error and stops decryption.
         /// </remarks>
         public abstract byte[]? Unwrap(IReadOnlyList<Stanza> stanzas);
+
+        /// <summary>
+        /// Clears any secret held by the identity.
+        /// </summary>
+        /// <param name="disposing">
+        /// <see langword="true"/> when called from <see cref="Dispose()"/>.
+        /// </param>
+        /// <remarks>
+        /// The base implementation does nothing. A derived type that holds key
+        /// material overrides this and zeroes its buffers on both paths.
+        /// </remarks>
+        protected virtual void Dispose(bool disposing)
+        {
+        }
+
+        private static void ValidatePassphraseLength(string passphrase)
+        {
+            if (Encoding.UTF8.GetByteCount(passphrase) > MaximumSecretBytes)
+            {
+                throw new ArgumentException(
+                    "The passphrase is too large.",
+                    nameof(passphrase));
+            }
+        }
 
         private static string GetPemLabel(string pem)
         {
@@ -409,6 +468,12 @@ namespace Neotales.Age
             public override byte[]? Unwrap(IReadOnlyList<Stanza> stanzas)
             {
                 return [.. this.fileKey];
+            }
+
+            protected override void Dispose(bool disposing)
+            {
+                CryptographicOperations.ZeroMemory(this.fileKey);
+                base.Dispose(disposing);
             }
         }
     }

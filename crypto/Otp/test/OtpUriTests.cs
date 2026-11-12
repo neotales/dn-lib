@@ -9,7 +9,7 @@ namespace Neotales.KeePass.Otp.Tests
             const string value = "otpauth://totp/Example%3Aalice%40example.com?secret=JBSWY3DPEHPK3PXP&issuer=Example&algorithm=SHA256&digits=8&period=45";
             using var uri = OtpUri.Parse(value);
 
-            var actual = uri.ToString();
+            var actual = uri.ToUriString();
 
             Assert.Equal("alice@example.com", uri.AccountName);
             Assert.Equal("Example", uri.Issuer);
@@ -31,6 +31,19 @@ namespace Neotales.KeePass.Otp.Tests
             Assert.Equal("MZXW6YTBOI", parameters.Secret.ToBase32());
         }
 
+        [Fact]
+        public void Uri_formatting_does_not_contain_the_secret()
+        {
+            const string secret = "JBSWY3DPEHPK3PXP";
+            using var uri = OtpUri.Parse(
+                "otpauth://totp/alice?secret=" + secret + "&issuer=Example");
+
+            var formatted = uri.ToString();
+
+            Assert.DoesNotContain(secret, formatted, StringComparison.OrdinalIgnoreCase);
+            Assert.Contains(secret, uri.ToUriString(), StringComparison.OrdinalIgnoreCase);
+        }
+
         [Theory]
         [InlineData("https://totp/alice?secret=JBSWY3DP")]
         [InlineData("otpauth://totp/alice?secret=JBSWY3DP&secret=JBSWY3DP")]
@@ -46,6 +59,14 @@ namespace Neotales.KeePass.Otp.Tests
         {
             Assert.Throws<FormatException>(() => OtpUri.Parse(value));
             Assert.False(OtpUri.TryParse(value, out _));
+        }
+
+        [Fact]
+        public void Base32_parser_rejects_an_oversized_secret_before_decoding()
+        {
+            var oversized = new string('A', 1_678_000);
+
+            Assert.Throws<ArgumentException>(() => OtpSecret.FromBase32(oversized));
         }
 
         [Theory]

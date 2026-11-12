@@ -13,7 +13,7 @@ namespace Neotales.Crypto
     /// <para>
     /// This is <see cref="MemoryProtectedBytes"/> with the character count, the
     /// encoding and the comparison members on top. The stored bytes are the
-    /// encoding of the text, and the digest is over those bytes, so two instances
+    /// encoding of the text, and equality decrypts both values, so two instances
     /// that hold the same characters in different encodings are not equal.
     /// </para>
     /// <para>
@@ -80,7 +80,7 @@ namespace Neotales.Crypto
             var bytes = secureString.ToBytes(this.encoding);
             try
             {
-                this.Init(bytes, false);
+                this.Init(bytes, true);
                 this.Length = secureString.Length;
             }
             finally
@@ -106,7 +106,7 @@ namespace Neotales.Crypto
             var bytes = this.encoding.GetBytes(value);
             try
             {
-                this.Init(bytes, false);
+                this.Init(bytes, true);
                 this.Length = value.Length;
             }
             finally
@@ -122,10 +122,9 @@ namespace Neotales.Crypto
         /// <param name="chars">The text to protect. It is copied, not retained.</param>
         /// <param name="encoding">The encoding the stored bytes are interpreted with.</param>
         /// <param name="encrypt">
-        /// <see langword="true"/> to hold the text encrypted. This is the only overload
-        /// that lets a caller choose, and the default for the other forms is
-        /// <see langword="false"/> because the caller's string is already in managed
-        /// memory.
+        /// <see langword="true"/> to hold the text encrypted. The constructors that take
+        /// a caller's string, secure string or character array hold the value encrypted
+        /// by default too; this overload lets a caller choose.
         /// </param>
         /// <exception cref="ArgumentNullException">
         /// <paramref name="chars"/> is <see langword="null"/>.
@@ -282,14 +281,14 @@ namespace Neotales.Crypto
         }
 
         /// <summary>
-        /// Returns a hash code derived from the plaintext digest.
+        /// Returns a hash code derived from the character count and protection state.
         /// </summary>
         /// <returns>
         /// A hash code consistent with <see cref="Equals(MemoryProtectedText?)"/>.
         /// </returns>
         public override int GetHashCode()
         {
-            return this.Hash.GetHashCode() * 13;
+            return HashCode.Combine(this.Length, this.IsProtected);
         }
 
         /// <summary>
@@ -313,9 +312,9 @@ namespace Neotales.Crypto
         /// zero, and a span cannot be zeroed in place without writing through it.
         /// </para>
         /// <para>
-        /// The stored bytes are zeroed before this member returns. Decoding does not
-        /// change the instance's encoding, so a later member still uses
-        /// <see cref="Encoding"/>.
+        /// The transient decrypted buffer is zeroed before this member returns, and the
+        /// stored value is left intact. Decoding does not change the instance's
+        /// encoding, so a later member still uses <see cref="Encoding"/>.
         /// </para>
         /// </remarks>
         public ReadOnlySpan<char> ToCharSpan(Encoding encoding)
@@ -339,9 +338,10 @@ namespace Neotales.Crypto
         /// </summary>
         /// <returns>The stored bytes.</returns>
         /// <remarks>
-        /// The span borrows a buffer the protection action owns, so it is only valid
-        /// until the next call on that action. Prefer <see cref="CopyTo(char[])"/> when
-        /// the value is needed for longer than that.
+        /// The span borrows a buffer the protection action owns, or a fresh copy when
+        /// the value is held in the clear, so it is only valid until the next call on
+        /// that action. Prefer <see cref="CopyTo(char[])"/> when the value is needed
+        /// for longer than that.
         /// </remarks>
         public ReadOnlySpan<byte> ToByteSpan()
         {
@@ -397,7 +397,6 @@ namespace Neotales.Crypto
             var decrypted = this.Decrypt();
             try
             {
-                this.IsProtected = false;
                 return encoding.GetString(decrypted);
             }
             finally
@@ -456,6 +455,14 @@ namespace Neotales.Crypto
         /// <exception cref="ArgumentNullException">
         /// <paramref name="array"/> is <see langword="null"/>.
         /// </exception>
+        /// <exception cref="ArgumentException">
+        /// <paramref name="array"/> is shorter than the text.
+        /// </exception>
+        /// <remarks>
+        /// The transient decrypted buffer and the decoded character buffer are cleared
+        /// before this member returns, including when the destination is too small.
+        /// The stored value is left intact.
+        /// </remarks>
         public void CopyTo(char[] array)
         {
             ArgumentNullException.ThrowIfNull(array);
@@ -463,12 +470,31 @@ namespace Neotales.Crypto
             this.CheckDisposed();
 
             var decrypted = this.Decrypt();
-            var encoding = this.GetEncoding();
-            var chars = new char[encoding.GetCharCount(decrypted)];
-            encoding.GetChars(decrypted, chars);
-            chars.CopyTo(array, 0);
-            ZeroTransient(decrypted);
-            Array.Clear(chars, 0, chars.Length);
+            try
+            {
+                var encoding = this.GetEncoding();
+                var chars = new char[encoding.GetCharCount(decrypted)];
+                try
+                {
+                    if (array.Length < chars.Length)
+                    {
+                        throw new ArgumentException(
+                            "The destination is shorter than the text.",
+                            nameof(array));
+                    }
+
+                    encoding.GetChars(decrypted, chars);
+                    chars.CopyTo(array, 0);
+                }
+                finally
+                {
+                    Array.Clear(chars, 0, chars.Length);
+                }
+            }
+            finally
+            {
+                ZeroTransient(decrypted);
+            }
         }
 
         /// <summary>
@@ -483,10 +509,9 @@ namespace Neotales.Crypto
         /// </returns>
         /// <remarks>
         /// <para>
-        /// The digests are compared first, so the common case of two equal values costs
-        /// one fixed time comparison and no decryption. Only a genuine difference falls
-        /// through to decrypting both, and both temporary buffers are cleared before
-        /// this member returns.
+        /// Both values are decrypted into transient buffers and compared ordinally,
+        /// index by index, and both buffers are cleared before this member returns.
+        /// No plaintext digest is kept on either instance.
         /// </para>
         /// <para>
         /// The comparison is ordinal, not culture aware, and the two arrays are
@@ -505,17 +530,12 @@ namespace Neotales.Crypto
             if (c != 0)
                 return c;
 
-            // use hashes to avoid decrypting when possible.
-            if (CryptographicOperations.FixedTimeEquals(this.Hash.Span, other.Hash.Span))
-                return 0;
-
             var a = new char[this.Length];
             var b = new char[this.Length];
-            this.CopyTo(a);
-            other.CopyTo(b);
-
             try
             {
+                this.CopyTo(a);
+                other.CopyTo(b);
                 for (var i = 0; i < this.Length; i++)
                 {
                     char l = a[i];
@@ -560,7 +580,7 @@ namespace Neotales.Crypto
         /// Determines whether encoded bytes are this instance's text.
         /// </summary>
         /// <param name="other">The candidate bytes, interpreted with this instance's encoding.</param>
-        /// <returns><see langword="true"/> when the digests match.</returns>
+        /// <returns><see langword="true"/> when the plaintexts match.</returns>
         public bool Equals(byte[]? other)
         {
             this.CheckDisposed();
@@ -572,14 +592,17 @@ namespace Neotales.Crypto
             if (this.Length != length)
                 return false;
 
-            var hash = EncryptionUtil.ComputeChecksum(other, HashAlgorithmName.SHA256);
+            var decrypted = this.Decrypt();
             try
             {
-                return CryptographicOperations.FixedTimeEquals(hash, this.Hash.Span);
+                if (decrypted.Length != other.Length)
+                    return false;
+
+                return CryptographicOperations.FixedTimeEquals(decrypted, other);
             }
             finally
             {
-                CryptographicOperations.ZeroMemory(hash);
+                ZeroTransient(decrypted);
             }
         }
 
@@ -587,7 +610,7 @@ namespace Neotales.Crypto
         /// Determines whether another instance holds the same text.
         /// </summary>
         /// <param name="other">The instance to compare with.</param>
-        /// <returns><see langword="true"/> when the digests match.</returns>
+        /// <returns><see langword="true"/> when the plaintexts match.</returns>
         public bool Equals(MemoryProtectedText? other)
         {
             this.CheckDisposed();
@@ -595,17 +618,24 @@ namespace Neotales.Crypto
             if (other is null)
                 return false;
 
-            if (CryptographicOperations.FixedTimeEquals(this.Hash.Span, other.Hash.Span))
-                return true;
-
-            return this.Equals((MemoryProtectedBytes)other);
+            var left = this.Decrypt();
+            var right = other.Decrypt();
+            try
+            {
+                return CryptographicOperations.FixedTimeEquals(left, right);
+            }
+            finally
+            {
+                ZeroTransient(left);
+                ZeroTransient(right);
+            }
         }
 
         /// <summary>
         /// Determines whether a string is this instance's text.
         /// </summary>
         /// <param name="other">The candidate text.</param>
-        /// <returns><see langword="true"/> when the digests match.</returns>
+        /// <returns><see langword="true"/> when the plaintexts match.</returns>
         public bool Equals(string? other)
         {
             this.CheckDisposed();
@@ -617,20 +647,14 @@ namespace Neotales.Crypto
                 return false;
 
             var bytes = this.GetEncoding().GetBytes(other);
+            var decrypted = this.Decrypt();
             try
             {
-                var hash = EncryptionUtil.ComputeChecksum(bytes, HashAlgorithmName.SHA256);
-                try
-                {
-                    return CryptographicOperations.FixedTimeEquals(hash, this.Hash.Span);
-                }
-                finally
-                {
-                    CryptographicOperations.ZeroMemory(hash);
-                }
+                return CryptographicOperations.FixedTimeEquals(decrypted, bytes);
             }
             finally
             {
+                ZeroTransient(decrypted);
                 CryptographicOperations.ZeroMemory(bytes);
             }
         }

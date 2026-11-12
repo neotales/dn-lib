@@ -69,6 +69,58 @@ namespace Neotales.Extensions.Configuration.KeePass.Tests
         }
 
         [Fact]
+        public async Task Provider_disposes_the_loaded_database()
+        {
+            ProtectedValue? captured = null;
+            var bytes = await CreateDatabaseAsync(database =>
+            {
+                database.AddEntry("Api").Password = EntryPassword;
+            });
+
+            var configuration = new ConfigurationBuilder().AddKeePass(options =>
+            {
+                options.OpenReadAsync = _ => ValueTask.FromResult<Stream>(new MemoryStream(bytes));
+                options.Password = MasterPassword;
+                options.ConfigureEntryValues = (entry, values) =>
+                {
+                    captured = entry.Fields
+                        .Single(field => field.Key == "Password")
+                        .Value;
+                };
+            }).Build();
+
+            Assert.Equal(EntryPassword, configuration["Api:Password"]);
+            Assert.NotNull(captured);
+            Assert.True(captured.IsDisposed);
+        }
+
+        [Fact]
+        public async Task Provider_disposes_the_database_when_entry_projection_fails()
+        {
+            ProtectedValue? captured = null;
+            var bytes = await CreateDatabaseAsync(database =>
+            {
+                database.AddEntry("Api").Password = EntryPassword;
+            });
+
+            Assert.ThrowsAny<Exception>(() => new ConfigurationBuilder().AddKeePass(options =>
+            {
+                options.OpenReadAsync = _ => ValueTask.FromResult<Stream>(new MemoryStream(bytes));
+                options.Password = MasterPassword;
+                options.ConfigureEntryValues = (entry, values) =>
+                {
+                    captured = entry.Fields
+                        .Single(field => field.Key == "Password")
+                        .Value;
+                    throw new InvalidOperationException("projection failed");
+                };
+            }).Build());
+
+            Assert.NotNull(captured);
+            Assert.True(captured.IsDisposed);
+        }
+
+        [Fact]
         public async Task Stream_source_filters_with_custom_path_options()
         {
             var bytes = await CreateDatabaseAsync(database =>

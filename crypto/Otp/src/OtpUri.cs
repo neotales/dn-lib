@@ -212,6 +212,20 @@ namespace Neotales.KeePass.Otp
         }
 
         /// <summary>
+        /// Returns a fixed mask, never the URI and never the secret.
+        /// </summary>
+        /// <returns>A fixed run of asterisks.</returns>
+        /// <remarks>
+        /// A URI formatted into a log line, an exception message or a debugger's watch
+        /// window must not export the shared secret. Use <see cref="ToUriString()"/>
+        /// when the URI itself is genuinely needed.
+        /// </remarks>
+        public override string ToString()
+        {
+            return "********************";
+        }
+
+        /// <summary>
         /// Renders the URI, including the secret in the clear.
         /// </summary>
         /// <returns>
@@ -223,7 +237,7 @@ namespace Neotales.KeePass.Otp
         /// The parameters are neither HOTP nor TOTP, which cannot happen through
         /// the constructors this package offers.
         /// </exception>
-        public override string ToString()
+        public string ToUriString()
         {
             var label = this.Issuer is null
                 ? this.AccountName

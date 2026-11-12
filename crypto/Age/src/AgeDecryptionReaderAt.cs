@@ -81,13 +81,9 @@ namespace Neotales.Age
                     payloadOffset - AgeStreamCipher.NonceSize);
                 this.payloadKey = CryptoPrimitives.Hkdf(fileKey, nonce, "payload");
             }
-            catch
-            {
-                CryptographicOperations.ZeroMemory(fileKey);
-                throw;
-            }
             finally
             {
+                CryptographicOperations.ZeroMemory(fileKey);
                 if (nonce is not null)
                 {
                     CryptographicOperations.ZeroMemory(nonce);

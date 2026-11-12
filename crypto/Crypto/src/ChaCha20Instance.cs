@@ -19,6 +19,8 @@ namespace Neotales.Crypto
     {
         private static ChaCha20? instance;
 
+        private static byte[]? capturedKey;
+
         /// <summary>
         /// Creates the protection action, generating a shared key on first use.
         /// </summary>
@@ -43,6 +45,7 @@ namespace Neotales.Crypto
 
             instance.GenerateKey();
             var defaultKey = instance.Key;
+            capturedKey = defaultKey;
 
             return (bytes, state, action) =>
             {
@@ -93,6 +96,12 @@ namespace Neotales.Crypto
         /// </remarks>
         public static void DisposeInstance()
         {
+            if (capturedKey is not null)
+            {
+                CryptographicOperations.ZeroMemory(capturedKey);
+                capturedKey = null;
+            }
+
             if (instance != null)
             {
                 instance.Dispose();

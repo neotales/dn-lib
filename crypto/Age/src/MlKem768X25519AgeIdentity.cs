@@ -148,12 +148,13 @@ namespace Neotales.Age
         public MlKem768X25519AgeRecipient PublicRecipient => this.Recipient();
 
         /// <summary>
-        /// Returns the canonical Bech32 private key.
+        /// Returns a description of the identity that does not include the private
+        /// key. Use <see cref="PrivateKey"/> when the key itself is needed.
         /// </summary>
-        /// <returns>The <c>AGE-SECRET-KEY-PQ-1</c> private key.</returns>
+        /// <returns>The public key and the identity kind.</returns>
         public override string ToString()
         {
-            return this.PrivateKey;
+            return $"{this.Kind} {this.PublicKey}";
         }
 
         /// <inheritdoc/>
@@ -203,9 +204,24 @@ namespace Neotales.Age
             return null;
         }
 
+        /// <inheritdoc/>
+        protected override void Dispose(bool disposing)
+        {
+            CryptographicOperations.ZeroMemory(this.seed);
+            CryptographicOperations.ZeroMemory(this.x25519PrivateKey);
+            base.Dispose(disposing);
+        }
+
         private static byte[] DecodePrivateKey(string privateKey)
         {
             ArgumentNullException.ThrowIfNull(privateKey);
+            if (privateKey.Length > AgeIdentity.MaximumSecretBytes)
+            {
+                throw new ArgumentException(
+                    "The age ML-KEM-768 X25519 private key is too large.",
+                    nameof(privateKey));
+            }
+
             var (hrp, bytes) = Bech32.Decode(privateKey);
             if (!string.Equals(hrp, "age-secret-key-pq-", StringComparison.Ordinal) ||
                 bytes.Length != HpkeXWing.SeedLength)

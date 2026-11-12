@@ -10,10 +10,10 @@ namespace Neotales.Crypto
     /// </summary>
     /// <remarks>
     /// <para>
-    /// The instance holds a SHA-256 digest of the plaintext alongside the
-    /// ciphertext, so equality is decided without decrypting either side. That is
-    /// what lets a caller compare two protected values, or compare one against a
-    /// plaintext it already has, without ever holding both in the clear.
+    /// The instance holds no digest of the plaintext. A digest of a low-entropy
+    /// secret is an offline verifier, so equality decrypts both sides into
+    /// transient buffers and compares them in fixed time. Both buffers are cleared
+    /// before the comparison returns.
     /// </para>
     /// <para>
     /// Encryption is delegated to a static <see cref="MemoryProtectionAction"/>
@@ -63,7 +63,6 @@ namespace Neotales.Crypto
             System.Threading.Interlocked.Increment(ref counter);
             this.id = counter;
             this.data = [];
-            this.Hash = Array.Empty<byte>();
         }
 
         /// <summary>
@@ -86,8 +85,7 @@ namespace Neotales.Crypto
         /// A finalizer is not a substitute for <see cref="Dispose()"/>: it runs on an
         /// unpredictable schedule and never runs at all for an object kept alive to
         /// the end of the process. It is here so an instance the caller forgot still
-        /// does not leave ciphertext and its digest in a heap that a later dump could
-        /// read.
+        /// does not leave ciphertext in a heap that a later dump could read.
         /// </remarks>
         ~MemoryProtectedBytes()
         {
@@ -140,19 +138,6 @@ namespace Neotales.Crypto
         /// are plaintext.
         /// </remarks>
         public int Length
-        {
-            get; protected set;
-        }
-
-        /// <summary>
-        /// Gets or sets the SHA-256 digest of the plaintext.
-        /// </summary>
-        /// <remarks>
-        /// The digest is kept next to the ciphertext so equality never needs the
-        /// plaintext. It is a digest and not a keyed one, so it is not a place to put
-        /// a value whose equality should not be observable to a reader of the heap.
-        /// </remarks>
-        public Memory<byte> Hash
         {
             get; protected set;
         }
@@ -268,7 +253,7 @@ namespace Neotales.Crypto
         }
 
         /// <summary>
-        /// Zeroes the protected buffer and its digest, and releases the instance.
+        /// Zeroes the protected buffer and releases the instance.
         /// </summary>
         /// <remarks>
         /// Every other member throws <see cref="ObjectDisposedException"/> afterwards.
@@ -303,30 +288,49 @@ namespace Neotales.Crypto
         /// Determines whether a span of bytes is this instance's plaintext.
         /// </summary>
         /// <param name="bytes">The candidate plaintext.</param>
-        /// <returns><see langword="true"/> when the digests match.</returns>
+        /// <returns><see langword="true"/> when the plaintexts match.</returns>
         /// <remarks>
-        /// The comparison is over SHA-256 digests and runs in fixed time, so neither the
-        /// plaintext nor the digest is compared byte by byte. An empty span matches an
-        /// empty instance without hashing anything.
+        /// The comparison is over decrypted bytes and runs in fixed time, so the
+        /// plaintext is compared without a stored digest. The transient buffer is
+        /// cleared before this member returns. An empty span matches an empty
+        /// instance without decrypting anything.
         /// </remarks>
         public bool Equals(ReadOnlySpan<byte> bytes)
         {
-            if (bytes.IsEmpty && (this.data.Length == 0))
+            this.CheckDisposed();
+            if (bytes.IsEmpty && this.Length == 0)
                 return true;
 
-            var hash = bytes.ComputeChecksum(HashAlgorithmName.SHA256);
-            return CryptographicOperations.FixedTimeEquals(hash, this.Hash.Span);
+            if (bytes.Length != this.Length)
+                return false;
+
+            var decrypted = this.Decrypt();
+            try
+            {
+                if (decrypted.Length < bytes.Length)
+                    return false;
+
+                return CryptographicOperations.FixedTimeEquals(
+                    decrypted[..bytes.Length],
+                    bytes);
+            }
+            finally
+            {
+                ZeroTransient(decrypted);
+            }
         }
 
         /// <summary>
         /// Determines whether another instance holds the same plaintext.
         /// </summary>
         /// <param name="other">The instance to compare with.</param>
-        /// <returns><see langword="true"/> when the digests match.</returns>
+        /// <returns><see langword="true"/> when the plaintexts match.</returns>
         /// <remarks>
         /// Instances with different protection states or different lengths are not
-        /// equal, even when their digests agree, because the two would decrypt to
+        /// equal, even when their plaintexts agree, because the two would decrypt to
         /// different things under a shared action. Two empty instances are equal.
+        /// Equality decrypts both values and clears both transient buffers before it
+        /// returns; no plaintext digest is kept on either instance.
         /// </remarks>
         /// <exception cref="ObjectDisposedException">The instance is disposed.</exception>
         public bool Equals(MemoryProtectedBytes? other)
@@ -342,22 +346,40 @@ namespace Neotales.Crypto
             if (this.Length != other.Length)
                 return false;
 
-            if (this.Hash.IsEmpty && other.Hash.IsEmpty)
+            if (this.Length == 0)
                 return true;
 
-            return CryptographicOperations.FixedTimeEquals(this.Hash.Span, other.Hash.Span);
+            var left = this.Decrypt();
+            var right = other.Decrypt();
+            try
+            {
+                if (left.Length < this.Length || right.Length < other.Length)
+                    return false;
+
+                return CryptographicOperations.FixedTimeEquals(
+                    left[..this.Length],
+                    right[..other.Length]);
+            }
+            finally
+            {
+                ZeroTransient(left);
+                ZeroTransient(right);
+            }
         }
 
         /// <summary>
-        /// Returns a hash code derived from the plaintext digest.
+        /// Returns a hash code consistent with <see cref="Equals(MemoryProtectedBytes?)"/>.
         /// </summary>
-        /// <returns>A hash code consistent with <see cref="Equals(MemoryProtectedBytes?)"/>.</returns>
+        /// <returns>
+        /// A hash code derived from the length and protection state, never from the
+        /// plaintext.
+        /// </returns>
         /// <exception cref="ObjectDisposedException">The instance is disposed.</exception>
         public override int GetHashCode()
         {
             this.CheckDisposed();
 
-            return this.Hash.GetHashCode() * 7;
+            return HashCode.Combine(this.Length, this.IsProtected);
         }
 
         /// <summary>
@@ -420,9 +442,9 @@ namespace Neotales.Crypto
         /// </summary>
         /// <returns>The plaintext.</returns>
         /// <remarks>
-        /// The returned span borrows a buffer the action owns, so it is only valid
-        /// until the next call on the same action. A caller that needs it longer must
-        /// copy it.
+        /// The returned span borrows a buffer the action owns, or is a fresh copy when
+        /// the value is held in the clear; the caller owns a copy and should clear it.
+        /// A caller that needs it longer must copy it.
         /// </remarks>
         protected virtual ReadOnlySpan<byte> Decrypt()
         {
@@ -435,25 +457,21 @@ namespace Neotales.Crypto
         /// <param name="bytes">The protected bytes.</param>
         /// <returns>The plaintext.</returns>
         /// <remarks>
-        /// Returns the input unchanged when the instance is unprotected or the input is
-        /// empty. The returned span borrows a buffer owned by the action, so it is only
-        /// valid until the next call on the same action.
+        /// Returns a copy when the instance is unprotected, so a caller that zeroes
+        /// the returned span does not erase the stored value. Returns the input
+        /// unchanged when the input is empty. Otherwise the returned span borrows a
+        /// buffer owned by the action, so it is only valid until the next call on the
+        /// same action.
         /// </remarks>
         protected virtual ReadOnlySpan<byte> Decrypt(ReadOnlySpan<byte> bytes)
         {
-            if (!this.IsProtected || bytes.Length == 0)
+            if (bytes.IsEmpty)
                 return bytes;
 
-            return defaultAction(bytes, this, MemoryProtectionActionType.Decrypt);
-        }
+            if (!this.IsProtected)
+                return bytes.ToArray();
 
-        /// <summary>
-        /// Replaces the stored digest with the SHA-256 of the given plaintext.
-        /// </summary>
-        /// <param name="bytes">The plaintext to digest.</param>
-        protected virtual void UpdateHash(ReadOnlySpan<byte> bytes)
-        {
-            this.Hash = EncryptionUtil.ComputeChecksum(bytes, HashAlgorithmName.SHA256).ToArray();
+            return defaultAction(bytes, this, MemoryProtectionActionType.Decrypt);
         }
 
         /// <summary>
@@ -461,15 +479,12 @@ namespace Neotales.Crypto
         /// </summary>
         /// <param name="decryptedBytes">The plaintext to protect.</param>
         /// <remarks>
-        /// The length and the digest are recorded before the padding, so both describe
-        /// the plaintext rather than the padded form. A derived type that overrides
-        /// <see cref="Encrypt"/> to a block oriented action is expected to set
-        /// <c>blockGrowth</c> rather than pad here.
+        /// A derived type that overrides <see cref="Encrypt"/> to a block oriented
+        /// action is expected to set <c>blockGrowth</c> rather than pad here.
         /// </remarks>
         protected virtual void Update(ReadOnlySpan<byte> decryptedBytes)
         {
             this.Length = decryptedBytes.Length;
-            this.UpdateHash(decryptedBytes);
 
             // required for certain encryption types such as
             // DPAPI. DPAPI requires blocks of 16.
@@ -505,7 +520,7 @@ namespace Neotales.Crypto
         }
 
         /// <summary>
-        /// Zeroes the stored buffer and its digest.
+        /// Zeroes the stored buffer.
         /// </summary>
         /// <param name="disposing">
         /// <see langword="true"/> when called from <see cref="Dispose()"/> rather than
@@ -522,7 +537,6 @@ namespace Neotales.Crypto
                 return;
 
             CryptographicOperations.ZeroMemory(this.data);
-            CryptographicOperations.ZeroMemory(this.Hash.Span);
 
             this.isDisposed = true;
         }

@@ -28,6 +28,7 @@ Neotales.Age.AgeException.AgeException(string? message, System.Exception? innerE
 Neotales.Age.AgeFile
 Neotales.Age.AgeIdentity
 Neotales.Age.AgeIdentity.AgeIdentity() -> void
+Neotales.Age.AgeIdentity.Dispose() -> void
 Neotales.Age.AgeKey
 Neotales.Age.AgeKey.<Clone>$() -> Neotales.Age.AgeKey!
 Neotales.Age.AgeKey.AgeKey(string! publicKey, string! privateKey) -> void
@@ -117,6 +118,7 @@ Neotales.Age.AgeReadOptions.MaxStanzas.get -> int
 Neotales.Age.AgeReadOptions.MaxStanzas.init -> void
 Neotales.Age.AgeRecipient
 Neotales.Age.AgeRecipient.AgeRecipient() -> void
+Neotales.Age.AgeRecipient.Dispose() -> void
 Neotales.Age.EncryptedSshIdentity
 Neotales.Age.EncryptedSshIdentity.EncryptedSshIdentity(string! publicKey, byte[]! encryptedPrivateKey, System.Func<byte[]?>! passphraseCallback) -> void
 Neotales.Age.EncryptedSshIdentity.EncryptedSshIdentity(string! publicKey, string! encryptedPrivateKey, System.Func<byte[]?>! passphraseCallback) -> void
@@ -171,6 +173,8 @@ Neotales.Age.TagAgeRecipient.TagAgeRecipient(string! publicKey) -> void
 Neotales.Age.TagAgeRecipient.TagAgeRecipient(System.ReadOnlySpan<byte> publicKey) -> void
 Neotales.Age.TagAgeRecipient.TagAgeRecipient(System.ReadOnlySpan<byte> publicKey, bool hybrid) -> void
 Neotales.Age.TagAgeRecipient.WrapWithLabels(byte[]! fileKey, out System.Collections.Generic.IReadOnlyList<string!>! labels) -> System.Collections.Generic.IReadOnlyList<Neotales.Age.Stanza!>!
+virtual Neotales.Age.AgeIdentity.Dispose(bool disposing) -> void
+virtual Neotales.Age.AgeRecipient.Dispose(bool disposing) -> void
 override Neotales.Age.AgeArmorReader.CanRead.get -> bool
 override Neotales.Age.AgeArmorReader.CanSeek.get -> bool
 override Neotales.Age.AgeArmorReader.CanWrite.get -> bool
@@ -275,6 +279,7 @@ override Neotales.Age.AgePluginRecipient.Kind.get -> string!
 override Neotales.Age.AgePluginRecipient.Labels.get -> System.Collections.Generic.IReadOnlyList<string!>!
 override Neotales.Age.AgePluginRecipient.ToString() -> string!
 override Neotales.Age.AgePluginRecipient.Wrap(byte[]! fileKey) -> System.Collections.Generic.IReadOnlyList<Neotales.Age.Stanza!>!
+override Neotales.Age.EncryptedSshIdentity.Dispose(bool disposing) -> void
 override Neotales.Age.EncryptedSshIdentity.Kind.get -> string!
 override Neotales.Age.EncryptedSshIdentity.Unwrap(System.Collections.Generic.IReadOnlyList<Neotales.Age.Stanza!>! stanzas) -> byte[]?
 override Neotales.Age.MlKem768X25519AgeIdentity.Kind.get -> string!

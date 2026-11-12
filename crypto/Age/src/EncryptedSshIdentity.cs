@@ -120,15 +120,33 @@ namespace Neotales.Age
             if (passphrase is null)
                 throw new CryptographicException("The SSH passphrase callback returned no passphrase.");
 
-            var identity = ParseIdentity(this.encryptedPrivateKey, passphrase);
-            if (!string.Equals(identity.Kind, this.Kind, StringComparison.Ordinal) ||
-                !CryptographicOperations.FixedTimeEquals(this.wireKey, GetWireKey(identity)))
+            try
             {
-                throw new InvalidOperationException("mismatched private and public SSH key");
-            }
+                var identity = ParseIdentity(this.encryptedPrivateKey, passphrase);
+                if (!string.Equals(identity.Kind, this.Kind, StringComparison.Ordinal) ||
+                    !CryptographicOperations.FixedTimeEquals(this.wireKey, GetWireKey(identity)))
+                {
+                    identity.Dispose();
+                    throw new InvalidOperationException("mismatched private and public SSH key");
+                }
 
-            this.decrypted = identity;
-            return this.decrypted.Unwrap(stanzas);
+                this.decrypted = identity;
+                return this.decrypted.Unwrap(stanzas);
+            }
+            finally
+            {
+                CryptographicOperations.ZeroMemory(passphrase);
+            }
+        }
+
+        /// <inheritdoc/>
+        protected override void Dispose(bool disposing)
+        {
+            var identity = this.decrypted;
+            this.decrypted = null;
+            identity?.Dispose();
+            CryptographicOperations.ZeroMemory(this.encryptedPrivateKey);
+            base.Dispose(disposing);
         }
 
         private static byte[] GetWireKey(AgeRecipient recipient)

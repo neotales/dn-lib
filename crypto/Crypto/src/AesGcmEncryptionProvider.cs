@@ -142,10 +142,15 @@ namespace Neotales.Crypto
                         this.options.KeyByteSize);
 
             // Encrypt
-            using var aes = new AesGcm(key, AesGcm.TagByteSizes.MaxSize);
-            aes.Encrypt(nonce, data, cipherBytes, tag);
-
-            Array.Clear(key, 0, key.Length);
+            try
+            {
+                using var aes = new AesGcm(key, AesGcm.TagByteSizes.MaxSize);
+                aes.Encrypt(nonce, data, cipherBytes, tag);
+            }
+            finally
+            {
+                Array.Clear(key, 0, key.Length);
+            }
 
             return encryptedData;
         }
@@ -249,13 +254,21 @@ namespace Neotales.Crypto
 
             // Decrypt
             Span<byte> plainBytes = new byte[cipheredBytes.Length];
-            using var aes = new AesGcm(key, tagSize);
-            aes.Decrypt(nonce, cipheredBytes, tag, plainBytes);
-
-            Array.Clear(key, 0, key.Length);
-
-            // Convert plain bytes back into string
-            return plainBytes;
+            try
+            {
+                using var aes = new AesGcm(key, tagSize);
+                aes.Decrypt(nonce, cipheredBytes, tag, plainBytes);
+                return plainBytes;
+            }
+            catch
+            {
+                CryptographicOperations.ZeroMemory(plainBytes);
+                throw;
+            }
+            finally
+            {
+                Array.Clear(key, 0, key.Length);
+            }
         }
     }
 

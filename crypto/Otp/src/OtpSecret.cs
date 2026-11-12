@@ -24,6 +24,17 @@ namespace Neotales.KeePass.Otp
     /// </remarks>
     public sealed class OtpSecret : IDisposable
     {
+        /// <summary>
+        /// The largest secret this library accepts, in bytes.
+        /// </summary>
+        /// <remarks>
+        /// RFC 4226 recommends a 160-bit key and RFC 6238's vectors use up to 512
+        /// bits. No specification sets an upper bound, so this is the one-mebibyte
+        /// ceiling the crypto review chose; it is checked before the value is copied
+        /// into managed storage.
+        /// </remarks>
+        internal const int MaximumSecretBytes = 1024 * 1024;
+
         private Secret<byte>? value;
 
         /// <summary>
@@ -41,6 +52,11 @@ namespace Neotales.KeePass.Otp
             if (value.IsEmpty)
             {
                 throw new ArgumentException("An OTP secret is required.", nameof(value));
+            }
+
+            if (value.Length > MaximumSecretBytes)
+            {
+                throw new ArgumentException("The OTP secret is too large.", nameof(value));
             }
 
             this.value = new Secret<byte>(value);
@@ -176,29 +192,42 @@ namespace Neotales.KeePass.Otp
                 throw new FormatException("The Base32 secret has invalid padding.");
             }
 
-            var bytes = new byte[(characters * 5) / 8];
-            var bits = 0;
-            var buffer = 0;
-            var output = 0;
-            foreach (var character in value.AsSpan(0, characters))
+            var decodedLength = (int)((long)characters * 5 / 8);
+            if (decodedLength > OtpSecret.MaximumSecretBytes)
             {
-                var digit = GetDigit(character);
-                buffer = (buffer << 5) | digit;
-                bits += 5;
-                while (bits >= 8)
-                {
-                    bits -= 8;
-                    bytes[output++] = (byte)(buffer >> bits);
-                }
+                throw new ArgumentException("The OTP secret is too large.", nameof(value));
             }
 
-            if (bits != 0 && (buffer & ((1 << bits) - 1)) != 0)
+            var bytes = new byte[decodedLength];
+            try
+            {
+                var bits = 0;
+                var buffer = 0;
+                var output = 0;
+                foreach (var character in value.AsSpan(0, characters))
+                {
+                    var digit = GetDigit(character);
+                    buffer = (buffer << 5) | digit;
+                    bits += 5;
+                    while (bits >= 8)
+                    {
+                        bits -= 8;
+                        bytes[output++] = (byte)(buffer >> bits);
+                    }
+                }
+
+                if (bits != 0 && (buffer & ((1 << bits) - 1)) != 0)
+                {
+                    throw new FormatException("The Base32 secret has non-canonical trailing bits.");
+                }
+
+                return bytes;
+            }
+            catch
             {
                 CryptographicOperations.ZeroMemory(bytes);
-                throw new FormatException("The Base32 secret has non-canonical trailing bits.");
+                throw;
             }
-
-            return bytes;
         }
 
         /// <summary>

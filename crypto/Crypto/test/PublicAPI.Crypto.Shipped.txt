@@ -548,14 +548,12 @@ class Neotales.Crypto.MemoryProtectedBytes
   M:GetHashCode()
   M:SetDefaultMemoryProtectionAction(Neotales.Crypto.MemoryProtectionAction,System.Int32)
   M:ToArray()
-  M:get_Hash()
   M:get_Id()
   M:get_IsProtected()
   M:get_IsReadOnly()
   M:get_Length()
   M:op_Equality(Neotales.Crypto.MemoryProtectedBytes,Neotales.Crypto.MemoryProtectedBytes)
   M:op_Inequality(Neotales.Crypto.MemoryProtectedBytes,Neotales.Crypto.MemoryProtectedBytes)
-  P:Hash
   P:Id
   P:IsProtected
   P:IsReadOnly
