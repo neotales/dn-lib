@@ -76,6 +76,17 @@ namespace Neotales.Crypto.Tests
         }
 
         [Fact]
+        public void The_same_bytes_in_different_encodings_are_not_equal()
+        {
+            var bytes = new byte[] { 0x41, 0x00 };
+            using var utf16 = new MemoryProtectedText(bytes, Encoding.Unicode, encrypt: true);
+            using var utf8 = new MemoryProtectedText(bytes, Encoding.UTF8, encrypt: true);
+
+            Assert.NotEqual(utf16.Length, utf8.Length);
+            Assert.False(utf16.Equals(utf8));
+        }
+
+        [Fact]
         public void Finalizer_Dispose_Path_Marks_Value_Disposed()
         {
             var text = new FinalizerPathText("finalizer secret");

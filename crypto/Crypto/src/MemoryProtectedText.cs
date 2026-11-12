@@ -611,14 +611,17 @@ namespace Neotales.Crypto
         /// </summary>
         /// <param name="other">The instance to compare with.</param>
         /// <returns>
-        /// <see langword="true"/> when the plaintexts match and the protection states
-        /// agree.
+        /// <see langword="true"/> when the plaintexts match, the character counts
+        /// agree, and the protection states agree.
         /// </returns>
         /// <remarks>
-        /// The comparison copies the first plaintext before decrypting the second, so
-        /// a protection action that reuses its buffer cannot make two different
-        /// values compare equal. Both copies are cleared before this member returns,
-        /// including when the second decryption throws.
+        /// The comparison rejects a different character count before decrypting,
+        /// because <see cref="GetHashCode"/> uses that count and two encodings can
+        /// describe the same bytes with different counts. The first plaintext is then
+        /// copied before decrypting the second, so a protection action that reuses its
+        /// buffer cannot make two different values compare equal. Both copies are
+        /// cleared before this member returns, including when the second decryption
+        /// throws.
         /// </remarks>
         public bool Equals(MemoryProtectedText? other)
         {
@@ -628,6 +631,9 @@ namespace Neotales.Crypto
                 return false;
 
             if (this.IsProtected != other.IsProtected)
+                return false;
+
+            if (this.Length != other.Length)
                 return false;
 
             var left = this.Decrypt();
