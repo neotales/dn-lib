@@ -6,6 +6,31 @@ namespace Neotales.Docker.Bake.Tests;
 public sealed class BakeHclTests
 {
     [Theory]
+    [InlineData("}")]
+    [InlineData("{")]
+    public void Nested_conditional_interpolation_preserves_a_quoted_brace(string brace)
+    {
+        var plan = BakePlanParser.Parse($$"""
+            target "app" { context = "${true ? "${true ? "{{brace}}" : "x"}" : "no"}" }
+            """);
+        Assert.Equal(brace, Assert.Single(plan.Targets).Context);
+    }
+
+    [Theory]
+    [InlineData("\"${true ? \"yes\" : [\"a\"][*]}\"")]
+    [InlineData("true ? \"yes\" : [\"a\"][*]")]
+    [InlineData("true ? \"yes\" : { a = \"a\" }.*")]
+    [InlineData("\"${true ? \"yes\" : { a = \"a\" }[*]}\"")]
+    [InlineData("\"${true ? \"yes\" : [\"a\"].*}\"")]
+    public void Refuses_a_collection_splat_in_an_unselected_branch_by_name(string expression)
+    {
+        var error = Assert.Throws<BakeException>(() => BakePlanParser.Parse($$"""
+            target "app" { context = {{expression}} }
+            """));
+        Assert.Contains("splat", error.Message, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Theory]
     [InlineData("true ? \"yes\" : \"no\"", "yes")]
     [InlineData("false ? \"yes\" : \"no\"", "no")]
     [InlineData("ENABLED ? \"yes\" : \"no\"", "yes")]

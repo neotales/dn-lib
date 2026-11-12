@@ -104,10 +104,17 @@ public static class HclParser
 
         private HclValue Primary()
         {
+            var value = this.PrimaryValue();
+            if (this.Current.Kind is TokenKind.Dot or TokenKind.Star ||
+                (this.Current.Kind == TokenKind.LeftBracket && this.Peek(1).Kind == TokenKind.Star))
+                Fail(this.Current, "splat expression");
+            return value;
+        }
+
+        private HclValue PrimaryValue()
+        {
             if (this.Current.Kind is TokenKind.LeftBracket or TokenKind.LeftBrace && this.Peek(1).Text == "for")
                 Fail(this.Current, "for expression");
-            if (this.Current.Kind == TokenKind.Identifier && (this.Peek(1).Kind == TokenKind.Dot || this.Peek(1).Kind == TokenKind.Star || (this.Peek(1).Kind == TokenKind.LeftBracket && this.Peek(2).Kind == TokenKind.Star)))
-                Fail(this.Current, "splat expression");
             if (this.Current.Kind == TokenKind.Identifier && this.Peek(1).Kind == TokenKind.LeftParen)
                 Fail(this.Current, "function call");
             if (this.Current.Kind == TokenKind.LeftBracket)
@@ -272,32 +279,15 @@ public static class HclParser
                         // arguments, so evaluation can reject it by construct name.
                         if (c is '$' or '%' && i + 1 < input.Length && input[i + 1] == '{')
                         {
-                            int depth = 0;
-                            bool quoted = false;
-                            b.Append(c);
-                            Advance();
-                            do
-                            {
-                                c = input[i];
-                                b.Append(c);
-                                Advance();
-                                if (c == '\\' && i < input.Length)
-                                {
-                                    b.Append(input[i]);
-                                    Advance();
-                                    continue;
-                                }
-
-                                if (c == '"')
-                                    quoted = !quoted;
-                                if (!quoted && c == '{')
-                                    depth++;
-                                if (!quoted && c == '}')
-                                    depth--;
-                            }
-                            while (i < input.Length && depth > 0);
-                            if (depth != 0)
+                            int end = HclTemplate.FindEnd(input, i + 2);
+                            if (end < 0)
                                 Error("interpolation", sl, sc);
+                            while (i <= end)
+                            {
+                                b.Append(input[i]);
+                                Advance();
+                            }
+
                             continue;
                         }
 

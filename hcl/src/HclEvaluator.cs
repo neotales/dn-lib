@@ -161,27 +161,8 @@ public static class HclEvaluator
         while (text.IndexOf("${", offset, StringComparison.Ordinal) is var start && start >= 0)
         {
             result.Append(text.AsSpan(offset, start - offset));
-            int end = start + 2;
-            int depth = 1;
-            bool quoted = false;
-            for (; end < text.Length; end++)
-            {
-                char c = text[end];
-                if (c == '\\')
-                {
-                    end++;
-                    continue;
-                }
-
-                if (c == '"')
-                    quoted = !quoted;
-                if (!quoted && c == '{')
-                    depth++;
-                if (!quoted && c == '}' && --depth == 0)
-                    break;
-            }
-
-            if (end >= text.Length)
+            int end = HclTemplate.FindEnd(text, start + 2);
+            if (end < 0)
                 throw Unsupported("unterminated interpolation");
             HclValue expression;
             try
