@@ -5,6 +5,6 @@
     <RootNamespace>Neotales.Hcl</RootNamespace>
     <!-- HclAttribute is the HCL domain term, not a .NET attribute type. -->
     <NoWarn>$(NoWarn);CA1711</NoWarn>
-    <Description>A Bake-sized HCL reader. It parses the file. It does not evaluate it.</Description>
+    <Description>A Bake-sized HCL parser and separate evaluator for literal variable defaults and simple string interpolation. Unsupported expressions fail closed; no external variable overrides are read.</Description>
   </PropertyGroup>
 </Project>

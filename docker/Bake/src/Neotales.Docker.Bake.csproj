@@ -17,11 +17,11 @@
       satisfied without renaming a published namespace in a move.
     -->
     <RootNamespace>Neotales.Docker.Bake</RootNamespace>
-    <Description>Docker Bake JSON parsing, target resolution, and execution on the default Docker Engine driver.
+    <Description>Docker Bake JSON and subset HCL parsing, target resolution, and execution on the default Docker Engine driver.
 
 It resolves inheritance and groups, compiles cache, secrets, SSH, attestations, and outputs into BuildKit requests, and executes through Engine sessions without shelling out or starting a daemon. The parser remains daemon-free.
 
-It is not a Compose document, not a Dockerfile parser, and not an HCL reader: an HCL bake file is refused by name rather than partially parsed.</Description>
+HCL supports literal variable defaults, simple variable interpolation, targets, groups, and modeled build fields. Other HCL constructs fail closed. It is not a Compose document or a Dockerfile parser.</Description>
     <PackageTags>docker bake dockerfile buildx buildkit container json dotnet</PackageTags>
   </PropertyGroup>
 
@@ -51,6 +51,7 @@ It is not a Compose document, not a Dockerfile parser, and not an HCL reader: an
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="../../../hcl/src/Neotales.Hcl.csproj" />
     <ProjectReference Include="../../BuildKit/src/Neotales.Docker.BuildKit.csproj" />
     <ProjectReference Include="../../Docker/src/Neotales.Docker.csproj" />
     <!--

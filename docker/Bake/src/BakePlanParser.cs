@@ -1,31 +1,48 @@
 using System.Text.Json;
 
+using Neotales.Hcl;
+
 namespace Neotales.Docker.Bake
 {
 
     /// <summary>
-    /// Parses a Docker Bake JSON file into an immutable plan.
+    /// Parses a Docker Bake JSON or supported HCL file into an immutable plan.
     /// </summary>
     /// <remarks>
-    /// HCL is rejected rather than parsed, and BuildKit is never called. The
+    /// HCL supports literal variable defaults and simple string interpolation; other expressions fail closed. BuildKit is never called. The
     /// parser resolves <c>inherits</c> and stops there: what a target means to a
     /// builder is not this type's business.
     /// </remarks>
     public static class BakePlanParser
     {
-        /// <summary>Parses bake JSON into groups and resolved targets.</summary>
+        private static readonly string[] HclBlockTypes = ["target", "group"];
+
+        /// <summary>Parses bake JSON or supported HCL into groups and resolved targets without reading external variable overrides.</summary>
         /// <param name="json">The bake document text.</param>
         /// <returns>Groups and targets with <c>inherits</c> already applied.</returns>
         /// <exception cref="ArgumentNullException">
         /// <paramref name="json"/> is <see langword="null"/>.
         /// </exception>
         /// <exception cref="BakeException">
-        /// The document is HCL, is not an object, or names an unknown inherit.
+        /// The document is invalid, uses unsupported HCL, or names an unknown or circular inherit.
         /// </exception>
         public static BakePlan Parse(string json)
         {
             ArgumentNullException.ThrowIfNull(json);
-            RejectNonJson(json);
+            var first = FirstSignificant(json);
+            if (first == '\0')
+                throw new BakeException("Bake JSON is invalid.");
+            if (first != '{' && first != '[')
+            {
+                try
+                {
+                    json = MapHcl(HclEvaluator.Evaluate(HclParser.Parse(json.TrimStart('\uFEFF')))).GetRawText();
+                }
+                catch (Exception exception) when (exception is HclParseException or InvalidOperationException)
+                {
+                    throw new BakeException(exception.Message, exception);
+                }
+            }
 
             JsonDocument document;
             try
@@ -61,17 +78,79 @@ namespace Neotales.Docker.Bake
             return document.RootElement.Clone();
         }
 
-        private static void RejectNonJson(string json)
+        private static JsonElement MapHcl(HclDocument document)
         {
-            var first = FirstSignificant(json);
-            if (first == '\0')
+            return WriteJson(writer =>
             {
-                throw new BakeException("Bake JSON is invalid.");
-            }
+                writer.WriteStartObject();
+                foreach (var type in HclBlockTypes)
+                {
+                    writer.WriteStartObject(type);
+                    var names = new HashSet<string>(StringComparer.Ordinal);
+                    foreach (var block in document.Blocks.Where(block => block.Type == type))
+                    {
+                        if (!names.Add(block.Labels[0]))
+                            throw new BakeException($"Duplicate HCL {type} block.");
+                        writer.WriteStartObject(block.Labels[0]);
+                        var fields = new HashSet<string>(StringComparer.Ordinal);
+                        foreach (var attribute in block.Attributes)
+                        {
+                            if (!fields.Add(attribute.Name))
+                                throw new BakeException($"Duplicate HCL attribute '{attribute.Name}'.");
+                            var kind = (type, attribute.Name) switch
+                            {
+                                ("group", "targets") => "list",
+                                ("target", "context" or "dockerfile" or "target") => "string",
+                                ("target", "tags" or "platforms" or "inherits") => "list",
+                                ("target", "args") => "map",
+                                ("target", "no-cache" or "pull") => "bool",
+                                _ => throw new BakeException($"Unsupported HCL {type} attribute '{attribute.Name}'."),
+                            };
+                            var value = attribute.Value;
+                            if (value.Kind != kind || (kind == "list" && value.Items.Any(item => item.Kind != "string")) || (kind == "map" && value.Entries.Any(entry => entry.Value.Kind != "string")))
+                                throw new BakeException($"HCL attribute '{attribute.Name}' must be a {kind} of the supported literal type.");
+                            writer.WritePropertyName(attribute.Name);
+                            WriteHclValue(writer, value);
+                        }
 
-            if (first != '{' && first != '[')
+                        writer.WriteEndObject();
+                    }
+
+                    writer.WriteEndObject();
+                }
+
+                writer.WriteEndObject();
+            });
+        }
+
+        private static void WriteHclValue(Utf8JsonWriter writer, HclValue value)
+        {
+            switch (value.Kind)
             {
-                throw new BakeException("HCL bake files are not supported. HCL bake waits on the HCL evaluator.");
+                case "string":
+                    writer.WriteStringValue(value.Text);
+                    break;
+                case "bool":
+                    writer.WriteBooleanValue(value.Boolean);
+                    break;
+                case "list":
+                    writer.WriteStartArray();
+                    foreach (var item in value.Items)
+                        writer.WriteStringValue(item.Text);
+                    writer.WriteEndArray();
+                    break;
+                case "map":
+                    writer.WriteStartObject();
+                    var keys = new HashSet<string>(StringComparer.Ordinal);
+                    foreach (var entry in value.Entries)
+                    {
+                        if (!keys.Add(entry.Name))
+                            throw new BakeException("Duplicate HCL map key.");
+                        writer.WriteString(entry.Name, entry.Value.Text);
+                    }
+
+                    writer.WriteEndObject();
+                    break;
             }
         }
 

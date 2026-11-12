@@ -53,6 +53,9 @@
           "Neotales.Ssh": "[0.0.0, )"
         }
       },
+      "neotales.hcl": {
+        "type": "Project"
+      },
       "neotales.ssh": {
         "type": "Project",
         "dependencies": {

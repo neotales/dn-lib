@@ -5,7 +5,7 @@ using Neotales.Docker.BuildKit;
 
 namespace Neotales.Docker.Bake
 {
-    /// <summary>Executes Bake JSON on the Engine's default docker driver without a CLI or daemon startup.</summary>
+    /// <summary>Executes Bake JSON or supported HCL on the Engine's default docker driver without a CLI or daemon startup.</summary>
     public sealed class BakeExecutor
     {
         private readonly DockerClient engine;
@@ -36,7 +36,7 @@ namespace Neotales.Docker.Bake
             }
         }
 
-        /// <summary>Reads a Bake JSON file, compiles selected targets, then builds them in selection order. HCL is refused.</summary>
+        /// <summary>Reads a Bake JSON or supported HCL file, validates the entire plan, compiles selected targets, then builds them in selection order.</summary>
         /// <param name="path">The local Bake file. Relative input/output paths are based on its directory.</param>
         /// <param name="options">Selection and permissions. Null uses the default group/target and confines inputs/outputs to the file's directory.</param>
         /// <param name="cancellationToken">Cancels reading and builds. Images and outputs from completed targets remain after a later failure.</param>
@@ -44,8 +44,6 @@ namespace Neotales.Docker.Bake
         public async Task<IReadOnlyDictionary<string, BuildKitSolveResult>> ExecuteFileAsync(string path, BakeExecutionOptions? options = null, CancellationToken cancellationToken = default)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(path);
-            if (Path.GetExtension(path).Equals(".hcl", StringComparison.OrdinalIgnoreCase))
-                throw new BakeException("HCL bake waits on the HCL evaluator.");
             var fullPath = Path.GetFullPath(path);
             var root = Path.GetDirectoryName(fullPath)!;
             var plan = BakePlanParser.Parse(await File.ReadAllTextAsync(fullPath, cancellationToken).ConfigureAwait(false));

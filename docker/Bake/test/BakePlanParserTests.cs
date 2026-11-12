@@ -153,17 +153,19 @@ namespace Neotales.Docker.Bake.Tests
         }
 
         [Fact]
-        public static void Parse_rejects_hcl()
+        public static void Parse_reads_hcl()
         {
             const string hcl = """
                 group "default" {
                   targets = ["app"]
                 }
+                target "app" { context = "." }
                 """;
 
-            var error = Assert.Throws<BakeException>(() => BakePlanParser.Parse(hcl));
+            var plan = BakePlanParser.Parse(hcl);
 
-            Assert.Equal("HCL bake files are not supported. HCL bake waits on the HCL evaluator.", error.Message);
+            Assert.Equal("app", Assert.Single(plan.Targets).Name);
+            Assert.Equal("app", Assert.Single(Assert.Single(plan.Groups).Targets));
         }
 
         [Fact]

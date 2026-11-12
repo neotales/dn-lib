@@ -7,10 +7,11 @@ namespace Neotales.Docker.Bake.Tests
     public sealed class BakeExecutionTests
     {
         [Fact]
-        public void Hcl_waits_for_the_evaluator()
+        public void Hcl_compiles_without_contacting_docker()
         {
-            var error = Assert.Throws<BakeException>(() => BakePlanParser.Parse("target \"app\" { context = \".\" }"));
-            Assert.Contains("HCL bake waits on the HCL evaluator", error.Message, StringComparison.Ordinal);
+            var plan = BakePlanParser.Parse("target \"app\" { context = \".\" }");
+            var request = BakeExecutor.CreateRequest(Assert.Single(plan.Targets), AppContext.BaseDirectory);
+            Assert.Equal("app", request.Name);
         }
 
         // Exact translation boundary: a wrong frontend/exporter key still serializes successfully.
@@ -99,11 +100,41 @@ namespace Neotales.Docker.Bake.Tests
         }
 
         [Fact]
-        public async Task Hcl_file_is_refused_without_opening_it_or_contacting_docker()
+        public async Task Unsupported_hcl_file_is_read_and_refused_without_contacting_docker()
         {
             using var engine = new DockerClientBuilder().WithEndpoint(new Uri("http://docker.invalid/")).WithApiVersion(new Version(1, 56)).Build();
-            var error = await Assert.ThrowsAsync<BakeException>(() => new BakeExecutor(engine).ExecuteFileAsync("docker-bake.hcl", cancellationToken: TestContext.Current.CancellationToken));
-            Assert.Contains("HCL bake waits on the HCL evaluator", error.Message, StringComparison.Ordinal);
+            var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N") + ".hcl");
+            try
+            {
+                await File.WriteAllTextAsync(path, "module \"unsupported\" {}", TestContext.Current.CancellationToken);
+                var error = await Assert.ThrowsAsync<BakeException>(() => new BakeExecutor(engine).ExecuteFileAsync(path, cancellationToken: TestContext.Current.CancellationToken));
+                Assert.Contains("module", error.Message, StringComparison.Ordinal);
+            }
+            finally
+            {
+                File.Delete(path);
+            }
+        }
+
+        [Fact]
+        public async Task Supported_hcl_file_evaluates_without_building_an_empty_group()
+        {
+            using var engine = new DockerClientBuilder().WithEndpoint(new Uri("http://docker.invalid/")).WithApiVersion(new Version(1, 56)).Build();
+            var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N") + ".hcl");
+            try
+            {
+                await File.WriteAllTextAsync(path, """
+                    variable "TAG" { default = "v1" }
+                    target "app" { tags = ["app:${TAG}"] }
+                    group "default" { targets = [] }
+                    """, TestContext.Current.CancellationToken);
+                var results = await new BakeExecutor(engine).ExecuteFileAsync(path, cancellationToken: TestContext.Current.CancellationToken);
+                Assert.Empty(results);
+            }
+            finally
+            {
+                File.Delete(path);
+            }
         }
 
         [Fact]

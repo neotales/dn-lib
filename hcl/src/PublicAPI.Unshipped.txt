@@ -1,4 +1,10 @@
 #nullable enable
+Neotales.Hcl.HclEvaluator
+Neotales.Hcl.HclValue.Items.get -> System.Collections.Generic.IReadOnlyList<Neotales.Hcl.HclValue!>!
+Neotales.Hcl.HclValue.Entries.get -> System.Collections.Generic.IReadOnlyList<Neotales.Hcl.HclAttribute!>!
+static Neotales.Hcl.HclEvaluator.Evaluate(Neotales.Hcl.HclDocument! document) -> Neotales.Hcl.HclDocument!
+static Neotales.Hcl.HclValue.FromList(System.Collections.Generic.IReadOnlyList<Neotales.Hcl.HclValue!>! items) -> Neotales.Hcl.HclValue!
+static Neotales.Hcl.HclValue.FromMap(System.Collections.Generic.IReadOnlyList<Neotales.Hcl.HclAttribute!>! entries) -> Neotales.Hcl.HclValue!
 Neotales.Hcl.HclAttribute
 Neotales.Hcl.HclAttribute.HclAttribute(string! name, Neotales.Hcl.HclValue! value) -> void
 Neotales.Hcl.HclAttribute.Name.get -> string!

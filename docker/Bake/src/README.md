@@ -1,6 +1,6 @@
 # Neotales.Docker.Bake
 
-Docker Bake JSON parsing, target resolution, and execution for .NET.
+Docker Bake JSON and subset HCL parsing, target resolution, and execution for .NET.
 
 `BakePlanParser` resolves groups and inheritance without contacting a daemon.
 `BakeExecutor` builds selected targets through the default Engine docker driver,
@@ -79,12 +79,24 @@ the child does not set, a child replaces a key it does set, and a JSON null
 `app.Args` is `{ "KEEP": "yes" }`. A later parent in the list wins over an earlier
 one, and an unknown or circular inherit is an error rather than a partial result.
 
-## What this package is not
+## HCL subset
 
-- not an HCL reader. A bake file that starts with an HCL `group` block is refused
-  with **HCL bake waits on the HCL evaluator**. No HCL evaluator is called
-- not a Compose document and not a Dockerfile parser. It reads the bake file's own
-  grammar and sends Dockerfiles to BuildKit
+HCL is parsed by `HclParser` and evaluated separately by `HclEvaluator` before
+using the same inheritance and group resolution as JSON. Supported documents use
+`variable "NAME" { default = <literal> }`, `${NAME}` or embedded variable
+interpolation, `target`, and `group` blocks. Target fields are `context`,
+`dockerfile`, `tags`, `args`, `platforms`, `target`, `no-cache`, `pull`, and
+`inherits`. Lists contain strings; `args` is a string map; group `targets` is a
+string list. Boolean flags are literal booleans.
+
+Unbound variables and variables without defaults fail. For expressions, splats,
+function calls, conditionals, `%{ }` directives, heredocs, modules, external
+variable overrides, and other fields fail closed by construct name. No process
+environment or external variable overrides are read. JSON behavior is unchanged,
+including its literal handling of `${NAME}` strings.
+
+This is not a Compose document or Dockerfile parser. It reads the Bake file's
+own grammar and sends Dockerfiles to BuildKit.
 
 ### Execution fields and boundaries
 

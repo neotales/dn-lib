@@ -91,7 +91,7 @@ public sealed class HclAttribute
     }
 }
 
-/// <summary>A literal HCL value; expressions are deliberately not represented.</summary>
+/// <summary>A literal HCL value, including collections; string templates remain text until evaluated.</summary>
 public sealed class HclValue
 {
     private HclValue(string kind, string? text, double number, bool boolean)
@@ -102,7 +102,7 @@ public sealed class HclValue
         this.Boolean = boolean;
     }
 
-    /// <summary>Gets the literal kind: string, number, bool, or null.</summary>
+    /// <summary>Gets the literal kind: string, number, bool, null, list, or map.</summary>
     public string Kind
     {
         get;
@@ -125,6 +125,22 @@ public sealed class HclValue
     {
         get;
     }
+
+    /// <summary>Gets list elements in source order, or an empty list for other kinds.</summary>
+    public IReadOnlyList<HclValue> Items { get; private init; } = [];
+
+    /// <summary>Gets map entries in source order, or an empty list for other kinds.</summary>
+    public IReadOnlyList<HclAttribute> Entries { get; private init; } = [];
+
+    /// <summary>Creates a list literal, taking a snapshot of its elements.</summary>
+    /// <param name="items">The literal elements.</param>
+    /// <returns>A list literal.</returns>
+    public static HclValue FromList(IReadOnlyList<HclValue> items) => new("list", null, 0, false) { Items = items.ToArray() };
+
+    /// <summary>Creates a map literal, taking a snapshot of its entries.</summary>
+    /// <param name="entries">The named literal values.</param>
+    /// <returns>A map literal.</returns>
+    public static HclValue FromMap(IReadOnlyList<HclAttribute> entries) => new("map", null, 0, false) { Entries = entries.ToArray() };
 
     /// <summary>Creates a string literal.</summary>
     /// <param name="value">Literal content.</param>

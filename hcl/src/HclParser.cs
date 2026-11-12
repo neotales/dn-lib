@@ -61,7 +61,7 @@ public static class HclParser
                 }
                 else
                 {
-                    Fail(this.Current, this.Current.Kind == TokenKind.Dot ? "splat expression" : "HCL construct");
+                    Fail(this.Current, this.Current.Kind == TokenKind.Dot ? "splat expression" : $"HCL construct '{this.Current.Text}'");
                 }
             }
 
@@ -72,10 +72,50 @@ public static class HclParser
 
         private HclValue Value()
         {
-            if (this.Current.Kind == TokenKind.LeftBracket && this.Peek(1).Text == "for")
+            if (this.Current.Kind is TokenKind.LeftBracket or TokenKind.LeftBrace && this.Peek(1).Text == "for")
                 Fail(this.Current, "for expression");
-            if (this.Current.Kind == TokenKind.Identifier && (this.Peek(1).Kind == TokenKind.Dot || this.Peek(1).Kind == TokenKind.Star))
+            if (this.Current.Kind == TokenKind.Identifier && (this.Peek(1).Kind == TokenKind.Dot || this.Peek(1).Kind == TokenKind.Star || (this.Peek(1).Kind == TokenKind.LeftBracket && this.Peek(2).Kind == TokenKind.Star)))
                 Fail(this.Current, "splat expression");
+            if (this.Current.Kind == TokenKind.Identifier && this.Peek(1).Kind == TokenKind.LeftParen)
+                Fail(this.Current, "function call");
+            if (this.Current.Kind == TokenKind.LeftBracket)
+            {
+                this.Take();
+                var items = new List<HclValue>();
+                while (this.Current.Kind != TokenKind.RightBracket)
+                {
+                    items.Add(this.Value());
+                    if (this.Current.Kind != TokenKind.Comma)
+                        break;
+                    this.Take();
+                }
+
+                this.Expect(TokenKind.RightBracket, "list closing bracket");
+                return HclValue.FromList(items);
+            }
+
+            if (this.Current.Kind == TokenKind.LeftBrace)
+            {
+                this.Take();
+                var entries = new List<HclAttribute>();
+                while (this.Current.Kind != TokenKind.RightBrace)
+                {
+                    var key = this.Take();
+                    if (key.Kind is not (TokenKind.String or TokenKind.Identifier))
+                        Fail(key, "map key");
+                    if (this.Current.Kind == TokenKind.Colon)
+                        this.Take();
+                    else
+                        this.Expect(TokenKind.Equals, "map entry assignment");
+                    entries.Add(new HclAttribute(key.Text, this.Value()));
+                    if (this.Current.Kind == TokenKind.Comma)
+                        this.Take();
+                }
+
+                this.Take();
+                return HclValue.FromMap(entries);
+            }
+
             var value = this.Take();
             if (value.Kind == TokenKind.String)
                 return HclValue.FromString(value.Text);
@@ -119,6 +159,8 @@ public static class HclParser
             LeftParen,
             Dot,
             Semicolon,
+            Comma,
+            Unsupported,
             End,
         }
 
@@ -145,6 +187,12 @@ public static class HclParser
             while (i < input.Length)
             {
                 char c = input[i];
+                if (c == '?')
+                    Error("conditional expression", ln, col);
+                if (c == '(')
+                    Error("function call or parenthesized expression", ln, col);
+                if (c == '<' && i + 1 < input.Length && input[i + 1] == '<')
+                    Error("heredoc", ln, col);
                 if (char.IsWhiteSpace(c))
                 {
                     Advance();
@@ -182,6 +230,42 @@ public static class HclParser
                     while (i < input.Length)
                     {
                         c = input[i];
+                        if (c is '\n' or '\r')
+                            Error("newline in quoted string (heredocs are unsupported)", ln, col);
+
+                        // Preserve the entire interpolation, including quoted expression
+                        // arguments, so evaluation can reject it by construct name.
+                        if (c is '$' or '%' && i + 1 < input.Length && input[i + 1] == '{')
+                        {
+                            int depth = 0;
+                            bool quoted = false;
+                            b.Append(c);
+                            Advance();
+                            do
+                            {
+                                c = input[i];
+                                b.Append(c);
+                                Advance();
+                                if (c == '\\' && i < input.Length)
+                                {
+                                    b.Append(input[i]);
+                                    Advance();
+                                    continue;
+                                }
+
+                                if (c == '"')
+                                    quoted = !quoted;
+                                if (!quoted && c == '{')
+                                    depth++;
+                                if (!quoted && c == '}')
+                                    depth--;
+                            }
+                            while (i < input.Length && depth > 0);
+                            if (depth != 0)
+                                Error("interpolation", sl, sc);
+                            continue;
+                        }
+
                         if (c == '"')
                         {
                             Advance();
@@ -196,6 +280,8 @@ public static class HclParser
                                 break;
                             char e = input[i];
                             Advance();
+                            if (e is not ('n' or 'r' or 't' or '"' or '\\'))
+                                Error("unsupported string escape", ln, col);
                             b.Append(e switch
                             {
                                 'n' => '\n',
@@ -250,11 +336,10 @@ public static class HclParser
                     '(' => TokenKind.LeftParen,
                     '.' => TokenKind.Dot,
                     ';' => TokenKind.Semicolon,
-                    _ => (TokenKind?)null,
+                    ',' => TokenKind.Comma,
+                    _ => TokenKind.Unsupported,
                 };
-                if (!kind.HasValue)
-                    Error($"character '{c}'", sl, sc);
-                result.Add(new(kind.GetValueOrDefault(), c.ToString(), sl, sc));
+                result.Add(new(kind, c.ToString(), sl, sc));
             }
 
             result.Add(new(TokenKind.End, string.Empty, ln, col));
