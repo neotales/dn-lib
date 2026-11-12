@@ -1,0 +1,68 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The end to end lane for ndocker.
+
+    These tests start the published command as a process against a daemon in a
+    container, which is the only lane that can catch a mistake a unit test cannot
+    see: an apphost that does not launch, a command whose name is not what the
+    manifest reserved, an assembly that is not beside its dependencies, and a
+    command that exits non-zero where the help text says it exits zero.
+
+    They are separate from the unit tests on purpose. A unit test asserts a
+    command's argument handling in process and is fast enough to run on every
+    commit; an end to end test needs a container runtime and a daemon image, and
+    running it on every commit on three operating systems is a cost that buys the
+    same answers far less often.
+
+    Testcontainers is the only reason this project references a third party
+    package, and it is pinned to the version the repository's other fixture uses,
+    so two versions of Testcontainers never end up in one process.
+  -->
+
+  <PropertyGroup>
+    <IsTestProject>true</IsTestProject>
+    <TargetFramework>$(Fx)</TargetFramework>
+    <RootNamespace>Neotales.Docker.Cli.E2E</RootNamespace>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Analyzer exceptions, with the reason for each">
+    <!--
+      The same six rules the unit test project takes, and for the same reasons.
+      They are written out rather than shared because gate:policy requires a
+      comment on the element carrying a suppression that names the rule, and a
+      comment on another project file is not a comment on this one.
+
+        CS1591          documentation generation is switched on so IDE0005 reports
+                        an unnecessary using, and switching it on is what turns
+                        CS1591 on for every test method. A test method's name is
+                        its documentation, and this project is never packed, so
+                        there is no public surface here for a consumer to read.
+        CA1707          the underscores in a test method name;
+                        Method_Scenario_Expectation is what makes a failure readable.
+        IDE0005         reported on build only when GenerateDocumentationFile is on,
+                        and a test assembly ships no XML documentation.
+        IDE0130         a test namespace mirrors the namespace under test, not the
+                        folder it sits in, so a failing test names the subject.
+        CA1861         the tests build their argument arrays inline rather than
+                        hoisting them into a field, so the arguments a test asserts
+                        on are the arguments a reader can see in the test.
+    -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CA1707;CA1861;CS1591;IDE0005;IDE0130</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Testcontainers" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!--
+      The reference is to an executable project, so the ndocker apphost is copied
+      next to the test assembly. That is what lets these tests launch the same
+      binary a consumer installs rather than a library call dressed up as one.
+    -->
+    <ProjectReference Include="../src/Neotales.Docker.Cli.csproj" />
+  </ItemGroup>
+
+</Project>

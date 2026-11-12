@@ -1,0 +1,17 @@
+<Project>
+  <!-- Keep the repository's package/test/analyzer policy. Its trimming default
+       applies to libraries; ndocker is a framework-dependent executable whose
+       imported formatters inspect runtime JSON models. Do not advertise it as
+       a trimmable library or silently remove those models at publish time. -->
+  <Import Project="../../Directory.Build.targets" />
+  <PropertyGroup Condition="'$(IsTestProject)' != 'true' and '$(OutputType)' == 'Exe'">
+    <!-- The command/apphost name differs from the package identity. -->
+    <PackageId>Neotales.Docker.Cli</PackageId>
+    <IsTrimmable>false</IsTrimmable>
+    <PublishTrimmed>false</PublishTrimmed>
+    <EnableTrimAnalyzer>false</EnableTrimAnalyzer>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(IsTestProject)' != 'true' and '$(OutputType)' == 'Exe'">
+    <AssemblyMetadata Remove="IsTrimmable" />
+  </ItemGroup>
+</Project>

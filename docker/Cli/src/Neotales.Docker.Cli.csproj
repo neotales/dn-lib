@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>$(Fx)</TargetFramework>
+    <IsPackable>true</IsPackable>
+    <PackAsTool>true</PackAsTool>
+    <AssemblyName>ndocker</AssemblyName>
+    <PackageId>Neotales.Docker.Cli</PackageId>
+    <ToolCommandName>ndocker</ToolCommandName>
+    <RootNamespace>Neotales.Docker.Cli</RootNamespace>
+    <Description>The ndocker command-line tool for the Neotales Docker Engine, Compose, BuildKit and OCI libraries.</Description>
+    <PackageTags>docker containers cli tool compose buildkit</PackageTags>
+    <!-- The imported command handlers use runtime JSON inspection. The tool is
+         framework-dependent, not a trimmed application; library trimming policy
+         does not promise that a command-line application can be trimmed. -->
+    <IsTrimmable>false</IsTrimmable>
+  </PropertyGroup>
+  <PropertyGroup Label="Imported analyzer exceptions">
+    <!-- Retain the source's explicit ordinal collection constructors, array
+         declarations and callback parameter types (IDE0028, IDE0301, IDE0305,
+         IDE0306, IDE0350). CA1859 would narrow 38 helper signatures and belongs
+         to a separate refactoring, not this import. -->
+    <NoWarn>$(NoWarn);CA1859;IDE0028;IDE0301;IDE0305;IDE0306;IDE0350</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Kept local because this parser is only used by the tool. The version
+         is the backup tool's locked version; no second central pin is added. -->
+    <PackageVersion Include="System.CommandLine" Version="2.0.12" />
+    <PackageReference Include="System.CommandLine" />
+    <InternalsVisibleTo Include="Neotales.Docker.Cli.Tests" />
+    <ProjectReference Include="../../Docker/src/Neotales.Docker.csproj" />
+    <ProjectReference Include="../../Compose/src/Neotales.Docker.Compose.csproj" />
+    <ProjectReference Include="../../BuildKit/src/Neotales.Docker.BuildKit.csproj" />
+    <ProjectReference Include="../../../oci/Distribution/src/Neotales.Oci.Distribution.csproj" />
+    <ProjectReference Include="../../../std/Ansi/src/Neotales.Ansi.csproj" />
+    <ProjectReference Include="../../../std/template/Sprig/src/Neotales.Sprig.csproj" />
+  </ItemGroup>
+</Project>

@@ -52,4 +52,6 @@
   <Project Path="docker/Bake/test/Neotales.Docker.Bake.Tests.csproj" />
   <Project Path="docker/Compose/src/Neotales.Docker.Compose.csproj" />
   <Project Path="docker/Compose/test/Neotales.Docker.Compose.Tests.csproj" />
+  <Project Path="docker/Cli/src/Neotales.Docker.Cli.csproj" />
+  <Project Path="docker/Cli/test/Neotales.Docker.Cli.Tests.csproj" />
 </Solution>

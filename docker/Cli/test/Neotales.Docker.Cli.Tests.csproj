@@ -1,0 +1,82 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The unit tests for ndocker. eng/Test.props supplies the xunit v3 packages, the
+    Microsoft.Testing.Platform runner, the global using, and the guarantee that
+    this project is never packed, so a test dependency can never reach a consumer.
+
+    Command tests run in process. One apphost help smoke test starts the built
+    tool, without a daemon or a container. The command tree is built by calling
+    Program.CreateRoot and invoked through the parser, which is the same code path
+    Main takes, so a command's argument handling is asserted without a process and
+    without a network.
+  -->
+
+  <PropertyGroup>
+    <IsTestProject>true</IsTestProject>
+    <TargetFramework>$(Fx)</TargetFramework>
+    <!--
+      The test namespace mirrors the namespace under test rather than the folder it
+      sits in, so a failing test names the subject. RootNamespace is what keeps the
+      folder and namespace rule (IDE0130) satisfied.
+    -->
+    <RootNamespace>Neotales.Docker.Cli.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Analyzer exceptions, with the reason for each">
+    <!--
+      Rules that do not apply to a test project. Each is about the tests rather
+      than the code under test, and the repository's own tool project takes the
+      same exception for the same reason: eng/tools/DotLib/DotLib.csproj states it
+      in full.
+
+        CS1591          documentation generation is switched on so IDE0005 reports
+                        an unnecessary using, and switching it on is what turns
+                        CS1591 on for every test method. A test method's name is
+                        its documentation, and a comment that restates
+                        Run_binds_a_detached_container adds nothing a reader does
+                        not already have. The test project is never packed, so there
+                        is no public surface here for a consumer to read.
+
+        CA1707          the underscores in a test method name;
+                        Method_Scenario_Expectation is what makes a failure readable.
+        IDE0005         reported on build only when GenerateDocumentationFile is on,
+                        and a test assembly ships no XML documentation.
+        IDE0130         a test namespace mirrors the namespace under test, not the
+                        folder it sits in, so that a failing test names the subject.
+        CA1861         the tests build their argument arrays inline rather than
+                        hoisting them into a field, so the arguments a test asserts
+                        on are the arguments a reader can see in the test.
+
+        IDE0028        "collection initialization can be simplified". On thirteen
+                        sites the report is wrong. `RootCommand` implements
+                        IEnumerable<Symbol>, so the rule sees a constructible
+                        collection where the constructor argument is a description
+                        string; the fix it offers is a collection expression, which
+                        would build a command with no description and no behaviour.
+                        A rule that cannot tell a RootCommand from a list is not a
+                        rule to apply by machine to thirteen sites.
+
+        IDE0305        the same family, on ten genuine sites:
+                        `string[] names = root.Subcommands.Select(...).ToArray()`.
+                        The spread form reads worse than the call it replaces, and
+                        the declared `string[]` is what tells a reader the test is
+                        asserting on an array of names rather than a sequence.
+
+      If this ever stops being true, the fix is to document the members and rename
+      them, not to widen these.
+    -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CA1707;CA1861;CS1591;IDE0005;IDE0130;IDE0028;IDE0305</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!--
+      A project reference, not a package reference: the tests run against the
+      source in this repository. The test project is never packed, which is what
+      makes it legal for a published tool to reach its own group.
+    -->
+    <ProjectReference Include="../src/Neotales.Docker.Cli.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,90 @@
+#nullable enable
+Neotales.Docker.Cli.Compose.ComposeRequest
+Neotales.Docker.Cli.Compose.ComposeRequest.ComposeRequest() -> void
+Neotales.Docker.Cli.Compose.ComposeRequest.EnvFiles.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Neotales.Docker.Cli.Compose.ComposeRequest.EnvFiles.init -> void
+Neotales.Docker.Cli.Compose.ComposeRequest.Environment.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string?>!
+Neotales.Docker.Cli.Compose.ComposeRequest.Environment.init -> void
+Neotales.Docker.Cli.Compose.ComposeRequest.Files.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Neotales.Docker.Cli.Compose.ComposeRequest.Files.init -> void
+Neotales.Docker.Cli.Compose.ComposeRequest.Profiles.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Neotales.Docker.Cli.Compose.ComposeRequest.Profiles.init -> void
+Neotales.Docker.Cli.Compose.ComposeRequest.ProjectDirectory.get -> string?
+Neotales.Docker.Cli.Compose.ComposeRequest.ProjectDirectory.init -> void
+Neotales.Docker.Cli.Compose.ComposeRequest.ProjectName.get -> string?
+Neotales.Docker.Cli.Compose.ComposeRequest.ProjectName.init -> void
+Neotales.Docker.Cli.Compose.ComposeRequest.Sprig.get -> bool
+Neotales.Docker.Cli.Compose.ComposeRequest.Sprig.init -> void
+Neotales.Docker.Cli.Compose.ComposeRequest.ValuesFiles.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Neotales.Docker.Cli.Compose.ComposeRequest.ValuesFiles.init -> void
+Neotales.Docker.Cli.Compose.ComposeSessions
+Neotales.Docker.Cli.Compose.SprigCompose
+Neotales.Docker.Cli.ComposeBridgeCommand
+Neotales.Docker.Cli.ComposeCommand
+Neotales.Docker.Cli.Console.CliConsole
+Neotales.Docker.Cli.Console.CliConsole.CliConsole(System.IO.TextWriter! output, System.IO.TextWriter! error, bool interactive) -> void
+Neotales.Docker.Cli.Console.CliConsole.Error.get -> System.IO.TextWriter!
+Neotales.Docker.Cli.Console.CliConsole.Info(string! message) -> void
+Neotales.Docker.Cli.Console.CliConsole.Interactive.get -> bool
+Neotales.Docker.Cli.Console.CliConsole.Interactive.set -> void
+Neotales.Docker.Cli.Console.CliConsole.Out.get -> System.IO.TextWriter!
+Neotales.Docker.Cli.Console.CliConsole.Success(string! message) -> void
+Neotales.Docker.Cli.Console.CliConsole.Warning(string! message) -> void
+Neotales.Docker.Cli.Console.CliConsole.WriteError(string! message) -> void
+Neotales.Docker.Cli.Console.CliConsole.WriteLine(string! message) -> void
+Neotales.Docker.Cli.Console.CliConsoleExtensions
+Neotales.Docker.Cli.Console.ConsoleProgressBar
+Neotales.Docker.Cli.Console.ConsoleProgressBar.Complete(string! label) -> void
+Neotales.Docker.Cli.Console.ConsoleProgressBar.ConsoleProgressBar(Neotales.Docker.Cli.Console.CliConsole! console, int width = 24) -> void
+Neotales.Docker.Cli.Console.ConsoleProgressBar.Report(string! label, double? fraction, string? detail) -> void
+Neotales.Docker.Cli.Console.ConsoleProgressBar.Stop() -> void
+Neotales.Docker.Cli.Console.ConsoleSpinner
+Neotales.Docker.Cli.Console.ConsoleSpinner.ConsoleSpinner(Neotales.Docker.Cli.Console.CliConsole! console, string! label) -> void
+Neotales.Docker.Cli.Console.ConsoleSpinner.Dispose() -> void
+Neotales.Docker.Cli.Console.ConsoleSpinner.RunAsync(System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task!>! action, string! done, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Neotales.Docker.Cli.Console.ConsoleSpinner.SetLabel(string! label) -> void
+Neotales.Docker.Cli.Console.ConsoleSpinner.Stop(string? finalMessage = null) -> void
+Neotales.Docker.Cli.Console.ConsoleSpinner.Tick() -> void
+Neotales.Docker.Cli.Console.ProgressText
+Neotales.Docker.Cli.Console.TerminalRawMode
+Neotales.Docker.Cli.Console.TerminalRawMode.Dispose() -> void
+Neotales.Docker.Cli.ContainerCommands
+Neotales.Docker.Cli.ContextWriteCommands
+Neotales.Docker.Cli.DockerAliases
+Neotales.Docker.Cli.DockerClients
+Neotales.Docker.Cli.EngineCommands
+Neotales.Docker.Cli.Exec.AttachedCopy
+Neotales.Docker.Cli.Exec.ExecSessions
+Neotales.Docker.Cli.ImageCommands
+Neotales.Docker.Cli.Program
+Neotales.Docker.Cli.PruneCommands
+Neotales.Docker.Cli.RegistryCommands
+Neotales.Docker.Cli.ResourceCommands
+Neotales.Docker.Cli.SwarmCommands
+static Neotales.Docker.Cli.Compose.ComposeSessions.CreateBuilder(Neotales.Docker.Cli.Compose.ComposeRequest! request) -> Neotales.Docker.Compose.ComposeAppBuilder!
+static Neotales.Docker.Cli.Compose.ComposeSessions.Open(Neotales.Docker.DockerClient! client, Neotales.Docker.Cli.Compose.ComposeRequest! request) -> Neotales.Docker.Compose.ComposeLocalApp!
+static Neotales.Docker.Cli.Compose.ComposeSessions.RequireContainerAsync(Neotales.Docker.Compose.ComposeLocalApp! app, string! service, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<string!>!
+static Neotales.Docker.Cli.Compose.ComposeSessions.ServiceName(Neotales.Docker.ContainerListResponse! container) -> string!
+static Neotales.Docker.Cli.Compose.SprigCompose.Render(string! source, string! filePath, System.Collections.Generic.IReadOnlyDictionary<string!, string?>! environment, string? projectName) -> string!
+static Neotales.Docker.Cli.ComposeBridgeCommand.Create() -> System.CommandLine.Command!
+static Neotales.Docker.Cli.ComposeCommand.Create() -> System.CommandLine.Command!
+static Neotales.Docker.Cli.Console.CliConsole.Create(System.IO.TextWriter? output = null, System.IO.TextWriter? error = null, bool? interactive = null) -> Neotales.Docker.Cli.Console.CliConsole!
+static Neotales.Docker.Cli.Console.CliConsoleExtensions.Error(this Neotales.Docker.Cli.Console.CliConsole! console, string! message) -> void
+static Neotales.Docker.Cli.Console.ProgressText.Fraction(params string?[]! texts) -> double?
+static Neotales.Docker.Cli.Console.TerminalRawMode.NativeSize.get -> int
+static Neotales.Docker.Cli.Console.TerminalRawMode.TryEnable(int fd) -> Neotales.Docker.Cli.Console.TerminalRawMode?
+static Neotales.Docker.Cli.Console.TerminalRawMode.TryEnableStandardInput() -> Neotales.Docker.Cli.Console.TerminalRawMode?
+static Neotales.Docker.Cli.ContainerCommands.AddTo(System.CommandLine.RootCommand! root) -> void
+static Neotales.Docker.Cli.ContextWriteCommands.AddTo(System.CommandLine.RootCommand! root) -> void
+static Neotales.Docker.Cli.DockerAliases.AddTo(System.CommandLine.RootCommand! root) -> void
+static Neotales.Docker.Cli.DockerClients.Create(string? host, string? context) -> Neotales.Docker.DockerClient!
+static Neotales.Docker.Cli.EngineCommands.AddTo(System.CommandLine.RootCommand! root) -> void
+static Neotales.Docker.Cli.Exec.AttachedCopy.CopyAsync(Neotales.Docker.DockerAttachment! session, System.IO.Stream? input, System.IO.Stream! output, System.IO.Stream! error, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+static Neotales.Docker.Cli.Exec.ExecSessions.RunAsync(Neotales.Docker.DockerClient! client, string! container, System.Collections.Generic.IReadOnlyList<string!>! command, bool interactive, bool tty, string? user, string? workingDirectory, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<int>!
+static Neotales.Docker.Cli.ImageCommands.AddTo(System.CommandLine.RootCommand! root) -> void
+static Neotales.Docker.Cli.Program.CreateRoot() -> System.CommandLine.RootCommand!
+static Neotales.Docker.Cli.Program.Main(string![]! args) -> int
+static Neotales.Docker.Cli.PruneCommands.AddTo(System.CommandLine.RootCommand! root) -> void
+static Neotales.Docker.Cli.RegistryCommands.AddTo(System.CommandLine.RootCommand! root) -> void
+static Neotales.Docker.Cli.ResourceCommands.AddTo(System.CommandLine.RootCommand! root) -> void
+static Neotales.Docker.Cli.SwarmCommands.AddTo(System.CommandLine.RootCommand! root) -> void
