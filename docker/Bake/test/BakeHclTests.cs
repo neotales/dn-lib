@@ -52,6 +52,67 @@ public sealed class BakeHclTests
         Assert.Equal(JsonSerializer.Serialize(expected), JsonSerializer.Serialize(actual));
     }
 
+    [Fact]
+    public void Hcl_matches_json_requests_with_advanced_fields_and_inheritance()
+    {
+        var actual = BakePlanParser.Parse("""
+            variable "TAG" { default = "test" }
+            variable "VERSION" { default = 9007199254740993 }
+            target "base" {
+              context = "."
+              tags = ["app:${TAG}"]
+              args = { VERSION = "${VERSION}" }
+              description = "Build ${TAG}"
+              labels = { version = "${VERSION}" }
+              contexts = { assets = "./${TAG}" }
+              cache-from = ["example/cache:${TAG}", { type = "registry", ref = "example/other:${TAG}" }]
+              cache-to = ["type=inline", { type = "registry", ref = "example/cache:${TAG}", mode = "max" }]
+              secret = ["id=token,type=env,src=BUILD_TOKEN", { id = "file", src = "not-read-${TAG}.txt" }]
+              ssh = ["git=agent-${TAG}.sock", { id = "default" }]
+              attest = ["type=provenance,mode=max", { type = "sbom", generator = "example/sbom:${TAG}" }]
+              output = ["type=docker", { type = "oci", dest = "result-${TAG}.oci.tar", compression = "gzip" }]
+            }
+            target "app" {
+              inherits = ["base"]
+              description = "Inherited ${TAG}"
+              labels = { extra = "${TAG}" }
+              contexts = { extra = "./extra-${TAG}" }
+              secret = [{ id = "token", type = "env", env = "OTHER_TOKEN" }]
+              attest = [{ type = "provenance", mode = "min" }]
+              output = ["type=docker"]
+            }
+            group "default" { targets = ["app"] }
+            """);
+        var expected = BakePlanParser.Parse("""
+            {"target":{
+              "base":{
+                "context":".","tags":["app:test"],"args":{"VERSION":"9007199254740993"},
+                "description":"Build test","labels":{"version":"9007199254740993"},
+                "contexts":{"assets":"./test"},
+                "cache-from":["example/cache:test",{"type":"registry","ref":"example/other:test"}],
+                "cache-to":["type=inline",{"type":"registry","ref":"example/cache:test","mode":"max"}],
+                "secret":["id=token,type=env,src=BUILD_TOKEN",{"id":"file","src":"not-read-test.txt"}],
+                "ssh":["git=agent-test.sock",{"id":"default"}],
+                "attest":["type=provenance,mode=max",{"type":"sbom","generator":"example/sbom:test"}],
+                "output":["type=docker",{"type":"oci","dest":"result-test.oci.tar","compression":"gzip"}]
+              },
+              "app":{
+                "inherits":["base"],"description":"Inherited test","labels":{"extra":"test"},
+                "contexts":{"extra":"./extra-test"},"secret":[{"id":"token","type":"env","env":"OTHER_TOKEN"}],
+                "attest":[{"type":"provenance","mode":"min"}],"output":["type=docker"]
+              }
+            },"group":{"default":{"targets":["app"]}}}
+            """);
+        Assert.Equal(JsonSerializer.Serialize(expected), JsonSerializer.Serialize(actual));
+        foreach (var target in actual.Targets)
+        {
+            var expectedTarget = expected.Targets.Single(candidate => candidate.Name == target.Name);
+            Assert.Equal(
+                JsonSerializer.Serialize(BakeExecutor.CreateRequest(expectedTarget, AppContext.BaseDirectory)),
+                JsonSerializer.Serialize(BakeExecutor.CreateRequest(target, AppContext.BaseDirectory)));
+        }
+    }
+
     [Theory]
     [InlineData("target \"app\" { tags = [\"${UNKNOWN}\"] }", "unbound variable")]
     [InlineData("variable \"TAG\" {}", "default")]
@@ -63,7 +124,17 @@ public sealed class BakeHclTests
     [InlineData("target \"app\" { context = <<EOF\nx\nEOF\n }", "heredoc")]
     [InlineData("module \"app\" {}", "module")]
     [InlineData("variable \"TAG\" { default = \"x\" override = \"y\" }", "override")]
-    [InlineData("target \"app\" { output = [\"type=docker\"] }", "output")]
+    [InlineData("target \"app\" { unknown-option = [\"type=docker\"] }", "unknown-option")]
+    [InlineData("target \"app\" { labels = { version = 1 } }", "labels")]
+    [InlineData("target \"app\" { contexts = { assets = true } }", "contexts")]
+    [InlineData("target \"app\" { description = false }", "description")]
+    [InlineData("target \"app\" { output = [{ type = 1 }] }", "output")]
+    [InlineData("target \"app\" { cache-from = [false] }", "cache-from")]
+    [InlineData("target \"app\" { cache-to = [{ type = true }] }", "cache-to")]
+    [InlineData("target \"app\" { secret = [{ id = null }] }", "secret")]
+    [InlineData("target \"app\" { ssh = [{ paths = [\"agent.sock\"] }] }", "ssh")]
+    [InlineData("target \"app\" { attest = [{ attrs = { mode = \"max\" } }] }", "attest")]
+    [InlineData("target \"app\" { output = [{ type = \"docker\", type = \"oci\" }] }", "duplicate")]
     [InlineData("target \"app\" { context = \"${upper(TAG)}\" }", "function call")]
     [InlineData("target \"app\" { context = \"${true ? TAG : OTHER}\" }", "conditional")]
     [InlineData("target \"app\" { context = \"${xs[*]}\" }", "splat")]

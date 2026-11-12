@@ -100,14 +100,22 @@ namespace Neotales.Docker.Bake
                             var kind = (type, attribute.Name) switch
                             {
                                 ("group", "targets") => "list",
-                                ("target", "context" or "dockerfile" or "target") => "string",
+                                ("target", "context" or "dockerfile" or "target" or "description") => "string",
                                 ("target", "tags" or "platforms" or "inherits") => "list",
-                                ("target", "args") => "map",
+                                ("target", "args" or "labels" or "contexts") => "map",
+                                ("target", "cache-from" or "cache-to" or "secret" or "ssh" or "attest" or "output") => "flags",
                                 ("target", "no-cache" or "pull") => "bool",
                                 _ => throw new BakeException($"Unsupported HCL {type} attribute '{attribute.Name}'."),
                             };
                             var value = attribute.Value;
-                            if (value.Kind != kind || (kind == "list" && value.Items.Any(item => item.Kind != "string")) || (kind == "map" && value.Entries.Any(entry => entry.Value.Kind != "string")))
+                            var valid = kind switch
+                            {
+                                "flags" => value.Kind == "list" && value.Items.All(item => item.Kind == "string" || IsHclStringMap(item)),
+                                "list" => value.Kind == "list" && value.Items.All(item => item.Kind == "string"),
+                                "map" => IsHclStringMap(value),
+                                _ => value.Kind == kind,
+                            };
+                            if (!valid)
                                 throw new BakeException($"HCL attribute '{attribute.Name}' must be a {kind} of the supported literal type.");
                             writer.WritePropertyName(attribute.Name);
                             WriteHclValue(writer, value);
@@ -123,6 +131,9 @@ namespace Neotales.Docker.Bake
             });
         }
 
+        private static bool IsHclStringMap(HclValue value) =>
+            value.Kind == "map" && value.Entries.All(entry => entry.Value.Kind == "string");
+
         private static void WriteHclValue(Utf8JsonWriter writer, HclValue value)
         {
             switch (value.Kind)
@@ -136,7 +147,7 @@ namespace Neotales.Docker.Bake
                 case "list":
                     writer.WriteStartArray();
                     foreach (var item in value.Items)
-                        writer.WriteStringValue(item.Text);
+                        WriteHclValue(writer, item);
                     writer.WriteEndArray();
                     break;
                 case "map":
