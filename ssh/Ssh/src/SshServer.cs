@@ -4,7 +4,7 @@ using Neotales.Crypto;
 
 namespace Neotales.Ssh
 {
-    /// <summary>Provides the initial SSH server transport handshake.</summary>
+    /// <summary>Provides the SSH server transport handshake and one-key publickey authentication.</summary>
     public static class SshServer
     {
         private const string Identification = "SSH-2.0-Neotales";
@@ -34,6 +34,56 @@ namespace Neotales.Ssh
         {
             ArgumentNullException.ThrowIfNull(stream);
             ArgumentNullException.ThrowIfNull(hostPrivateKey);
+            using var session = await ConnectAsync(stream, hostPrivateKey, cancellationToken)
+                .ConfigureAwait(false);
+        }
+
+        /// <summary>Completes the handshake and authenticates one Ed25519 public key.</summary>
+        /// <param name="stream">A connected duplex stream, owned and closed by the caller.</param>
+        /// <param name="hostPrivateKey">An Ed25519 private key in a format supported by the SSH key reader.</param>
+        /// <param name="authorizedPublicKey">
+        /// One <c>ssh-ed25519</c> public key line, or its bare base64 blob. Not a private key.
+        /// </param>
+        /// <param name="cancellationToken">Cancels all network operations; the caller supplies any deadline.</param>
+        /// <returns>
+        /// <see langword="true"/> after userauth success has been written for that key.
+        /// <see langword="false"/> when the peer disconnects or stops without that success.
+        /// </returns>
+        /// <remarks>
+        /// Call once, with no concurrent use of <paramref name="stream"/>. The none probe is answered
+        /// with <c>publickey</c> only. An unsigned query for the pinned key is accepted, and the
+        /// following signed request is checked against the session identifier. Any other key or method
+        /// is refused and is not advertised. No session channel is opened. A client that disconnects
+        /// after success, because no channel exists, has already been recorded by the returned
+        /// <see langword="true"/>. A key-exchange failure throws; it does not return <see langword="false"/>.
+        /// </remarks>
+        /// <exception cref="ArgumentException">The authorized key text is empty.</exception>
+        /// <exception cref="FormatException">The authorized key or a peer packet is invalid.</exception>
+        /// <exception cref="NotSupportedException">The host key or peer algorithms are unsupported.</exception>
+        /// <exception cref="CryptographicException">Key agreement or packet authentication fails.</exception>
+        public static async Task<bool> AuthenticatePublicKeyAsync(
+            Stream stream,
+            string hostPrivateKey,
+            string authorizedPublicKey,
+            CancellationToken cancellationToken = default)
+        {
+            ArgumentNullException.ThrowIfNull(stream);
+            ArgumentNullException.ThrowIfNull(hostPrivateKey);
+            var authorized = SshUserAuth.ParseEd25519PublicKey(authorizedPublicKey);
+            using var session = await ConnectAsync(stream, hostPrivateKey, cancellationToken)
+                .ConfigureAwait(false);
+            return await SshUserAuth.CompleteAsync(
+                session.Transport,
+                authorized,
+                session.SessionId,
+                cancellationToken).ConfigureAwait(false);
+        }
+
+        private static async Task<ConnectedSession> ConnectAsync(
+            Stream stream,
+            string hostPrivateKey,
+            CancellationToken cancellationToken)
+        {
             using var hostKey = SshPrivateKey.Parse(hostPrivateKey);
             if (hostKey.Algorithm != HostAlgorithm)
                 throw new NotSupportedException("The SSH server requires an Ed25519 host key.");
@@ -43,7 +93,8 @@ namespace Neotales.Ssh
             // The existing identification reader retains CRLF; exchange hashes exclude it.
             var clientIdentification = (await SshIdentification.ReadAsync(stream, cancellationToken)
                 .ConfigureAwait(false))[..^2];
-            using var transport = new SshPacketTransport(stream);
+            SshPacketTransport? transport = new SshPacketTransport(stream);
+            byte[]? sessionId = null;
             var serverInit = CreateInit();
             await transport.WriteAsync(serverInit, cancellationToken).ConfigureAwait(false);
             var clientInit = await transport.ReadAsync(cancellationToken).ConfigureAwait(false);
@@ -71,7 +122,7 @@ namespace Neotales.Ssh
 
                 // RFC 8731 treats the X25519 output octets as an unsigned big-endian
                 // integer for SSH mpint encoding, despite X25519's internal endianness.
-                var hash = SshKeyExchange.ComputeHash(
+                sessionId = SshKeyExchange.ComputeHash(
                     clientIdentification,
                     Identification,
                     clientInit,
@@ -84,10 +135,10 @@ namespace Neotales.Ssh
                     [31],
                     SshBinaryWriter.String(hostKey.PublicKeyBlob),
                     SshBinaryWriter.String(serverPublic),
-                    SshBinaryWriter.String(hostKey.Sign(hash)));
+                    SshBinaryWriter.String(hostKey.Sign(sessionId)));
                 await transport.WriteAsync(reply, cancellationToken).ConfigureAwait(false);
-                sendKey = SshKeyExchange.DeriveKey(sharedSecret, hash, (byte)'D');
-                receiveKey = SshKeyExchange.DeriveKey(sharedSecret, hash, (byte)'C');
+                sendKey = SshKeyExchange.DeriveKey(sharedSecret, sessionId, (byte)'D');
+                receiveKey = SshKeyExchange.DeriveKey(sharedSecret, sessionId, (byte)'C');
                 await transport.WriteAsync([21], cancellationToken).ConfigureAwait(false);
                 transport.ActivateSend(sendKey, negotiation.Strict);
                 var newKeys = new SshBinaryReader(await transport.ReadAsync(cancellationToken).ConfigureAwait(false));
@@ -109,6 +160,10 @@ namespace Neotales.Ssh
                 await transport.WriteAsync(
                     SshBinaryWriter.Concat([6], SshBinaryWriter.String("ssh-userauth")),
                     cancellationToken).ConfigureAwait(false);
+                var connected = new ConnectedSession(transport, sessionId);
+                transport = null;
+                sessionId = null;
+                return connected;
             }
             finally
             {
@@ -118,6 +173,9 @@ namespace Neotales.Ssh
                     CryptographicOperations.ZeroMemory(sendKey);
                 if (receiveKey is not null)
                     CryptographicOperations.ZeroMemory(receiveKey);
+                transport?.Dispose();
+                if (sessionId is not null)
+                    CryptographicOperations.ZeroMemory(sessionId);
             }
         }
 
@@ -190,5 +248,35 @@ namespace Neotales.Ssh
         }
 
         private sealed record Negotiation(bool Strict, bool Extensions, bool DiscardGuess);
+
+        private sealed class ConnectedSession : IDisposable
+        {
+            private readonly byte[] sessionId;
+            private SshPacketTransport? transport;
+
+            public ConnectedSession(SshPacketTransport transport, byte[] sessionId)
+            {
+                this.transport = transport;
+                this.sessionId = sessionId;
+            }
+
+            public SshPacketTransport Transport
+            {
+                get
+                {
+                    ObjectDisposedException.ThrowIf(this.transport is null, this);
+                    return this.transport;
+                }
+            }
+
+            public byte[] SessionId => this.sessionId;
+
+            public void Dispose()
+            {
+                this.transport?.Dispose();
+                this.transport = null;
+                CryptographicOperations.ZeroMemory(this.sessionId);
+            }
+        }
     }
 }

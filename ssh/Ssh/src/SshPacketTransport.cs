@@ -90,6 +90,14 @@ namespace Neotales.Ssh
             return packet.AsSpan(5, (int)length - padding - 1).ToArray();
         }
 
+        /// <summary>Flushes the underlying stream after a packet that must be observed.</summary>
+        /// <param name="cancellationToken">Cancels the flush.</param>
+        /// <returns>A task that completes when the flush finishes.</returns>
+        public Task FlushAsync(CancellationToken cancellationToken)
+        {
+            return stream.FlushAsync(cancellationToken);
+        }
+
         /// <summary>Clears traffic keys without closing the caller's stream.</summary>
         public void Dispose()
         {
