@@ -1,0 +1,19 @@
+#nullable enable
+Neotales.Dapper.DapperConnectionFactory
+Neotales.Dapper.DapperConnectionFactory.DapperConnectionFactory(System.Func<System.Data.Common.DbConnection!>! createConnection) -> void
+Neotales.Dapper.DapperConnectionFactory.OpenConnectionAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<System.Data.Common.DbConnection!>
+Neotales.Dapper.DapperModule
+Neotales.Dapper.DapperUnitOfWork
+Neotales.Dapper.DapperUnitOfWork.CommitAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Neotales.Dapper.DapperUnitOfWork.Connection.get -> System.Data.Common.DbConnection!
+Neotales.Dapper.DapperUnitOfWork.CreateCommand(string! commandText, object? parameters = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Dapper.CommandDefinition
+Neotales.Dapper.DapperUnitOfWork.DisposeAsync() -> System.Threading.Tasks.ValueTask
+Neotales.Dapper.DapperUnitOfWork.RollbackAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Neotales.Dapper.DapperUnitOfWork.Transaction.get -> System.Data.Common.DbTransaction!
+Neotales.Dapper.DapperUnitOfWorkOptions
+Neotales.Dapper.DapperUnitOfWorkOptions.CommandTimeout.get -> System.TimeSpan
+Neotales.Dapper.DapperUnitOfWorkOptions.CommandTimeout.init -> void
+Neotales.Dapper.DapperUnitOfWorkOptions.DapperUnitOfWorkOptions() -> void
+Neotales.Dapper.IDapperConnectionFactory
+Neotales.Dapper.IDapperConnectionFactory.OpenConnectionAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<System.Data.Common.DbConnection!>
+static Neotales.Dapper.DapperUnitOfWork.BeginAsync(Neotales.Dapper.IDapperConnectionFactory! connectionFactory, Neotales.Dapper.DapperUnitOfWorkOptions? options = null, System.Data.IsolationLevel isolationLevel = System.Data.IsolationLevel.ReadCommitted, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Neotales.Dapper.DapperUnitOfWork!>!

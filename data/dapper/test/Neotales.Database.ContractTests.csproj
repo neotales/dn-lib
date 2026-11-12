@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsTestProject>true</IsTestProject>
+    <TargetFramework>$(Fx)</TargetFramework>
+    <RootNamespace>Neotales.Database.ContractTests</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Dapper" />
+    <PackageReference Include="Microsoft.Data.Sqlite" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../src/Neotales.Dapper/Neotales.Dapper.csproj" />
+    <ProjectReference Include="../src/Neotales.Dapper.Sqlite/Neotales.Dapper.Sqlite.csproj" />
+  </ItemGroup>
+
+</Project>

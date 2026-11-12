@@ -1,0 +1,5 @@
+#nullable enable
+Neotales.Dapper.Sqlite.SqliteConnectionFactory
+Neotales.Dapper.Sqlite.SqliteConnectionFactory.OpenConnectionAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<System.Data.Common.DbConnection!>
+Neotales.Dapper.Sqlite.SqliteConnectionFactory.SqliteConnectionFactory(string! connectionString) -> void
+Neotales.Dapper.Sqlite.SqliteDapperModule

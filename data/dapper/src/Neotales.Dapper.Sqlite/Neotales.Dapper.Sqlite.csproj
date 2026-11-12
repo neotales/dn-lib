@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <TargetFramework>$(Fx)</TargetFramework>
+    <RootNamespace>Neotales.Dapper.Sqlite</RootNamespace>
+    <PackageId>Neotales.Dapper.Sqlite</PackageId>
+    <Description>SQLite provider integration for Neotales Dapper libraries.</Description>
+    <PackageTags>dapper;sqlite;database;data-access</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Neotales.Dapper/Neotales.Dapper.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="PublicAPI.Shipped.txt" Pack="true" PackagePath="api" />
+  </ItemGroup>
+
+</Project>

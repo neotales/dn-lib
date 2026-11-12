@@ -1,4 +1,7 @@
 <Solution>
+  <Project Path="data/dapper/src/Neotales.Dapper/Neotales.Dapper.csproj" />
+  <Project Path="data/dapper/src/Neotales.Dapper.Sqlite/Neotales.Dapper.Sqlite.csproj" />
+  <Project Path="data/dapper/test/Neotales.Database.ContractTests.csproj" />
   <Project Path="hcl/src/Neotales.Hcl.csproj" />
   <Project Path="hcl/test/Neotales.Hcl.Tests.csproj" />
   <Project Path="std/Core/src/Neotales.Core.csproj" />
