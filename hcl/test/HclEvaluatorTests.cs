@@ -4,6 +4,65 @@ namespace Neotales.Hcl.Tests;
 public sealed class HclEvaluatorTests
 {
     [Fact]
+    public void Caller_strings_replace_defaults_and_supply_required_variables_without_expansion()
+    {
+        var parsed = HclParser.Parse("""
+            variable "TAG" { default = "default" }
+            variable "REQUIRED" {}
+            variable "OMITTED" { default = "fallback" }
+            target "app" { values = [TAG, REQUIRED, OMITTED] }
+            """);
+        var overrides = new Dictionary<string, string> { ["TAG"] = "${UNBOUND}", ["REQUIRED"] = "" };
+        var evaluated = HclEvaluator.Evaluate(parsed, overrides);
+        var values = Assert.Single(Assert.Single(evaluated.Blocks).Attributes).Value.Items;
+        Assert.Equal(["${UNBOUND}", "", "fallback"], values.Select(value => value.Text));
+        Assert.Equal("default", parsed.Blocks[0].Attributes[0].Value.Text);
+        Assert.Equal(2, overrides.Count);
+    }
+
+    [Theory]
+    [InlineData("variable \"TAG\" { default = \"default\" }", "tag", "undeclared variable 'tag'")]
+    [InlineData("variable \"TAG\" {}", "OTHER", "undeclared variable 'OTHER'")]
+    [InlineData("variable \"TAG\" { default = \"${UNKNOWN}\" }", "TAG", "default template")]
+    public void Overrides_do_not_hide_invalid_declarations(string input, string name, string construct)
+    {
+        var error = Assert.Throws<InvalidOperationException>(() => HclEvaluator.Evaluate(
+            HclParser.Parse(input), new Dictionary<string, string> { [name] = "value" }));
+        Assert.Contains(construct, error.Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("==")]
+    [InlineData("!=")]
+    public void Numeric_comparisons_reject_string_overrides_without_rounding(string operation)
+    {
+        var document = HclParser.Parse($$"""
+            variable "NUMBER" { default = 9007199254740993 }
+            variable "EXPECTED" { default = 9007199254740993 }
+            target "app" { value = NUMBER {{operation}} EXPECTED }
+            """);
+        var error = Assert.Throws<InvalidOperationException>(() => HclEvaluator.Evaluate(
+            document, new Dictionary<string, string> { ["NUMBER"] = "9007199254740993" }));
+        Assert.Contains("type mismatch", error.Message, StringComparison.Ordinal);
+        Assert.Contains("string", error.Message, StringComparison.Ordinal);
+        Assert.Contains("number", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Default_only_calls_preserve_mixed_scalar_equality_behavior()
+    {
+        var parsed = HclParser.Parse("""
+            target "app" { values = ["1" == 1, true != "true"] }
+            """);
+        foreach (var evaluated in new[] { HclEvaluator.Evaluate(parsed), HclEvaluator.Evaluate(parsed, new Dictionary<string, string>()) })
+        {
+            var values = Assert.Single(Assert.Single(evaluated.Blocks).Attributes).Value.Items;
+            Assert.False(values[0].Boolean);
+            Assert.True(values[1].Boolean);
+        }
+    }
+
+    [Fact]
     public void For_filters_compare_numeric_tokens_exactly_and_accept_a_boolean_variable()
     {
         var evaluated = HclEvaluator.Evaluate(HclParser.Parse("""

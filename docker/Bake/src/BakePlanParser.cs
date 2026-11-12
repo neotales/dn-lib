@@ -26,9 +26,18 @@ namespace Neotales.Docker.Bake
         /// <exception cref="BakeException">
         /// The document is invalid, uses unsupported HCL, or names an unknown or circular inherit.
         /// </exception>
-        public static BakePlan Parse(string json)
+        public static BakePlan Parse(string json) => Parse(json, new Dictionary<string, string>(StringComparer.Ordinal));
+
+        /// <summary>Parses Bake JSON or supported HCL with caller-supplied string overrides for declared HCL variables. Does not read the environment, files, or clock.</summary>
+        /// <param name="json">The Bake document text.</param>
+        /// <param name="variableOverrides">Case-sensitive declared variable names and string values. Overrides replace literal defaults without coercion or template expansion; omitted names use defaults. Nonempty overrides enable strict scalar equality type checking. JSON declares no HCL variables, so nonempty overrides fail closed.</param>
+        /// <returns>Groups and targets with inheritance resolved.</returns>
+        /// <exception cref="ArgumentNullException">Either input or an override value is null.</exception>
+        /// <exception cref="BakeException">The document is invalid or unsupported, an override names an undeclared variable, a variable has neither override nor default, a comparison has mismatched types, or inheritance is unknown or circular.</exception>
+        public static BakePlan Parse(string json, IReadOnlyDictionary<string, string> variableOverrides)
         {
             ArgumentNullException.ThrowIfNull(json);
+            ArgumentNullException.ThrowIfNull(variableOverrides);
             var first = FirstSignificant(json);
             if (first == '\0')
                 throw new BakeException("Bake JSON is invalid.");
@@ -36,12 +45,16 @@ namespace Neotales.Docker.Bake
             {
                 try
                 {
-                    json = MapHcl(HclEvaluator.Evaluate(HclParser.Parse(json.TrimStart('\uFEFF')))).GetRawText();
+                    json = MapHcl(HclEvaluator.Evaluate(HclParser.Parse(json.TrimStart('\uFEFF')), variableOverrides)).GetRawText();
                 }
                 catch (Exception exception) when (exception is HclParseException or InvalidOperationException)
                 {
                     throw new BakeException(exception.Message, exception);
                 }
+            }
+            else if (variableOverrides.Count != 0)
+            {
+                throw new BakeException($"Unsupported HCL override for undeclared variable '{variableOverrides.Keys.First()}'.");
             }
 
             JsonDocument document;

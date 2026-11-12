@@ -161,12 +161,34 @@ the function. Any other function is refused by name, even in skipped branches or
 for results. These calls perform no I/O and read no clock or environment.
 Variable defaults remain literals, not function calls.
 
-Selected unbound variables and variables without literal defaults fail.
+Overrides are caller-supplied strings, not process environment values:
+
+```csharp
+using Neotales.Docker.Bake;
+
+var plan = BakePlanParser.Parse("""
+    variable "TAG" { default = "dev" }
+    target "app" { tags = ["app:${TAG}"] }
+    """, new Dictionary<string, string> { ["TAG"] = "release" });
+```
+
+`HclEvaluator.Evaluate(document, variableOverrides)` accepts the same overrides.
+Names are case-sensitive. An override replaces the declared default; omitted
+names use their literal defaults. A declaration without a default requires an
+override. An unknown override name fails closed and names that name. Values stay
+strings (including empty strings), without template expansion or numeric coercion;
+equality against a numeric default fails with a string/number type mismatch.
+With nonempty overrides, all scalar equality comparisons require matching types;
+empty overrides preserve the existing default-only comparison behavior.
+The no-override overloads use defaults only, even if an environment variable has
+the same name. Neither evaluator nor parser reads the environment, files, or clock.
+
+Selected unbound variables and variables with neither override nor default fail.
 `<`, `>`, unary `!`, splats, `%{ }` directives,
-heredocs, modules, and external variable overrides fail closed by construct name.
-No process environment or
-external variable overrides are read. JSON behavior is unchanged,
-including its literal handling of `${NAME}` strings.
+heredocs, and modules fail closed by construct name. Overrides must be supplied
+through the overload, not top-level HCL attributes. JSON declares no HCL variables,
+so nonempty overrides fail closed; otherwise JSON behavior is unchanged, including
+its literal handling of `${NAME}` strings.
 
 This is not a Compose document or Dockerfile parser. It reads the Bake file's
 own grammar and sends Dockerfiles to BuildKit.

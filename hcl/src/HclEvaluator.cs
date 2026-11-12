@@ -11,11 +11,36 @@ public static class HclEvaluator
     /// <param name="document">A complete document from <see cref="HclParser.Parse"/>. Only variable, target, and group blocks are accepted.</param>
     /// <returns>Target and group blocks in source order, with evaluated attributes. Inheritance is left to the consumer.</returns>
     /// <exception cref="InvalidOperationException">A variable has no literal default, an evaluated reference is unbound, or an unsupported construct occurs, even in an unselected branch or unused block.</exception>
-    public static HclDocument Evaluate(HclDocument document)
+    public static HclDocument Evaluate(HclDocument document) => Evaluate(document, new Dictionary<string, string>(StringComparer.Ordinal));
+
+    /// <summary>Evaluates a document with caller-supplied string variable overrides, without reading the environment, files, or clock or mutating either input.</summary>
+    /// <remarks>Overrides replace literal defaults and remain strings without numeric coercion or template expansion. Omitted overrides use declared defaults. Names are case-sensitive. When overrides are nonempty, equality rejects mismatched scalar types; empty overrides preserve default-only behavior. Unsupported syntax is rejected even in replaced defaults and unselected branches.</remarks>
+    /// <param name="document">The complete parsed document containing variable, target, and group blocks.</param>
+    /// <param name="variableOverrides">String values for declared variables only. An empty string is a value, not an omitted override.</param>
+    /// <returns>A new document with variable blocks removed and target and group expressions evaluated.</returns>
+    /// <exception cref="ArgumentNullException">Either input or an override value is null.</exception>
+    /// <exception cref="InvalidOperationException">An override names an undeclared variable, a variable has neither override nor default, a comparison has mismatched types, or the document contains an unsupported construct or evaluated unbound reference.</exception>
+    public static HclDocument Evaluate(HclDocument document, IReadOnlyDictionary<string, string> variableOverrides)
     {
         ArgumentNullException.ThrowIfNull(document);
+        ArgumentNullException.ThrowIfNull(variableOverrides);
+        var overrides = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var pair in variableOverrides)
+        {
+            ArgumentNullException.ThrowIfNull(pair.Value);
+            overrides.Add(pair.Key, pair.Value);
+        }
+
         if (document.Attributes.Count != 0)
             throw Unsupported($"top-level attribute '{document.Attributes[0].Name}' (external variable overrides are not supported)");
+        var declaredNames = document.Blocks.Where(block => block.Type == "variable" && block.Labels.Count == 1)
+            .Select(block => block.Labels[0]).ToHashSet(StringComparer.Ordinal);
+        foreach (var name in overrides.Keys)
+        {
+            if (!declaredNames.Contains(name))
+                throw Unsupported($"override for undeclared variable '{name}'");
+        }
+
         var variables = new Dictionary<string, HclValue>(StringComparer.Ordinal);
         foreach (var block in document.Blocks)
         {
@@ -30,10 +55,15 @@ public static class HclEvaluator
                 continue;
             if (block.Attributes.Any(attribute => attribute.Name != "default"))
                 throw Unsupported($"variable attribute '{block.Attributes.First(attribute => attribute.Name != "default").Name}' (external variable overrides are not supported)");
-            if (block.Attributes.Count != 1)
-                throw Unsupported("variable default: exactly one literal default is required");
-            var value = block.Attributes[0].Value;
-            CheckLiteral(value);
+            if (block.Attributes.Count > 1)
+                throw Unsupported("variable default: at most one literal default is allowed");
+            var value = block.Attributes.Count == 1 ? block.Attributes[0].Value : null;
+            if (value is not null)
+                CheckLiteral(value);
+            if (overrides.TryGetValue(block.Labels[0], out var replacement))
+                value = HclValue.FromString(replacement);
+            if (value is null)
+                throw Unsupported($"variable '{block.Labels[0]}' without an override or literal default");
             if (!variables.TryAdd(block.Labels[0], value))
                 throw Unsupported("duplicate variable");
         }
@@ -45,7 +75,7 @@ public static class HclEvaluator
             {
                 CheckName(attribute.Name);
                 ValidateValue(attribute.Value);
-                return new HclAttribute(attribute.Name, EvaluateValue(attribute.Value, variables));
+                return new HclAttribute(attribute.Name, EvaluateValue(attribute.Value, variables, overrides.Count != 0));
             }).ToArray(),
             [])).ToArray();
         return new HclDocument([], blocks);
@@ -85,12 +115,12 @@ public static class HclEvaluator
         }
     }
 
-    private static HclValue EvaluateValue(HclValue value, Dictionary<string, HclValue> variables)
+    private static HclValue EvaluateValue(HclValue value, Dictionary<string, HclValue> variables, bool strictEquality)
     {
         if (value.Kind == "call")
-            return EvaluateCall(value, variables);
+            return EvaluateCall(value, variables, strictEquality);
         if (value.Kind is "list-for" or "map-for")
-            return EvaluateFor(value, variables);
+            return EvaluateFor(value, variables, strictEquality);
         if (value.Kind == "reference")
         {
             if (!variables.TryGetValue(value.Text!, out var bound))
@@ -101,12 +131,12 @@ public static class HclEvaluator
         if (value.Kind is "and" or "or")
         {
             string operation = value.Kind == "and" ? "&&" : "||";
-            var left = EvaluateValue(value.Items[0], variables);
+            var left = EvaluateValue(value.Items[0], variables, strictEquality);
             if (left.Kind != "bool")
                 throw Unsupported($"operator '{operation}' operand (a boolean is required)");
             if (left.Boolean == (value.Kind == "or"))
                 return left;
-            var right = EvaluateValue(value.Items[1], variables);
+            var right = EvaluateValue(value.Items[1], variables, strictEquality);
             if (right.Kind != "bool")
                 throw Unsupported($"operator '{operation}' operand (a boolean is required)");
             return right;
@@ -114,32 +144,37 @@ public static class HclEvaluator
 
         if (value.Kind == "conditional")
         {
-            var condition = EvaluateValue(value.Items[0], variables);
+            var condition = EvaluateValue(value.Items[0], variables, strictEquality);
             if (condition.Kind != "bool")
                 throw Unsupported("conditional condition (a boolean is required)");
-            return EvaluateValue(value.Items[condition.Boolean ? 1 : 2], variables);
+            return EvaluateValue(value.Items[condition.Boolean ? 1 : 2], variables, strictEquality);
         }
 
         if (value.Kind is "equal" or "not-equal")
         {
-            var left = EvaluateValue(value.Items[0], variables);
-            var right = EvaluateValue(value.Items[1], variables);
+            var left = EvaluateValue(value.Items[0], variables, strictEquality);
+            var right = EvaluateValue(value.Items[1], variables, strictEquality);
             if (left.Kind is not ("string" or "number" or "bool") || right.Kind is not ("string" or "number" or "bool"))
                 throw Unsupported("equality operands (strings, numbers, or booleans are required)");
+
+            // Preserve the original default-only comparison contract. Once caller
+            // strings enter evaluation, mismatched types must never hide coercion.
+            if (strictEquality && left.Kind != right.Kind)
+                throw Unsupported($"equality type mismatch ({left.Kind} and {right.Kind})");
             bool equal = left.Kind == right.Kind && ScalarText(left) == ScalarText(right);
             return HclValue.FromBoolean(value.Kind == "equal" ? equal : !equal);
         }
 
         if (value.Kind == "string")
-            return HclValue.FromString(Interpolate(value.Text!, variables));
+            return HclValue.FromString(Interpolate(value.Text!, variables, strictEquality));
         if (value.Kind == "list")
-            return HclValue.FromList(value.Items.Select(item => EvaluateValue(item, variables)).ToArray());
+            return HclValue.FromList(value.Items.Select(item => EvaluateValue(item, variables, strictEquality)).ToArray());
         if (value.Kind == "map")
         {
             return HclValue.FromMap(value.Entries.Select(entry =>
             {
                 CheckName(entry.Name);
-                return new HclAttribute(entry.Name, EvaluateValue(entry.Value, variables));
+                return new HclAttribute(entry.Name, EvaluateValue(entry.Value, variables, strictEquality));
             }).ToArray());
         }
 
@@ -154,13 +189,13 @@ public static class HclEvaluator
         _ => throw Unsupported($"function '{name}'"),
     };
 
-    private static HclValue EvaluateCall(HclValue call, Dictionary<string, HclValue> variables)
+    private static HclValue EvaluateCall(HclValue call, Dictionary<string, HclValue> variables, bool strictEquality)
     {
         // Evaluate every argument in source order, including both boolean operands.
         // Operators and branch/for selection are lazy; function calls never short-circuit.
         var arguments = new HclValue[call.Items.Count];
         for (int i = 0; i < arguments.Length; i++)
-            arguments[i] = EvaluateValue(call.Items[i], variables);
+            arguments[i] = EvaluateValue(call.Items[i], variables, strictEquality);
         string name = call.Text!;
         int arity = FunctionArity(name);
         if (arguments.Length != arity)
@@ -226,11 +261,11 @@ public static class HclEvaluator
         }
     }
 
-    private static HclValue EvaluateFor(HclValue expression, Dictionary<string, HclValue> variables)
+    private static HclValue EvaluateFor(HclValue expression, Dictionary<string, HclValue> variables, bool strictEquality)
     {
         // Resolve the collection before introducing the binding; a shadowed outer
         // name can still supply the collection. Each nested loop owns its scope.
-        var collection = EvaluateValue(expression.Items[0], variables);
+        var collection = EvaluateValue(expression.Items[0], variables, strictEquality);
         if (collection.Kind is not ("list" or "map"))
             throw Unsupported("for collection (a list or map is required)");
         var scope = new Dictionary<string, HclValue>(variables, StringComparer.Ordinal);
@@ -241,23 +276,23 @@ public static class HclEvaluator
         foreach (var element in elements)
         {
             scope[expression.Text!] = element;
-            var filter = EvaluateValue(expression.Items[3], scope);
+            var filter = EvaluateValue(expression.Items[3], scope, strictEquality);
             if (filter.Kind != "bool")
                 throw Unsupported("for condition (a boolean is required)");
             if (!filter.Boolean)
                 continue;
             if (expression.Kind == "list-for")
             {
-                items.Add(EvaluateValue(expression.Items[2], scope));
+                items.Add(EvaluateValue(expression.Items[2], scope, strictEquality));
                 continue;
             }
 
-            var key = EvaluateValue(expression.Items[1], scope);
+            var key = EvaluateValue(expression.Items[1], scope, strictEquality);
             if (key.Kind != "string")
                 throw Unsupported("for map key (a string is required)");
             if (!keys.Add(key.Text!))
                 throw Unsupported($"duplicate map key '{key.Text}' in for expression");
-            entries.Add(new HclAttribute(key.Text!, EvaluateValue(expression.Items[2], scope)));
+            entries.Add(new HclAttribute(key.Text!, EvaluateValue(expression.Items[2], scope, strictEquality)));
         }
 
         return expression.Kind == "list-for" ? HclValue.FromList(items) : HclValue.FromMap(entries);
@@ -288,7 +323,7 @@ public static class HclEvaluator
         _ => throw Unsupported("non-scalar variable interpolation"),
     };
 
-    private static string Interpolate(string text, Dictionary<string, HclValue>? variables)
+    private static string Interpolate(string text, Dictionary<string, HclValue>? variables, bool strictEquality = false)
     {
         if (text.Contains("%{", StringComparison.Ordinal))
             throw Unsupported("template directive");
@@ -314,7 +349,7 @@ public static class HclEvaluator
 
             ValidateValue(expression);
             if (variables is not null)
-                result.Append(ScalarText(EvaluateValue(expression, variables)));
+                result.Append(ScalarText(EvaluateValue(expression, variables, strictEquality)));
             offset = end + 1;
         }
 

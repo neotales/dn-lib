@@ -6,6 +6,65 @@ namespace Neotales.Docker.Bake.Tests;
 public sealed class BakeHclTests
 {
     [Fact]
+    public void Caller_overrides_replace_defaults_and_omitted_names_keep_defaults()
+    {
+        var plan = BakePlanParser.Parse("""
+            variable "TAG" { default = "default" }
+            variable "CONTEXT" { default = "fallback" }
+            variable "REQUIRED" {}
+            target "app" { tags = ["app:${TAG}"] context = CONTEXT args = { VALUE = REQUIRED } }
+            """, new Dictionary<string, string> { ["TAG"] = "release", ["REQUIRED"] = "42" });
+        var target = Assert.Single(plan.Targets);
+        Assert.Equal(["app:release"], target.Tags);
+        Assert.Equal("fallback", target.Context);
+        Assert.Equal("42", target.Args["VALUE"]);
+    }
+
+    [Theory]
+    [InlineData("variable \"TAG\" { default = \"default\" } target \"app\" {}")]
+    [InlineData("{\"target\":{\"app\":{}}}")]
+    public void Unknown_override_names_fail_closed(string input)
+    {
+        var error = Assert.Throws<BakeException>(() => BakePlanParser.Parse(
+            input, new Dictionary<string, string> { ["UNKNOWN_OVERRIDE"] = "value" }));
+        Assert.Contains("undeclared variable 'UNKNOWN_OVERRIDE'", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Numeric_comparison_does_not_coerce_or_round_an_override()
+    {
+        var error = Assert.Throws<BakeException>(() => BakePlanParser.Parse("""
+            variable "NUMBER" { default = 9007199254740993 }
+            variable "EXPECTED" { default = 9007199254740993 }
+            target "app" { context = NUMBER == EXPECTED ? "yes" : "no" }
+            """, new Dictionary<string, string> { ["NUMBER"] = "9007199254740993" }));
+        Assert.Contains("type mismatch", error.Message, StringComparison.Ordinal);
+        Assert.Contains("string", error.Message, StringComparison.Ordinal);
+        Assert.Contains("number", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void No_override_calls_ignore_the_process_environment()
+    {
+        const string name = "NEOTALES_HCL_OVERRIDE_TEST_VALUE";
+        const string input = """
+            variable "NEOTALES_HCL_OVERRIDE_TEST_VALUE" { default = "default" }
+            target "app" { context = NEOTALES_HCL_OVERRIDE_TEST_VALUE }
+            """;
+        Environment.SetEnvironmentVariable(name, "environment");
+        try
+        {
+            Assert.Equal("default", Assert.Single(BakePlanParser.Parse(input).Targets).Context);
+            var evaluated = Neotales.Hcl.HclEvaluator.Evaluate(Neotales.Hcl.HclParser.Parse(input));
+            Assert.Equal("default", Assert.Single(Assert.Single(evaluated.Blocks).Attributes).Value.Text);
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable(name, null);
+        }
+    }
+
+    [Fact]
     public void Boolean_operators_build_a_plan_with_lazy_operands_and_conditional_precedence()
     {
         var plan = BakePlanParser.Parse("""

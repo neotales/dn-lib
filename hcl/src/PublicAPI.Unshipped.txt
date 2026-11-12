@@ -1,4 +1,5 @@
 #nullable enable
+static Neotales.Hcl.HclEvaluator.Evaluate(Neotales.Hcl.HclDocument! document, System.Collections.Generic.IReadOnlyDictionary<string!, string!>! variableOverrides) -> Neotales.Hcl.HclDocument!
 Neotales.Hcl.HclEvaluator
 Neotales.Hcl.HclValue.Items.get -> System.Collections.Generic.IReadOnlyList<Neotales.Hcl.HclValue!>!
 Neotales.Hcl.HclValue.Entries.get -> System.Collections.Generic.IReadOnlyList<Neotales.Hcl.HclAttribute!>!

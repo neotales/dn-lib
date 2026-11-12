@@ -1,4 +1,5 @@
 #nullable enable
+static Neotales.Docker.Bake.BakePlanParser.Parse(string! json, System.Collections.Generic.IReadOnlyDictionary<string!, string!>! variableOverrides) -> Neotales.Docker.Bake.BakePlan!
 Neotales.Docker.Bake.BakeBuildRequest
 Neotales.Docker.Bake.BakeBuildRequest.ContextPath.get -> string!
 Neotales.Docker.Bake.BakeBuildRequest.Dockerfile.get -> string!
