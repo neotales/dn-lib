@@ -125,7 +125,7 @@ namespace Neotales.Oci.Distribution
     /// a credential, somewhere else.
     /// </para>
     /// </remarks>
-    public sealed class OciDistributionClient : IDisposable
+    public sealed partial class OciDistributionClient : IDisposable
     {
         private static readonly Regex challengeParameter =
             new("(?:^|,)\\s*([^=]+)=\\\"([^\\\"]*)\\\"", RegexOptions.CultureInvariant);
@@ -351,127 +351,29 @@ namespace Neotales.Oci.Distribution
         /// The registry answered with a status other than <see cref="HttpStatusCode.OK"/>, or
         /// the content does not match the <c>Docker-Content-Digest</c> header the registry sent.
         /// </exception>
-        public async Task<(byte[] content, string mediaType, string digest)> GetManifestAsync(
+        public Task<(byte[] content, string mediaType, string digest)> GetManifestAsync(
             string repository,
             string reference,
             IReadOnlyList<string>? acceptedMediaTypes = null,
             CancellationToken cancellationToken = default)
-        {
-            using var request = new HttpRequestMessage(
-                HttpMethod.Get,
-                this.Path(repository, $"manifests/{EscapeSegment(reference)}"));
-
-            if (acceptedMediaTypes is not null)
-            {
-                foreach (var mediaType in acceptedMediaTypes)
-                {
-                    request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue(mediaType));
-                }
-            }
-
-            using var response = await this.SendAsync(request, cancellationToken).ConfigureAwait(false);
-
-            if (response.StatusCode != HttpStatusCode.OK)
-            {
-                throw Failure("OCI registry did not return manifest", response);
-            }
-
-            var content = await this.ReadBoundedAsync(response.Content, cancellationToken).ConfigureAwait(false);
-            var computedDigest = Digest(content);
-
-            // The header is a claim by the registry about what it sent. Checking it is what
-            // turns a registry that served the wrong bytes for a digest into a failure rather
-            // than a manifest that fails to apply somewhere further along.
-            var digest = response.Headers.TryGetValues("Docker-Content-Digest", out var values)
-                ? values.SingleOrDefault()
-                : null;
-
-            if (digest is not null && !string.Equals(digest, computedDigest, StringComparison.Ordinal))
-            {
-                throw new OciDistributionException(
-                    "OCI registry manifest content does not match Docker-Content-Digest.");
-            }
-
-            return (content, response.Content.Headers.ContentType?.MediaType ?? "application/octet-stream", computedDigest);
-        }
+            => this.GetManifestCoreAsync(repository, reference, acceptedMediaTypes, this.MaxResponseBytes, cancellationToken);
 
         /// <summary>Fetches a blob and verifies its digest before returning bytes.</summary>
         /// <param name="repository">The repository name, in the canonical lowercase form.</param>
-        /// <param name="digest">
-        /// The digest to read, as <c>sha256:</c> and 64 lowercase hex characters. It is
-        /// escaped as one path segment.
-        /// </param>
-        /// <param name="progress">The sink for transfer updates, or <see langword="null"/> for none.</param>
+        /// <param name="digest">The SHA-256 digest to read, escaped as one path segment.</param>
+        /// <param name="progress">The sink for transfer updates, or null for none.</param>
         /// <param name="cancellationToken">A token that cancels the read.</param>
         /// <returns>The verified blob bytes.</returns>
-        /// <exception cref="ArgumentException"><paramref name="repository"/> is not canonical.</exception>
-        /// <exception cref="OciDistributionException">
-        /// The registry answered with a status other than <see cref="HttpStatusCode.OK"/>, or
-        /// the content it sent does not hash to <paramref name="digest"/>.
-        /// </exception>
-        public async Task<byte[]> GetBlobAsync(
+        /// <exception cref="ArgumentException">The repository is not canonical.</exception>
+        /// <exception cref="OciDistributionException">The registry did not return a blob matching the requested digest, or the byte limit was exceeded.</exception>
+        public Task<byte[]> GetBlobAsync(
             string repository,
             string digest,
             IProgress<OciTransferProgress>? progress = null,
             CancellationToken cancellationToken = default)
-        {
-            using var response = await this
-                .SendAsync(
-                    new HttpRequestMessage(HttpMethod.Get, this.Path(repository, $"blobs/{EscapeSegment(digest)}")),
-                    cancellationToken)
-                .ConfigureAwait(false);
+            => this.GetBlobCoreAsync(repository, digest, progress, this.MaxResponseBytes, cancellationToken);
 
-            if (response.StatusCode != HttpStatusCode.OK)
-            {
-                throw Failure("OCI registry did not return blob", response);
-            }
-
-            var total = response.Content.Headers.ContentLength;
-            if (total > this.MaxResponseBytes)
-                throw new OciDistributionException("OCI response exceeds the configured byte limit.");
-            progress?.Report(new OciTransferProgress(repository, digest, 0, total ?? 0, false));
-
-            await using var input = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
-            using var output = new MemoryStream();
-            var buffer = new byte[81920];
-            long transferred = 0;
-
-            while (true)
-            {
-                var read = await input.ReadAsync(buffer, cancellationToken).ConfigureAwait(false);
-
-                if (read == 0)
-                {
-                    break;
-                }
-
-                if (transferred > this.MaxResponseBytes - read)
-                    throw new OciDistributionException("OCI response exceeds the configured byte limit.");
-                await output.WriteAsync(buffer.AsMemory(0, read), cancellationToken).ConfigureAwait(false);
-                transferred += read;
-                progress?.Report(new OciTransferProgress(repository, digest, transferred, total ?? 0, false));
-            }
-
-            var content = output.ToArray();
-
-            // A registry that returns bytes for a digest is either corrupt or hostile, and
-            // both look the same to a caller that did not check.
-            if (!string.Equals(Digest(content), digest, StringComparison.Ordinal))
-            {
-                throw new OciDistributionException("OCI registry blob content does not match requested digest.");
-            }
-
-            progress?.Report(new OciTransferProgress(repository, digest, content.Length, total ?? content.Length, true));
-            return content;
-        }
-
-        /// <summary>
-        /// Disposes the <see cref="HttpClient"/> this client created, and the message handler
-        /// it was given.
-        /// </summary>
-        /// <remarks>
-        /// Calling this more than once is safe and does nothing after the first call.
-        /// </remarks>
+        /// <summary>Disposes this client's HttpClient and its message handler. Repeated calls are safe.</summary>
         public void Dispose()
         {
             if (this.ownsClient)
@@ -565,6 +467,71 @@ namespace Neotales.Oci.Distribution
             return new OciDistributionException(
                 $"{action}: {(int)response.StatusCode} ({response.ReasonPhrase}).",
                 response.StatusCode);
+        }
+
+        private async Task<(byte[] content, string mediaType, string digest)> GetManifestCoreAsync(
+            string repository,
+            string reference,
+            IReadOnlyList<string>? acceptedMediaTypes,
+            long maxResponseBytes,
+            CancellationToken cancellationToken)
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Get, this.Path(repository, $"manifests/{EscapeSegment(reference)}"));
+            if (acceptedMediaTypes is not null)
+            {
+                foreach (var mediaType in acceptedMediaTypes)
+                    request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue(mediaType));
+            }
+
+            using var response = await this.SendAsync(request, cancellationToken).ConfigureAwait(false);
+            if (response.StatusCode != HttpStatusCode.OK)
+                throw Failure("OCI registry did not return manifest", response);
+            var content = await this.ReadBoundedAsync(response.Content, cancellationToken, maxResponseBytes).ConfigureAwait(false);
+            var computedDigest = Digest(content);
+
+            // The registry header is a claim, not proof of which content arrived.
+            var digest = response.Headers.TryGetValues("Docker-Content-Digest", out var values) ? values.SingleOrDefault() : null;
+            if (digest is not null && !string.Equals(digest, computedDigest, StringComparison.Ordinal))
+                throw new OciDistributionException("OCI registry manifest content does not match Docker-Content-Digest.");
+            return (content, response.Content.Headers.ContentType?.MediaType ?? "application/octet-stream", computedDigest);
+        }
+
+        private async Task<byte[]> GetBlobCoreAsync(
+            string repository,
+            string digest,
+            IProgress<OciTransferProgress>? progress,
+            long maxResponseBytes,
+            CancellationToken cancellationToken)
+        {
+            using var response = await this.SendAsync(new HttpRequestMessage(HttpMethod.Get, this.Path(repository, $"blobs/{EscapeSegment(digest)}")), cancellationToken).ConfigureAwait(false);
+            if (response.StatusCode != HttpStatusCode.OK)
+                throw Failure("OCI registry did not return blob", response);
+            var total = response.Content.Headers.ContentLength;
+            var limit = Math.Min(this.MaxResponseBytes, maxResponseBytes);
+            if (total > limit)
+                throw new OciDistributionException("OCI response exceeds the configured byte limit.");
+            progress?.Report(new OciTransferProgress(repository, digest, 0, total ?? 0, false));
+            await using var input = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
+            using var output = new MemoryStream();
+            var buffer = new byte[81920];
+            long transferred = 0;
+            while (true)
+            {
+                var read = await input.ReadAsync(buffer, cancellationToken).ConfigureAwait(false);
+                if (read == 0)
+                    break;
+                if (transferred > limit - read)
+                    throw new OciDistributionException("OCI response exceeds the configured byte limit.");
+                await output.WriteAsync(buffer.AsMemory(0, read), cancellationToken).ConfigureAwait(false);
+                transferred += read;
+                progress?.Report(new OciTransferProgress(repository, digest, transferred, total ?? 0, false));
+            }
+
+            var content = output.ToArray();
+            if (!string.Equals(Digest(content), digest, StringComparison.Ordinal))
+                throw new OciDistributionException("OCI registry blob content does not match requested digest.");
+            progress?.Report(new OciTransferProgress(repository, digest, content.Length, total ?? content.Length, true));
+            return content;
         }
 
         private async Task<HttpResponseMessage> SendAsync(
@@ -678,9 +645,10 @@ namespace Neotales.Oci.Distribution
             return new Uri(this.Registry, $"v2/{escapedRepository}/{suffix}");
         }
 
-        private async Task<byte[]> ReadBoundedAsync(HttpContent content, CancellationToken cancellationToken)
+        private async Task<byte[]> ReadBoundedAsync(HttpContent content, CancellationToken cancellationToken, long maxResponseBytes = long.MaxValue)
         {
-            if (content.Headers.ContentLength > this.MaxResponseBytes)
+            var limit = Math.Min(this.MaxResponseBytes, maxResponseBytes);
+            if (content.Headers.ContentLength > limit)
                 throw new OciDistributionException("OCI response exceeds the configured byte limit.");
             await using var input = await content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
             using var output = new MemoryStream();
@@ -690,7 +658,7 @@ namespace Neotales.Oci.Distribution
                 var read = await input.ReadAsync(buffer, cancellationToken).ConfigureAwait(false);
                 if (read == 0)
                     return output.ToArray();
-                if (output.Length > this.MaxResponseBytes - read)
+                if (output.Length > limit - read)
                     throw new OciDistributionException("OCI response exceeds the configured byte limit.");
                 await output.WriteAsync(buffer.AsMemory(0, read), cancellationToken).ConfigureAwait(false);
             }

@@ -46,6 +46,34 @@ than by a later protocol error.
 platform default prefers an existing Docker Desktop socket over the engine CLI
 socket on Unix, and uses the named pipe on Windows.
 
+### Inspecting image attestations
+
+Attestation statements are a separate Engine endpoint, not a field invented on
+`ImageInspectResponse`. With API 1.55 or newer and the containerd image store:
+
+```csharp
+var attestations = await client.Images.GetImageAttestationsAsync(
+    "team/app:latest",
+    new ImageAttestationParameters
+    {
+        PredicateTypes = ["https://slsa.dev/provenance/v0.2", "https://spdx.dev/Document"],
+        IncludeStatement = true,
+    },
+    cancellationToken);
+```
+
+Each result exposes its OCI descriptor (including annotations), predicate type,
+and lossless `JsonElement` statement. Bodies are absent by default; opt in with
+`IncludeStatement`. `Platform` accepts an OCI platform JSON object; omitted means
+the daemon's host platform. Predicate types use repeated `type` query parameters.
+An image without attestations returns an empty list. The legacy image store's
+HTTP 501 and other daemon errors are propagated, not mistaken for an empty list.
+This is inspection, not signature verification or validation of provenance claims.
+
+The wire contract is [`ImageAttestations` in the Engine v1.56 API](https://github.com/moby/moby/blob/20beedbee6f675d25dfa6781d3eef752b1bf8d7d/api/docs/v1.56.yaml).
+Use `Neotales.Docker.BuildKit` to request attestations on a build and
+`Neotales.Oci.Distribution` to inspect the published statements in a registry.
+
 ### Attaching, and the streams that need it
 
 `attach` and an interactive `exec` are the two places the Engine hijacks the

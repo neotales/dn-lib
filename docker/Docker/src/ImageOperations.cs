@@ -50,6 +50,13 @@ namespace Neotales.Docker
         }
 
         /// <inheritdoc/>
+        public async Task<IList<ImageAttestationStatement>> GetImageAttestationsAsync(string name, ImageAttestationParameters? parameters = null, CancellationToken cancellationToken = default)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(name);
+            return await this.client.SendAsync<ImageAttestationStatement[]>(HttpMethod.Get, $"images/{Uri.EscapeDataString(name)}/attestations", (parameters ?? new ImageAttestationParameters()).ToQuery(), cancellationToken).ConfigureAwait(false);
+        }
+
+        /// <inheritdoc/>
         public async Task<IList<ImageHistoryResponse>> GetImageHistoryAsync(string name, CancellationToken cancellationToken = default)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(name);

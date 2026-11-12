@@ -48,6 +48,29 @@ Exporter support remains a daemon capability: registry cache and attestations on
 the docker driver require the containerd image store, like Buildx. Local cache
 directory export needs a content-store provider and is not supplied by this client.
 
+### Requesting image attestations
+
+The same default-driver solve accepts provenance and SBOM requests:
+
+```csharp
+var solved = await client.SolveDockerfileAsync(session, new BuildKitSolveOptions
+{
+    Attestations = new Dictionary<string, string>
+    {
+        ["provenance"] = "mode=max",
+        ["sbom"] = "", // enabled with the frontend's defaults
+    },
+}, cancellationToken);
+```
+
+These are the real `attest:provenance` and `attest:sbom` frontend attributes, not
+Engine `POST /build` query parameters. No CLI process is started. An explicit
+request does not guarantee that a legacy image store can preserve it; daemon
+and exporter failures remain errors. Read local results with
+`engine.Images.GetImageAttestationsAsync(image, new() { IncludeStatement = true })`.
+After publishing through an image exporter, use the OCI client's
+`GetImageAttestationsAsync(repository, reference)` to inspect the registry result.
+
 A session is an HTTP/2 connection to `Control.Session`, and it stays open until
 you dispose it. The preface is exchanged, the settings frame is sent, and
 BuildKit's health checks are answered, so a daemon that thinks the session has

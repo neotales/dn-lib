@@ -1,9 +1,49 @@
+using System.Net.Sockets;
+
 using Neotales.Docker;
 
 namespace Neotales.Docker.BuildKit.Tests
 {
     public sealed class DockerDriverTests
     {
+        [Fact]
+        public async Task Default_driver_solve_carries_provenance_and_sbom_attestations_to_control()
+        {
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+            timeout.CancelAfter(TimeSpan.FromSeconds(15));
+            await using var server = await FakeBuildKit.StartAsync(answerHealth: false, timeout.Token);
+            await using var sessionClient = BuildKitClient.Connect(server.Endpoint);
+            await using var session = await sessionClient.OpenSessionAsync(new BuildKitSessionOptions { Files = BuildKitLocalFiles.Dockerfile("FROM scratch\n") }, timeout.Token);
+            using var engine = new DockerClientBuilder().Build();
+
+            // Supply the already-upgraded control stream locally. Engine upgrade and callback
+            // transport have their own tests; this exercises the docker driver's actual Solve.
+            await using var driver = BuildKitClient.ConnectStream(async token =>
+            {
+                var socket = new Socket(SocketType.Stream, ProtocolType.Tcp);
+                try
+                {
+                    await socket.ConnectAsync(server.Endpoint.HttpTarget.Host, server.Endpoint.HttpTarget.Port, token);
+                    return new NetworkStream(socket, ownsSocket: true);
+                }
+                catch
+                {
+                    socket.Dispose();
+                    throw;
+                }
+            }, engine);
+            await driver.SolveDockerfileAsync(session, new BuildKitSolveOptions
+            {
+                Attestations = new Dictionary<string, string> { ["provenance"] = "mode=max", ["sbom"] = "" },
+            }, timeout.Token);
+            var framed = server.LastSolve!;
+            var attributes = Protobuf.ReadStringMap(framed.AsSpan(5), 7);
+            Assert.Equal("mode=max", attributes["attest:provenance"]);
+            Assert.Equal("", attributes["attest:sbom"]);
+            var exporter = Protobuf.ReadBytesField(framed.AsSpan(5), 13);
+            Assert.Equal("moby", Protobuf.ReadStringField(exporter, 1));
+        }
+
         [Fact]
         public async Task Default_driver_build_returns_image_id()
         {

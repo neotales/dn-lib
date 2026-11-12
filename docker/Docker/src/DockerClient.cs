@@ -284,7 +284,7 @@ namespace Neotales.Docker
         internal async Task<TResponse> SendAsync<TResponse>(
             HttpMethod method,
             string path,
-            IReadOnlyDictionary<string, string?>? query,
+            IEnumerable<KeyValuePair<string, string?>>? query,
             CancellationToken cancellationToken)
         {
             return await this.SendAsync<TResponse>(method, path, query, null, cancellationToken).ConfigureAwait(false);
@@ -305,7 +305,7 @@ namespace Neotales.Docker
         internal async Task<TResponse> SendAsync<TResponse>(
             HttpMethod method,
             string path,
-            IReadOnlyDictionary<string, string?>? query,
+            IEnumerable<KeyValuePair<string, string?>>? query,
             object? content,
             CancellationToken cancellationToken)
         {

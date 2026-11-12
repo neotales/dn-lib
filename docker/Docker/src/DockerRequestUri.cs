@@ -19,7 +19,7 @@ namespace Neotales.Docker
             Uri endpoint,
             Version? apiVersion,
             string path,
-            IReadOnlyDictionary<string, string?>? query = null)
+            IEnumerable<KeyValuePair<string, string?>>? query = null)
         {
             ArgumentNullException.ThrowIfNull(endpoint);
             ArgumentException.ThrowIfNullOrWhiteSpace(path);

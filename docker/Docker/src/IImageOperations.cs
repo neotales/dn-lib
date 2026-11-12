@@ -6,6 +6,13 @@ namespace Neotales.Docker
     /// </summary>
     public interface IImageOperations
     {
+        /// <summary>Reads image attestations from the Engine's containerd store, using API 1.55 or later. The legacy store reports HTTP 501 rather than an empty result.</summary>
+        /// <param name="name">The image name or ID.</param>
+        /// <param name="parameters">Optional platform, predicate filters, and statement-body opt-in.</param>
+        /// <param name="cancellationToken">Cancels the request and body read.</param>
+        /// <returns>Attestation descriptors and optionally their lossless statement JSON. An image without attestations returns an empty list.</returns>
+        Task<IList<ImageAttestationStatement>> GetImageAttestationsAsync(string name, ImageAttestationParameters? parameters = null, CancellationToken cancellationToken = default);
+
         /// <summary>
         /// Searches a Docker registry for images.
         /// </summary>

@@ -5,6 +5,25 @@ Neotales.Docker.ContainerNetworkingConfiguration.Endpoints.get -> System.Collect
 Neotales.Docker.ContainerNetworkingConfiguration.Endpoints.init -> void
 Neotales.Docker.CreateContainerParameters.NetworkingConfiguration.get -> Neotales.Docker.ContainerNetworkingConfiguration?
 Neotales.Docker.CreateContainerParameters.NetworkingConfiguration.init -> void
+Neotales.Docker.DockerImageDescriptor.Annotations.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>?
+Neotales.Docker.DockerImageDescriptor.Annotations.init -> void
+Neotales.Docker.IImageOperations.GetImageAttestationsAsync(string! name, Neotales.Docker.ImageAttestationParameters? parameters = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IList<Neotales.Docker.ImageAttestationStatement!>!>!
+Neotales.Docker.ImageAttestationParameters
+Neotales.Docker.ImageAttestationParameters.ImageAttestationParameters() -> void
+Neotales.Docker.ImageAttestationParameters.IncludeStatement.get -> bool
+Neotales.Docker.ImageAttestationParameters.IncludeStatement.init -> void
+Neotales.Docker.ImageAttestationParameters.Platform.get -> System.Text.Json.JsonElement?
+Neotales.Docker.ImageAttestationParameters.Platform.init -> void
+Neotales.Docker.ImageAttestationParameters.PredicateTypes.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Neotales.Docker.ImageAttestationParameters.PredicateTypes.init -> void
+Neotales.Docker.ImageAttestationStatement
+Neotales.Docker.ImageAttestationStatement.Descriptor.get -> Neotales.Docker.DockerImageDescriptor!
+Neotales.Docker.ImageAttestationStatement.Descriptor.init -> void
+Neotales.Docker.ImageAttestationStatement.ImageAttestationStatement() -> void
+Neotales.Docker.ImageAttestationStatement.PredicateType.get -> string!
+Neotales.Docker.ImageAttestationStatement.PredicateType.init -> void
+Neotales.Docker.ImageAttestationStatement.Statement.get -> System.Text.Json.JsonElement?
+Neotales.Docker.ImageAttestationStatement.Statement.init -> void
 Neotales.Docker.ISessionOperations.OpenBuildKitAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.IO.Stream!>!
 Neotales.Docker.ISessionOperations.OpenBuildKitSessionAsync(string! id, System.Collections.Generic.IReadOnlyList<string!>! methods, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.IO.Stream!>!
 const Neotales.Docker.DockerConfigCredentials.DockerHubRegistry = "https://index.docker.io/v1/" -> string!

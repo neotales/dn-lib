@@ -114,6 +114,13 @@ namespace Neotales.Docker
     /// <summary>Contains an OCI image descriptor.</summary>
     public sealed class DockerImageDescriptor
     {
+        /// <summary>Gets OCI descriptor annotations, including in-toto predicate type metadata.</summary>
+        [JsonPropertyName("annotations")]
+        public IReadOnlyDictionary<string, string>? Annotations
+        {
+            get; init;
+        }
+
         /// <summary>Gets the descriptor media type.</summary>
         [JsonPropertyName("mediaType")]
         public string MediaType { get; init; } = string.Empty;

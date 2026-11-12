@@ -278,7 +278,8 @@ namespace Neotales.Docker.BuildKit
         /// <summary>Gets a value indicating whether an empty exporter list loads into the Engine on the docker driver. Set false for a cache-only solve.</summary>
         public bool UseDefaultExporter { get; init; } = true;
 
-        /// <summary>Gets attestation types mapped to frontend options, such as provenance to mode=max.</summary>
+        /// <summary>Gets attestation types mapped to frontend options, such as provenance to mode=max and sbom to an empty string for defaults.</summary>
+        /// <remarks>Encoded as attest:provenance and attest:sbom frontend attributes on both the default Engine driver and standalone BuildKit. Retaining attestations in the Engine requires the containerd image store; exporter/daemon errors are not converted to success.</remarks>
         public IReadOnlyDictionary<string, string> Attestations { get; init; } = new Dictionary<string, string>(StringComparer.Ordinal);
 
         /// <summary>Gets named contexts mapped to frontend sources, such as local:assets or docker-image:alpine.</summary>

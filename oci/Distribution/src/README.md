@@ -62,6 +62,43 @@ await registry.PutManifestAsync(
     OciImageIndexBuilder.MediaType);
 ```
 
+## Inspect image attestations
+
+```csharp
+var statements = await registry.GetImageAttestationsAsync(
+    "team/app", "stable", cancellationToken);
+foreach (var statement in statements)
+    Console.WriteLine($"{statement.SubjectDigest}: {statement.PredicateType}");
+```
+
+An OCI/Docker image index is traversed using BuildKit's
+`vnd.docker.reference.type=attestation-manifest` and
+`vnd.docker.reference.digest` annotations. Both legacy image-style attestation
+manifests and OCI artifacts with `application/vnd.docker.attestation.manifest.v1+json`
+and a `subject` are accepted. For a direct runnable image-manifest reference,
+the client queries OCI referrers filtered by that artifact type. Referrer pages
+may stay within the same registry repository only. An HTTP 404 on the referrers
+API falls back to the OCI-defined `sha256-<digest>` tag. If that is unavailable
+too, the error is propagated rather than mistaken for an empty list. A valid index without attestations
+or an empty referrers result returns an empty list.
+
+The reader fetches `application/vnd.in-toto+json` blobs, not image layers or
+image configs. It returns the image/attestation/blob digests, predicate type,
+and a lossless, independently retained `JsonElement` statement. Unknown layer
+media types are ignored. SHA-256 digests (including requested manifest digests
+without a registry digest header), descriptor sizes, subject associations, and
+predicate annotations are checked. This does **not** verify signatures or make
+provenance/SBOM claims trustworthy.
+
+Inspection is bounded: 8 MiB per manifest/page, 80 MiB per statement, 256
+descriptors per index/page, 256 statements, 32 referrer pages/32 MiB of referrer
+metadata, and 128 MiB total. `MaxResponseBytes` can further reduce each response
+limit. Cancellation propagates through all reads. These inspection limits do
+not change the existing blob/manifest transfer defaults.
+
+Format references: [BuildKit attestation storage](https://github.com/moby/buildkit/blob/master/docs/attestations/attestation-storage.md)
+and [OCI referrers API](https://github.com/opencontainers/distribution-spec/blob/v1.1.0/spec.md#listing-referrers).
+
 ## Credentials
 
 `OciDistributionClient` never stores a credential. Supply an
@@ -107,9 +144,8 @@ something further along fails:
   file
 - not a registry administration surface: no catalog, no tag listing, no delete, no
   garbage collection
-- not a referrers client. The image index builder composes an index from
-  descriptors the caller already has; nothing here reads or writes the referrers
-  API
+- not a general artifact publisher or signature verifier. Attestation inspection
+  uses referrers for a direct image manifest; it does not publish signatures
 - not a `HttpClient` factory. It builds and owns its own, or sends through a
   `HttpMessageHandler` the caller supplies
 

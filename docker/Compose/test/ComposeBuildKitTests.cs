@@ -242,6 +242,9 @@ namespace Neotales.Docker.Compose.Tests
                 private set;
             }
 
+            public Task<IList<ImageAttestationStatement>> GetImageAttestationsAsync(string name, ImageAttestationParameters? parameters = null, CancellationToken cancellationToken = default)
+                => throw new NotSupportedException();
+
             public IAsyncEnumerable<ImageLoadResponse> LoadImageAsync(
                 Stream archive,
                 ImageLoadParameters parameters,
