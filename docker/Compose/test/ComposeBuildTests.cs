@@ -6,7 +6,86 @@ namespace Neotales.Docker.Compose.Tests
     public sealed class ComposeBuildTests
     {
         [Fact]
-        public void Resolve_diagnoses_additional_contexts_as_unsupported_on_engine_build()
+        public void Build_request_preserves_secrets_ssh_cache_attestations_and_extra_context()
+        {
+            var project = ComposeProject.Resolve(ComposeResolver.Resolve([ComposeDocument.Parse("""
+                services:
+                  app:
+                    build:
+                      context: .
+                      secrets:
+                        - source: token
+                          target: api_token
+                      ssh: [default]
+                      cache_to: [type=inline]
+                      provenance: mode=max
+                      sbom: true
+                      additional_contexts: { assets: ./assets }
+                secrets:
+                  token:
+                    environment: BUILD_TEST_TOKEN
+                """)]), new ComposeResolveOptions { ValidationMode = ComposeValidationMode.Strict });
+            var request = DockerComposeBuilder.CreateRequest(project, "app");
+            Assert.DoesNotContain(project.Diagnostics, diagnostic => diagnostic.Severity == ComposeDiagnosticSeverity.Error);
+            Assert.Equal("BUILD_TEST_TOKEN", request.BuildSecrets["api_token"].Environment);
+            Assert.Equal(string.Empty, request.BuildKitSettings!.Ssh["default"]);
+            Assert.Equal("type=inline", Assert.Single(request.BuildKitSettings.CacheTo));
+            Assert.Equal("mode=max", request.BuildKitSettings.Provenance);
+            Assert.Equal("true", request.BuildKitSettings.Sbom);
+            Assert.Equal("./assets", request.BuildKitSettings.AdditionalContexts["assets"]);
+            using var engine = new DockerClientBuilder().Build();
+            Assert.Null(new DockerComposeBuildKitBuilder(engine).Endpoint);
+        }
+
+        [Fact]
+        public async Task Default_driver_builds_compose_extra_context_and_inline_cache()
+        {
+            if (!File.Exists("/var/run/docker.sock"))
+            {
+                Assert.Skip("The docker driver was not available; DockerDriverTests.Default_driver_build_returns_image_id fails this requirement.");
+                return;
+            }
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+            timeout.CancelAfter(TimeSpan.FromSeconds(60));
+            var root = Path.Combine(Path.GetTempPath(), "compose-driver-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(Path.Combine(root, "assets"));
+            var tag = "compose-driver-test:" + Guid.NewGuid().ToString("N");
+            using var engine = new DockerClientBuilder().WithEndpoint(new Uri("unix:///var/run/docker.sock")).Build();
+            try
+            {
+                await File.WriteAllTextAsync(Path.Combine(root, "Dockerfile"), "FROM scratch\nCOPY --from=assets /data /data\n", timeout.Token);
+                await File.WriteAllTextAsync(Path.Combine(root, "assets", "data"), "payload", timeout.Token);
+                var request = new ComposeBuildRequest("app", root, Tag: tag)
+                {
+                    BuildKitSettings = new ComposeBuildSettings(root, null, null, null, null, new Dictionary<string, string>(), new Dictionary<string, string>(), [])
+                    {
+                        AdditionalContexts = new Dictionary<string, string> { ["assets"] = "./assets" },
+                        CacheTo = ["type=inline"],
+                        Provenance = "mode=max",
+                    },
+                };
+                var builder = new DockerComposeBuildKitBuilder(engine);
+                await foreach (var progress in builder.BuildAsync(request, new ComposeBuildPolicy { ApprovedRoots = [root] }, cancellationToken: timeout.Token))
+                    Assert.True(string.IsNullOrEmpty(progress.Response.Error));
+                var image = await engine.Images.InspectImageAsync(tag, timeout.Token);
+                Assert.StartsWith("sha256:", image.Id);
+            }
+            finally
+            {
+                Directory.Delete(root, recursive: true);
+                using var cleanup = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+                try
+                {
+                    await engine.Images.DeleteImageAsync(tag, new ImageDeleteParameters(), cleanup.Token);
+                }
+                catch (DockerApiException exception) when (exception.StatusCode == System.Net.HttpStatusCode.NotFound)
+                {
+                }
+            }
+        }
+
+        [Fact]
+        public void Resolve_preserves_additional_contexts_for_buildkit()
         {
             var project = ComposeProject.Resolve(
                 ComposeResolver.Resolve([ComposeDocument.Parse("""
@@ -16,11 +95,12 @@ namespace Neotales.Docker.Compose.Tests
                 """)]),
                 new ComposeResolveOptions { ValidationMode = ComposeValidationMode.Strict });
 
-            Assert.Contains(
+            Assert.DoesNotContain(
                 project.Diagnostics,
                 diagnostic => diagnostic.Code == "CP3024"
                     && diagnostic.Severity == ComposeDiagnosticSeverity.Error
                     && diagnostic.Path.EndsWith("additional_contexts", StringComparison.Ordinal));
+            Assert.Equal(".", DockerComposeBuilder.CreateRequest(project, "app").BuildKitSettings!.AdditionalContexts["base"]);
         }
 
         [Fact]

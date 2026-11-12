@@ -13,7 +13,7 @@ namespace Neotales.Docker.BuildKit
             this.UnixSocketPath = unixSocketPath;
         }
 
-        /// <summary>Gets the canonical <c>tcp://</c> or <c>unix://</c> address.</summary>
+        /// <summary>Gets the canonical <c>tcp://</c>, <c>unix://</c>, or <c>docker://</c> driver address.</summary>
         public string Address
         {
             get;
@@ -30,6 +30,9 @@ namespace Neotales.Docker.BuildKit
         {
             get;
         }
+
+        /// <summary>Gets the synthetic control authority for the Engine driver; it is never resolved through DNS.</summary>
+        internal static BuildKitEndpoint DockerDriver { get; } = new("docker://", new Uri("http://docker"), null);
 
         /// <summary>
         /// Parses a buildkitd address. A `docker-container://` builder is refused unless the caller

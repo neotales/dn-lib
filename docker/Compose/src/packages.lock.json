@@ -61,6 +61,7 @@
       "neotales.docker.buildkit": {
         "type": "Project",
         "dependencies": {
+          "Neotales.Docker": "[0.0.0, )",
           "Neotales.Ssh": "[0.0.0, )"
         }
       },

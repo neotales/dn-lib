@@ -266,12 +266,18 @@ namespace Neotales.Docker.BuildKit
         /// <param name="type">The exporter type.</param>
         /// <returns>Whether the exporter result can hold more than one platform.</returns>
         internal static bool CarriesIndex(string type)
-            => type is "image" or "oci";
+            => type is "image" or "oci" or "moby";
     }
 
     /// <summary>Options for a BuildKit Dockerfile solve.</summary>
     public sealed record BuildKitSolveOptions
     {
+        /// <summary>Gets attestation types mapped to frontend options, such as provenance to mode=max.</summary>
+        public IReadOnlyDictionary<string, string> Attestations { get; init; } = new Dictionary<string, string>(StringComparer.Ordinal);
+
+        /// <summary>Gets named contexts mapped to frontend sources, such as local:assets or docker-image:alpine.</summary>
+        public IReadOnlyDictionary<string, string> AdditionalContexts { get; init; } = new Dictionary<string, string>(StringComparer.Ordinal);
+
         /// <summary>Gets the optional solve reference used to correlate status.</summary>
         public string? Reference
         {

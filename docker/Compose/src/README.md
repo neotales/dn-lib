@@ -1,5 +1,23 @@
 # Neotales.Docker.Compose
 
+## Default-driver builds
+
+`new DockerComposeBuildKitBuilder(engine)` uses the default Engine docker driver;
+the constructor taking `BuildKitEndpoint` still targets a separate buildkitd.
+`DockerComposeBuilder.CreateRequest(project, service)` retains build secrets, SSH
+mounts, cache exporters, provenance/SBOM, and additional contexts. Secret sources
+are read at build time; caller-supplied secret/SSH/cache options take precedence.
+SSH mounts forward an existing agent, not private key files. Local extra contexts
+and file-backed secrets must pass the same approved-root policy as the main context.
+
+Use `BuildAsync(request, policy)` to build only, or
+`ApplyWithBuildAsync(project, policy, cancellationToken)` for `up --build` on the
+resolved project. The latter builds in dependency order, supplies default image
+tags for build-only services, then calls local apply without pulling over the
+built images. Neither operation shells out or starts a daemon. The old
+`DockerComposeBuilder` POST `/build` path remains available and rejects advanced
+settings rather than silently discarding them.
+
 The Compose document, in .NET, as far as a caller can act on it. It parses a
 compose file, merges the files and the `include` graph, interpolates the values
 you supply, expands every short form the specification defines, and hands back a

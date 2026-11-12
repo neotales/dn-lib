@@ -1,4 +1,10 @@
 #nullable enable
+static Neotales.Docker.BuildKit.BuildKitClient.ConnectDocker(Neotales.Docker.DockerClient! client) -> Neotales.Docker.BuildKit.BuildKitClient!
+static Neotales.Docker.BuildKit.BuildKitClient.ConnectStream(System.Func<System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<System.IO.Stream!>>! dialer, Neotales.Docker.DockerClient! engine) -> Neotales.Docker.BuildKit.BuildKitClient!
+Neotales.Docker.BuildKit.BuildKitSolveOptions.Attestations.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+Neotales.Docker.BuildKit.BuildKitSolveOptions.Attestations.init -> void
+Neotales.Docker.BuildKit.BuildKitSolveOptions.AdditionalContexts.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+Neotales.Docker.BuildKit.BuildKitSolveOptions.AdditionalContexts.init -> void
 abstract Neotales.Docker.BuildKit.BuildxResolution.<Clone>$() -> Neotales.Docker.BuildKit.BuildxResolution!
 Neotales.Docker.BuildKit.BuildKitCacheExport
 Neotales.Docker.BuildKit.BuildKitCacheExport.Attributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!

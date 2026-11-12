@@ -10,7 +10,7 @@ namespace Neotales.Docker.BuildKit
     {
         private readonly CancellationTokenSource lifetime;
 
-        private readonly BuildKitSessionTransport transport;
+        private readonly IAsyncDisposable transport;
 
         private readonly BuildKitSessionLoop loop;
 
@@ -33,7 +33,7 @@ namespace Neotales.Docker.BuildKit
             string id,
             BuildKitSessionOptions options,
             CancellationTokenSource lifetime,
-            BuildKitSessionTransport transport,
+            IAsyncDisposable transport,
             BuildKitSessionLoop loop)
         {
             this.Id = id;

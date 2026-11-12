@@ -1,11 +1,13 @@
 # Neotales.Docker.BuildKit
 
-A client for an explicit `buildkitd`, in .NET. It opens BuildKit's own session
+A client for the Engine's default `docker` driver or an explicit `buildkitd`, in .NET. It opens BuildKit's own session
 over HTTP/2, serves the build context through `FileSend`, solves a Dockerfile
 through the `dockerfile.v0` frontend, and reads the status stream back.
 
 It does not shell out to `docker buildx`, does not select a Buildx builder, and
-does not call the Engine's `POST /build`. A build goes to the daemon you name.
+does not call the Engine's `POST /build`. `ConnectDocker` upgrades Engine `/grpc`
+for control and `/session` for file, secret, and SSH callbacks. `Connect` retains
+the standalone TCP and Unix buildkitd path. No daemon is started.
 
 ## Install
 
@@ -17,32 +19,34 @@ dotnet add package Neotales.Docker.BuildKit
 
 ```csharp
 using Neotales.Docker.BuildKit;
+using Neotales.Docker;
 
-var endpoint = BuildKitEndpoint.Parse("tcp://127.0.0.1:1234");
-using var client = BuildKitClient.Connect(endpoint);
-
-var info = await client.ProbeAsync(cancellationToken);
-Console.WriteLine(info.BuildkitVersion);
-
-var files = new BuildKitLocalFiles();
-files.Add("context", "Dockerfile", await File.ReadAllTextAsync("Dockerfile", cancellationToken));
+using var cancellation = new CancellationTokenSource(TimeSpan.FromMinutes(2));
+var cancellationToken = cancellation.Token;
+using var engine = new DockerClientBuilder().Build();
+await using var client = BuildKitClient.ConnectDocker(engine);
 
 await using var session = await client.OpenSessionAsync(
-    new BuildKitSessionOptions { Files = files },
+    new BuildKitSessionOptions { Files = BuildKitLocalFiles.Dockerfile("FROM scratch\n") },
     cancellationToken);
-
-await foreach (var update in client.WatchStatusAsync(session, cancellationToken))
-{
-    Console.WriteLine(update.Vertex);
-}
 
 var solved = await client.SolveDockerfileAsync(
-    session,
-    new BuildKitSolveOptions { FrontendAttributes = { ImageResolveMode = "ForcePull" } },
-    cancellationToken);
+    session, cancellationToken: cancellationToken);
 
-Console.WriteLine(solved.Reference);
+Console.WriteLine(solved.ExporterResponse["containerimage.digest"]);
 ```
+
+The docker driver defaults to the `moby` exporter, storing the image in that
+Engine. Request named `BuildKitImageExport` entries to tag it. Standalone
+buildkitd keeps its explicit exporter behavior. `BuildKitSolveOptions` carries
+`CacheExports`, `Attestations` (for example `provenance` → `mode=max`), and
+`AdditionalContexts` (for example `assets` → `local:assets`; add those files under
+the `assets` directory in `BuildKitLocalFiles`). Secret bytes and SSH agent mounts
+belong in `BuildKitSessionOptions.Secrets` and `SshMounts`.
+
+Exporter support remains a daemon capability: registry cache and attestations on
+the docker driver require the containerd image store, like Buildx. Local cache
+directory export needs a content-store provider and is not supplied by this client.
 
 A session is an HTTP/2 connection to `Control.Session`, and it stays open until
 you dispose it. The preface is exchanged, the settings frame is sent, and

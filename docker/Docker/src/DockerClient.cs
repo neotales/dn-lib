@@ -811,14 +811,16 @@ namespace Neotales.Docker
         /// <param name="cancellationToken">Cancels the operation. The session or the solve is
         ///     abandoned rather than left half done.</param>
         /// <returns>The value the Engine returned.</returns>
-        internal async Task<Stream> OpenSessionAsync(CancellationToken cancellationToken)
+        /// <param name="path">The Engine upgrade endpoint.</param>
+        /// <param name="headers">Validated session metadata headers.</param>
+        internal async Task<Stream> OpenSessionAsync(CancellationToken cancellationToken, string path = "/session", string headers = "")
         {
             var apiVersion = await this.GetApiVersionAsync().ConfigureAwait(false);
             var stream = await DockerTransport.ConnectSessionAsync(this.Options, cancellationToken).ConfigureAwait(false);
             try
             {
                 var host = this.Options.Endpoint.IsDefaultPort ? this.Options.Endpoint.Host : this.Options.Endpoint.Authority;
-                var request = $"POST /v{apiVersion}/session HTTP/1.1\r\nHost: {host}\r\nConnection: Upgrade\r\nUpgrade: h2c\r\n\r\n";
+                var request = $"POST /v{apiVersion}{path} HTTP/1.1\r\nHost: {host}\r\nConnection: Upgrade\r\nUpgrade: h2c\r\n{headers}\r\n";
                 await stream.WriteAsync(Encoding.ASCII.GetBytes(request), cancellationToken).ConfigureAwait(false);
                 await stream.FlushAsync(cancellationToken).ConfigureAwait(false);
 

@@ -4,7 +4,7 @@ using System.Net.Sockets;
 namespace Neotales.Docker.BuildKit
 {
 
-    /// <summary>Dials one explicit buildkitd and probes or opens a session on it.</summary>
+    /// <summary>Dials an explicit buildkitd or the default Engine docker driver.</summary>
     public sealed class BuildKitClient : IDisposable, IAsyncDisposable
     {
         private readonly BuildKitEndpoint endpoint;
@@ -18,6 +18,8 @@ namespace Neotales.Docker.BuildKit
         private readonly List<BuildKitSession> sessions = [];
 
         private readonly Lock gate = new();
+
+        private DockerClient? engine;
 
         private int disposed;
 
@@ -36,7 +38,7 @@ namespace Neotales.Docker.BuildKit
             this.dialer = dialer;
         }
 
-        /// <summary>Gets the buildkitd address this client dials.</summary>
+        /// <summary>Gets the buildkitd address, or the synthetic docker:// authority for the Engine driver.</summary>
         public BuildKitEndpoint Endpoint
             => this.endpoint;
 
@@ -64,6 +66,8 @@ namespace Neotales.Docker.BuildKit
                 dialer = (cancellationToken) => ConnectTcpAsync(target, cancellationToken);
             }
 
+            handler.ConnectCallback = (_, token) => dialer(token);
+
             var httpClient = new HttpClient(handler, disposeHandler: true)
             {
                 DefaultRequestVersion = HttpVersion.Version20,
@@ -71,6 +75,37 @@ namespace Neotales.Docker.BuildKit
                 Timeout = Timeout.InfiniteTimeSpan,
             };
             return new BuildKitClient(endpoint, httpClient, dialer);
+        }
+
+        /// <summary>Creates a client on the default Engine docker driver. The caller retains ownership of the Engine client.</summary>
+        /// <param name="client">The Engine whose embedded BuildKit is used.</param>
+        /// <returns>A disposable BuildKit client. Connections open lazily.</returns>
+        public static BuildKitClient ConnectDocker(DockerClient client)
+        {
+            ArgumentNullException.ThrowIfNull(client);
+            return ConnectStream(token => new ValueTask<Stream>(client.Sessions.OpenBuildKitAsync(token)), client);
+        }
+
+        /// <summary>Creates a control client on upgraded Engine streams. Each dial must return a fresh caller-transferred stream.</summary>
+        /// <param name="dialer">Opens an HTTP/2 control stream after the Engine h2c upgrade.</param>
+        /// <param name="engine">The Engine used for callback sessions; owned by the caller.</param>
+        /// <returns>A client that disposes streams it opens, but not the Engine.</returns>
+        public static BuildKitClient ConnectStream(Func<CancellationToken, ValueTask<Stream>> dialer, DockerClient engine)
+        {
+            ArgumentNullException.ThrowIfNull(dialer);
+            ArgumentNullException.ThrowIfNull(engine);
+            var handler = new SocketsHttpHandler
+            {
+                UseProxy = false,
+                ConnectCallback = (_, token) => dialer(token),
+            };
+            return new BuildKitClient(
+                BuildKitEndpoint.DockerDriver,
+                new HttpClient(handler) { Timeout = Timeout.InfiniteTimeSpan },
+                dialer)
+            {
+                engine = engine,
+            };
         }
 
         /// <summary>Calls <c>Control.Info</c> and returns the daemon version.</summary>
@@ -136,6 +171,7 @@ namespace Neotales.Docker.BuildKit
         /// <summary>
         /// Solves a Dockerfile already served by <paramref name="session"/>.
         /// </summary>
+        /// <remarks>The docker driver defaults to the moby exporter, loading the result into its Engine. Standalone buildkitd has no default exporter. Cache/attestation support depends on the daemon image store.</remarks>
         /// <param name="session">
         /// The open BuildKit session the call belongs to.
         /// </param>
@@ -156,6 +192,14 @@ namespace Neotales.Docker.BuildKit
         {
             ArgumentNullException.ThrowIfNull(session);
             this.ThrowIfDisposed();
+            if (this.engine is not null && (options?.ImageExports.Count ?? 0) == 0)
+            {
+                options = (options ?? new BuildKitSolveOptions()) with
+                {
+                    ImageExports = [new BuildKitImageExport("moby", new Dictionary<string, string>())],
+                };
+            }
+
             if (!session.HasLocalFiles)
             {
                 throw new BuildKitConfigurationException(
@@ -402,6 +446,35 @@ namespace Neotales.Docker.BuildKit
             var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, this.lifetime.Token);
             var id = Guid.NewGuid().ToString("N");
             var methods = SessionMethods(options);
+            if (this.engine is not null)
+            {
+                Stream stream;
+                try
+                {
+                    stream = await this.engine.Sessions.OpenBuildKitSessionAsync(id, methods, linked.Token).ConfigureAwait(false);
+                }
+                catch
+                {
+                    linked.Dispose();
+                    throw;
+                }
+
+                var callbackLoop = new BuildKitSessionLoop(stream, stream, options, linked.Token, rawStream: true);
+                var callbackSession = new BuildKitSession(id, options, linked, stream, callbackLoop);
+                callbackLoop.Start();
+                try
+                {
+                    this.Track(callbackSession);
+                    await callbackSession.Ready.WaitAsync(linked.Token).ConfigureAwait(false);
+                    return callbackSession;
+                }
+                catch
+                {
+                    await callbackSession.DisposeAsync().ConfigureAwait(false);
+                    throw;
+                }
+            }
+
             BuildKitSessionTransport transport;
             try
             {

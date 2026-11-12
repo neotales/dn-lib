@@ -1,4 +1,22 @@
 #nullable enable
+Neotales.Docker.Compose.DockerComposeBuildKitBuilder.DockerComposeBuildKitBuilder(Neotales.Docker.DockerClient! client) -> void
+Neotales.Docker.Compose.DockerComposeBuildKitBuilder.ApplyWithBuildAsync(Neotales.Docker.Compose.ComposeProject! project, Neotales.Docker.Compose.ComposeBuildPolicy! policy, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Neotales.Docker.Compose.ComposeBuildRequest.BuildKitSettings.get -> Neotales.Docker.Compose.ComposeBuildSettings?
+Neotales.Docker.Compose.ComposeBuildRequest.BuildKitSettings.init -> void
+Neotales.Docker.Compose.ComposeBuildRequest.BuildSecrets.get -> System.Collections.Generic.IReadOnlyDictionary<string!, Neotales.Docker.Compose.ComposeResource!>!
+Neotales.Docker.Compose.ComposeBuildRequest.BuildSecrets.init -> void
+Neotales.Docker.Compose.ComposeBuildSettings.Secrets.get -> System.Collections.Generic.IReadOnlyList<Neotales.Docker.Compose.ComposeServiceResourceReference!>!
+Neotales.Docker.Compose.ComposeBuildSettings.Secrets.init -> void
+Neotales.Docker.Compose.ComposeBuildSettings.Ssh.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+Neotales.Docker.Compose.ComposeBuildSettings.Ssh.init -> void
+Neotales.Docker.Compose.ComposeBuildSettings.CacheTo.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Neotales.Docker.Compose.ComposeBuildSettings.CacheTo.init -> void
+Neotales.Docker.Compose.ComposeBuildSettings.AdditionalContexts.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+Neotales.Docker.Compose.ComposeBuildSettings.AdditionalContexts.init -> void
+Neotales.Docker.Compose.ComposeBuildSettings.Provenance.get -> string?
+Neotales.Docker.Compose.ComposeBuildSettings.Provenance.init -> void
+Neotales.Docker.Compose.ComposeBuildSettings.Sbom.get -> string?
+Neotales.Docker.Compose.ComposeBuildSettings.Sbom.init -> void
 abstract Neotales.Docker.Compose.ComposeNode.<Clone>$() -> Neotales.Docker.Compose.ComposeNode!
 const Neotales.Docker.Compose.ComposeBridgeDocument.CurrentApiVersion = "neotales.compose/v1" -> string!
 const Neotales.Docker.Compose.ComposeBridgeDocument.CurrentKind = "ComposeBridge" -> string!
@@ -1648,7 +1666,7 @@ Neotales.Docker.Compose.DockerComposeBuilder.DockerComposeBuilder(Neotales.Docke
 Neotales.Docker.Compose.DockerComposeBuildKitBuilder
 Neotales.Docker.Compose.DockerComposeBuildKitBuilder.BuildAsync(Neotales.Docker.Compose.ComposeBuildRequest! request, Neotales.Docker.Compose.ComposeBuildPolicy! policy, Neotales.Docker.Compose.ComposeBuildKitOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<Neotales.Docker.Compose.ComposeBuildProgress!>!
 Neotales.Docker.Compose.DockerComposeBuildKitBuilder.DockerComposeBuildKitBuilder(Neotales.Docker.DockerClient! client, Neotales.Docker.BuildKit.BuildKitEndpoint! endpoint) -> void
-Neotales.Docker.Compose.DockerComposeBuildKitBuilder.Endpoint.get -> Neotales.Docker.BuildKit.BuildKitEndpoint!
+Neotales.Docker.Compose.DockerComposeBuildKitBuilder.Endpoint.get -> Neotales.Docker.BuildKit.BuildKitEndpoint?
 Neotales.Docker.Compose.DockerComposeCapabilityProbe
 Neotales.Docker.Compose.DockerComposeCapabilityProbe.DockerComposeCapabilityProbe(Neotales.Docker.Compose.IComposeCapabilitySource! source) -> void
 Neotales.Docker.Compose.DockerComposeCapabilityProbe.DockerComposeCapabilityProbe(Neotales.Docker.DockerClient! client) -> void

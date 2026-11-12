@@ -40,6 +40,13 @@ namespace Neotales.Docker.BuildKit
             if (platforms.Count > 0)
                 attributes["platform"] = string.Join(',', platforms);
 
+            foreach (var attestation in options?.Attestations ?? new Dictionary<string, string>())
+                attributes[$"attest:{attestation.Key}"] = attestation.Value;
+            foreach (var context in options?.AdditionalContexts ?? new Dictionary<string, string>())
+                attributes[$"context:{context.Key}"] = context.Value;
+            if (options?.AdditionalContexts.Count > 0)
+                attributes["frontend.caps"] = "moby.buildkit.frontend.contexts+forward";
+
             foreach (var attribute in attributes.OrderBy(pair => pair.Key, StringComparer.Ordinal))
                 AppendMapEntry(output, 7, attribute.Key, attribute.Value);
 

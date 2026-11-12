@@ -1,4 +1,6 @@
 #nullable enable
+Neotales.Docker.ISessionOperations.OpenBuildKitAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.IO.Stream!>!
+Neotales.Docker.ISessionOperations.OpenBuildKitSessionAsync(string! id, System.Collections.Generic.IReadOnlyList<string!>! methods, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.IO.Stream!>!
 const Neotales.Docker.DockerConfigCredentials.DockerHubRegistry = "https://index.docker.io/v1/" -> string!
 Neotales.Docker.BuildCacheRecord
 Neotales.Docker.BuildCacheRecord.BuildCacheRecord() -> void

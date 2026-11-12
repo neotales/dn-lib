@@ -368,7 +368,7 @@ namespace Neotales.Docker.Compose.Tests
                 project.Diagnostics,
                 diagnostic => diagnostic.Code == "CP3023"
                     && diagnostic.Path == "$.services.app.custom_nested");
-            Assert.Contains(
+            Assert.DoesNotContain(
                 project.Diagnostics,
                 diagnostic => diagnostic.Code == "CP3024"
                     && diagnostic.Path == "$.services.app.build.additional_contexts");

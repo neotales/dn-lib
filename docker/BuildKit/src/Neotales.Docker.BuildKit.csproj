@@ -98,6 +98,7 @@ It is not a Dockerfile parser and not a builder: it sends a solve request the ca
       Recorded as item 1 of .agents/findings-docker-rest.md.
     -->
     <ProjectReference Include="../../../ssh/Ssh/src/Neotales.Ssh.csproj" />
+    <ProjectReference Include="../../Docker/src/Neotales.Docker.csproj" />
   </ItemGroup>
 
   <ItemGroup>

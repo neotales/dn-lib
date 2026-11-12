@@ -122,12 +122,12 @@ namespace Neotales.Docker.Compose
         public TimeSpan StatusDrainTimeout { get; init; } = TimeSpan.FromSeconds(5);
     }
 
-    /// <summary>Builds Compose services through an explicit BuildKit endpoint.</summary>
+    /// <summary>Builds Compose services through the default docker driver or an explicit BuildKit endpoint.</summary>
     public sealed class DockerComposeBuildKitBuilder
     {
         private readonly DockerClient client;
 
-        private readonly BuildKitEndpoint endpoint;
+        private readonly BuildKitEndpoint? endpoint;
 
         /// <summary>Initializes a new instance of the <see cref="DockerComposeBuildKitBuilder"/> class. Initializes a BuildKit Compose builder.</summary>
         /// <param name="client">The Docker Engine client used to load the export.</param>
@@ -140,9 +140,58 @@ namespace Neotales.Docker.Compose
             this.endpoint = endpoint;
         }
 
-        /// <summary>Gets the explicit BuildKit endpoint used by this builder.</summary>
-        public BuildKitEndpoint Endpoint
+        /// <summary>Initializes a new instance of the <see cref="DockerComposeBuildKitBuilder"/> class using the Engine's default docker driver.</summary>
+        /// <param name="client">The caller-owned Engine client.</param>
+        public DockerComposeBuildKitBuilder(DockerClient client)
+        {
+            ArgumentNullException.ThrowIfNull(client);
+            this.client = client;
+        }
+
+        /// <summary>Gets the explicit BuildKit endpoint, or null for the default docker driver.</summary>
+        public BuildKitEndpoint? Endpoint
             => this.endpoint;
+
+        /// <summary>Builds services then applies the local Compose plan, like up --build. Built images remain if apply fails.</summary>
+        /// <param name="project">The resolved, filtered project. It is not mutated.</param>
+        /// <param name="policy">Approved build context roots.</param>
+        /// <param name="cancellationToken">Cancels builds and apply; cancellation does not remove built images.</param>
+        /// <returns>A task completing after local apply finishes.</returns>
+        public async Task ApplyWithBuildAsync(ComposeProject project, ComposeBuildPolicy policy, CancellationToken cancellationToken = default)
+        {
+            ArgumentNullException.ThrowIfNull(project);
+            ArgumentNullException.ThrowIfNull(policy);
+            var services = project.Services.ToDictionary(pair => pair.Key, pair => pair.Value, StringComparer.Ordinal);
+            foreach (var name in project.DependencyOrder)
+            {
+                var service = services[name];
+                if (service.Build is null)
+                    continue;
+                var tag = service.Image ?? $"{project.Name}-{name}";
+                var request = DockerComposeBuilder.CreateRequest(project, name) with
+                {
+                    Tag = tag,
+                };
+                await foreach (var unused in this.BuildAsync(request, policy, cancellationToken: cancellationToken).ConfigureAwait(false))
+                {
+                    if (!string.IsNullOrEmpty(unused.Response.Error))
+                        throw new BuildKitException("A Compose build failed before apply.");
+                }
+
+                services[name] = service with
+                {
+                    Image = tag,
+                    PullPolicy = "never",
+                };
+            }
+
+            await new DockerComposeExecutor(this.client).ApplyAsync(
+                project with
+                {
+                    Services = services,
+                },
+                cancellationToken: cancellationToken).ConfigureAwait(false);
+        }
 
         /// <summary>
         /// Builds a Compose service with the Dockerfile frontend and loads the resulting docker
@@ -195,14 +244,24 @@ namespace Neotales.Docker.Compose
             CancellationToken cancellationToken)
         {
             var operationId = Guid.NewGuid().ToString("N");
+            if (request.BuildKitSettings?.SourceDirectory is { } directory)
+            {
+                request = request with
+                {
+                    ContextPath = Path.GetFullPath(request.ContextPath, directory),
+                };
+            }
+
             string root = ComposeBuildContext.ValidateContext(request, policy);
             var files = ComposeBuildKitContext.Capture(root, request.Dockerfile);
+            var contexts = Providers.CaptureAdditionalContexts(request, policy, files);
             var capture = new BuildKitExportCapture();
             var sessionOptions = new BuildKitSessionOptions
             {
                 Files = files,
-                Secrets = options.Secrets,
-                SshMounts = options.SshMounts,
+                Secrets = await Providers.ResolveSecretsAsync(request, policy, options.Secrets, cancellationToken).ConfigureAwait(false),
+                SshMounts = options.SshMounts.Count > 0 ? options.SshMounts : (request.BuildKitSettings?.Ssh ?? new Dictionary<string, string>())
+                    .Select(pair => new BuildKitSshMount(pair.Key, pair.Value.Length == 0 ? [] : [Path.GetFullPath(pair.Value, request.BuildKitSettings?.SourceDirectory ?? root)])).ToArray(),
                 ExportCapture = capture,
             };
             var platforms = ParsePlatforms(request.Platform);
@@ -212,11 +271,15 @@ namespace Neotales.Docker.Compose
             {
                 Reference = operationId,
                 FrontendAttributes = FrontendAttributes(request),
-                CacheExports = options.CacheExports,
+                CacheExports = options.CacheExports.Count > 0 ? options.CacheExports : (request.BuildKitSettings?.CacheTo ?? []).Select(Providers.ParseCacheExport).ToArray(),
+                Attestations = Providers.Attestations(request.BuildKitSettings),
+                AdditionalContexts = contexts,
 
                 // The docker exporter refuses a manifest list, so a multi-platform
                 // build asks the oci exporter for an index the Engine can load.
-                ImageExports = index
+                ImageExports = this.endpoint is null
+                    ? [new BuildKitImageExport("moby", new Dictionary<string, string>(StringComparer.Ordinal) { ["name"] = request.Tag ?? string.Empty })]
+                    : index
                     ? [BuildKitImageExport.Oci(request.Tag)]
                     : [BuildKitImageExport.Docker(request.Tag)],
                 Platforms = platforms,
@@ -224,7 +287,7 @@ namespace Neotales.Docker.Compose
 
             IReadOnlyList<ComposeBuildProgress> status;
             byte[] archive;
-            await using (var buildKit = BuildKitClient.Connect(this.endpoint))
+            await using (var buildKit = this.endpoint is null ? BuildKitClient.ConnectDocker(this.client) : BuildKitClient.Connect(this.endpoint))
             await using (var session = await buildKit
                 .OpenSessionAsync(sessionOptions, cancellationToken)
                 .ConfigureAwait(false))
@@ -250,7 +313,7 @@ namespace Neotales.Docker.Compose
                     // The solve response can land before the last bytes of the
                     // archive reach the session, and the session owns the stream
                     // that carries them. Read it before the session closes.
-                    archive = await capture.WaitForArchiveAsync(cancellationToken: cancellationToken)
+                    archive = this.endpoint is null ? [] : await capture.WaitForArchiveAsync(cancellationToken: cancellationToken)
                         .ConfigureAwait(false);
                     statusCancellation.Cancel();
                     status = (await DrainStatusAsync(
@@ -278,6 +341,9 @@ namespace Neotales.Docker.Compose
 
             foreach (var update in status)
                 await updates.WriteAsync(update, cancellationToken).ConfigureAwait(false);
+
+            if (this.endpoint is null)
+                return;
 
             if (archive.Length == 0)
             {
@@ -329,6 +395,112 @@ namespace Neotales.Docker.Compose
                     index
                         ? "The Engine returned no image load response for the index."
                         : "The Engine returned no image load response.");
+            }
+        }
+
+        private static class Providers
+        {
+            internal static async Task<IReadOnlyList<BuildKitSecret>> ResolveSecretsAsync(ComposeBuildRequest request, ComposeBuildPolicy policy, IReadOnlyList<BuildKitSecret> supplied, CancellationToken cancellationToken)
+            {
+                var secrets = supplied.ToDictionary(secret => secret.Id, StringComparer.Ordinal);
+                foreach (var pair in request.BuildSecrets)
+                {
+                    if (secrets.ContainsKey(pair.Key))
+                        continue;
+                    var resource = pair.Value;
+                    if (resource.External)
+                        throw new DockerConfigurationException("External build secrets require a caller-supplied provider.");
+                    byte[] bytes;
+                    if (resource.File is { } file)
+                    {
+                        var root = Path.GetDirectoryName(resource.Span.FilePath) is { Length: > 0 } directory ? directory : Directory.GetCurrentDirectory();
+                        var path = Path.GetFullPath(file, Path.GetFullPath(root));
+                        var allowed = policy.ApprovedRoots.Select(Path.GetFullPath).Any(approved => path.StartsWith(approved.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar, StringComparison.Ordinal));
+                        var info = new FileInfo(path);
+                        if (!allowed || info.LinkTarget is not null)
+                            throw new DockerConfigurationException("Build secret file is not permitted by policy.");
+                        if (info.Length > 500 * 1024)
+                            throw new DockerConfigurationException("A BuildKit secret cannot exceed 500 KiB.");
+                        bytes = await File.ReadAllBytesAsync(path, cancellationToken).ConfigureAwait(false);
+                    }
+                    else if (resource.Environment is { } variable)
+                    {
+                        var value = Environment.GetEnvironmentVariable(variable)
+                            ?? throw new DockerConfigurationException("A required build secret environment variable is missing.");
+                        bytes = System.Text.Encoding.UTF8.GetBytes(value);
+                    }
+                    else
+                    {
+                        throw new DockerConfigurationException("A build secret needs a file, environment variable, or caller-supplied provider.");
+                    }
+
+                    try
+                    {
+                        secrets.Add(pair.Key, new BuildKitSecret(pair.Key, bytes));
+                    }
+                    finally
+                    {
+                        System.Security.Cryptography.CryptographicOperations.ZeroMemory(bytes);
+                    }
+                }
+
+                return secrets.Values.ToArray();
+            }
+
+            internal static BuildKitCacheExport ParseCacheExport(string specification)
+            {
+                var attributes = new Dictionary<string, string>(StringComparer.Ordinal);
+                foreach (var item in specification.Split(','))
+                {
+                    var split = item.IndexOf('=');
+                    if (split < 1)
+                        throw new DockerConfigurationException("Cache exporters must use type=TYPE,key=value syntax.");
+                    attributes.Add(item[..split], item[(split + 1)..]);
+                }
+
+                if (!attributes.Remove("type", out var type))
+                    throw new DockerConfigurationException("Cache exporters require a type.");
+                return new BuildKitCacheExport(type, attributes);
+            }
+
+            internal static IReadOnlyDictionary<string, string> Attestations(ComposeBuildSettings? settings)
+            {
+                var values = new Dictionary<string, string>(StringComparer.Ordinal);
+                Add("provenance", settings?.Provenance);
+                Add("sbom", settings?.Sbom);
+                return values;
+
+                void Add(string type, string? value)
+                {
+                    if (value is null or "false")
+                        return;
+                    values[type] = value switch
+                    {
+                        "true" => string.Empty,
+                        _ => value,
+                    };
+                }
+            }
+
+            internal static IReadOnlyDictionary<string, string> CaptureAdditionalContexts(ComposeBuildRequest request, ComposeBuildPolicy policy, BuildKitLocalFiles files)
+            {
+                var contexts = new Dictionary<string, string>(StringComparer.Ordinal);
+                foreach (var pair in request.BuildKitSettings?.AdditionalContexts ?? new Dictionary<string, string>())
+                {
+                    if (pair.Value.Contains("://", StringComparison.Ordinal) || pair.Value.StartsWith("docker-image:", StringComparison.Ordinal))
+                    {
+                        contexts.Add(pair.Key, pair.Value);
+                        continue;
+                    }
+
+                    var path = Path.GetFullPath(pair.Value, request.BuildKitSettings?.SourceDirectory ?? Path.GetFullPath(request.ContextPath));
+                    ComposeBuildContext.ValidateContext(new ComposeBuildRequest(request.Service, path), policy);
+                    foreach (var file in BuildContextArchive.EnumerateContextFiles(path))
+                        files.Add(pair.Key, Path.GetRelativePath(path, file).Replace(Path.DirectorySeparatorChar, '/'), File.ReadAllBytes(file));
+                    contexts.Add(pair.Key, $"local:{pair.Key}");
+                }
+
+                return contexts;
             }
         }
 

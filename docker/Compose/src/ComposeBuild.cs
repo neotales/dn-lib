@@ -45,7 +45,17 @@ namespace Neotales.Docker.Compose
         IReadOnlyDictionary<string, string>? Arguments = null,
         IReadOnlyDictionary<string, string>? Labels = null,
         IReadOnlyList<string>? CacheFrom = null,
-        string? Tag = null);
+        string? Tag = null)
+    {
+        /// <summary>Gets the advanced BuildKit build settings retained from the service.</summary>
+        public ComposeBuildSettings? BuildKitSettings
+        {
+            get; init;
+        }
+
+        /// <summary>Gets secret definitions keyed by Dockerfile secret ID. Values are read only when building.</summary>
+        public IReadOnlyDictionary<string, ComposeResource> BuildSecrets { get; init; } = new Dictionary<string, ComposeResource>(StringComparer.Ordinal);
+    }
 
     /// <summary>
     /// Caller-owned limits on what a Compose build may read and whether it may reach the network.
@@ -54,7 +64,7 @@ namespace Neotales.Docker.Compose
     {
 
         /// <summary>
-        /// Gets the directories a build context may be read from. Empty denies every context.
+        /// Gets the directories build contexts and file-backed build secrets may be read from. Empty denies every file input.
         /// </summary>
         public IReadOnlyList<string> ApprovedRoots { get; init; } = [];
 
@@ -225,7 +235,16 @@ namespace Neotales.Docker.Compose
         public static ComposeBuildRequest CreateRequest(ComposeProject project, string service)
         {
             var definition = project.Services[service].Build ?? throw new DockerConfigurationException($"Service '{service}' has no build definition.");
-            return new(service, definition.Context, definition.Dockerfile, definition.Target, definition.Platform, definition.Pull, definition.Arguments, definition.Labels, definition.CacheFrom, project.Services[service].Image);
+            return new(service, definition.Context, definition.Dockerfile, definition.Target, definition.Platform, definition.Pull, definition.Arguments, definition.Labels, definition.CacheFrom, project.Services[service].Image)
+            {
+                BuildKitSettings = definition,
+                BuildSecrets = definition.Secrets.ToDictionary(
+                    reference => reference.Target,
+                    reference => project.Secrets.TryGetValue(reference.Source, out var secret)
+                        ? secret
+                        : throw new DockerConfigurationException("A build secret definition was not found."),
+                    StringComparer.Ordinal),
+            };
         }
 
         /// <summary>
@@ -250,6 +269,10 @@ namespace Neotales.Docker.Compose
             [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken cancellationToken = default)
         {
             var operationId = Guid.NewGuid().ToString("N");
+            if (request.BuildKitSettings is { } settings
+                && (settings.Secrets.Count > 0 || settings.Ssh.Count > 0 || settings.CacheTo.Count > 0
+                    || settings.AdditionalContexts.Count > 0 || settings.Provenance is not null || settings.Sbom is not null))
+                throw new DockerConfigurationException("Advanced build settings require DockerComposeBuildKitBuilder, not POST /build.");
             string archivePath = await ComposeBuildContext
                 .CreateArchiveFileAsync(request, policy, cancellationToken)
                 .ConfigureAwait(false);

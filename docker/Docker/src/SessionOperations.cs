@@ -23,5 +23,29 @@ namespace Neotales.Docker
         {
             return this.client.OpenSessionAsync(cancellationToken);
         }
+
+        /// <inheritdoc/>
+        public Task<Stream> OpenBuildKitAsync(CancellationToken cancellationToken = default)
+            => this.client.OpenSessionAsync(cancellationToken, "/grpc");
+
+        /// <inheritdoc/>
+        public Task<Stream> OpenBuildKitSessionAsync(string id, IReadOnlyList<string> methods, CancellationToken cancellationToken = default)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(id);
+            ArgumentNullException.ThrowIfNull(methods);
+            var headers = new System.Text.StringBuilder();
+            Append("X-Docker-Expose-Session-Uuid", id);
+            Append("X-Docker-Expose-Session-Sharedkey", Guid.NewGuid().ToString("N"));
+            foreach (var method in methods)
+                Append("X-Docker-Expose-Session-Grpc-Method", method);
+            return this.client.OpenSessionAsync(cancellationToken, "/session", headers.ToString());
+
+            void Append(string name, string value)
+            {
+                if (value.Contains('\r') || value.Contains('\n'))
+                    throw new ArgumentException("Session metadata cannot contain line breaks.");
+                headers.Append(name).Append(": ").Append(value).Append("\r\n");
+            }
+        }
     }
 }

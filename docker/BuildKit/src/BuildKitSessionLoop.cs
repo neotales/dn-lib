@@ -40,6 +40,8 @@ namespace Neotales.Docker.BuildKit
 
         private readonly CancellationToken cancellationToken;
 
+        private readonly bool rawStream;
+
         private readonly TaskCompletionSource ready = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
         private readonly TaskCompletionSource completed = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -85,12 +87,15 @@ namespace Neotales.Docker.BuildKit
         ///     defaults.</param>
         /// <param name="cancellationToken">Cancels the operation. The session or the solve is
         ///     abandoned rather than left half done.</param>
+        /// <param name="rawStream">Whether the Engine session carries raw HTTP/2 instead of gRPC BytesMessages.</param>
         internal BuildKitSessionLoop(
             Stream requestBody,
             Stream responseBody,
             BuildKitSessionOptions options,
-            CancellationToken cancellationToken)
+            CancellationToken cancellationToken,
+            bool rawStream = false)
         {
+            this.rawStream = rawStream;
             this.requestBody = requestBody;
             this.responseBody = responseBody;
             this.files = options.Files;
@@ -655,6 +660,16 @@ namespace Neotales.Docker.BuildKit
         {
             while (this.inbound.Count < count)
             {
+                if (this.rawStream)
+                {
+                    var buffer = new byte[Math.Max(4096, count - this.inbound.Count)];
+                    var read = await this.responseBody.ReadAsync(buffer, this.cancellationToken).ConfigureAwait(false);
+                    if (read == 0)
+                        return false;
+                    this.inbound.AddRange(buffer.AsSpan(0, read).ToArray());
+                    continue;
+                }
+
                 var message = await GrpcFrames.ReadMessageAsync(this.responseBody, this.cancellationToken)
                     .ConfigureAwait(false);
                 if (message is null)
@@ -681,7 +696,7 @@ namespace Neotales.Docker.BuildKit
             await this.writeGate.WaitAsync(this.cancellationToken).ConfigureAwait(false);
             try
             {
-                var message = GrpcFrames.EncodeBytes(frame.Span);
+                var message = this.rawStream ? frame.ToArray() : GrpcFrames.EncodeBytes(frame.Span);
                 await GrpcFrames.WriteAsync(this.requestBody, message, this.cancellationToken)
                     .ConfigureAwait(false);
             }

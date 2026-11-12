@@ -312,7 +312,38 @@ namespace Neotales.Docker.Compose
         bool? Pull,
         IReadOnlyDictionary<string, string> Arguments,
         IReadOnlyDictionary<string, string> Labels,
-        IReadOnlyList<string> CacheFrom);
+        IReadOnlyList<string> CacheFrom)
+    {
+        /// <summary>Gets build secret references, with target naming the Dockerfile secret ID.</summary>
+        public IReadOnlyList<ComposeServiceResourceReference> Secrets { get; init; } = [];
+
+        /// <summary>Gets SSH mount IDs mapped to agent paths; empty paths use the default agent.</summary>
+        public IReadOnlyDictionary<string, string> Ssh { get; init; } = new Dictionary<string, string>(StringComparer.Ordinal);
+
+        /// <summary>Gets BuildKit cache exporter specifications.</summary>
+        public IReadOnlyList<string> CacheTo { get; init; } = [];
+
+        /// <summary>Gets named build contexts.</summary>
+        public IReadOnlyDictionary<string, string> AdditionalContexts { get; init; } = new Dictionary<string, string>(StringComparer.Ordinal);
+
+        /// <summary>Gets provenance options, true for defaults, or false to disable.</summary>
+        public string? Provenance
+        {
+            get; init;
+        }
+
+        /// <summary>Gets SBOM options, true for defaults, or false to disable.</summary>
+        public string? Sbom
+        {
+            get; init;
+        }
+
+        /// <summary>Gets the source document directory for relative build inputs.</summary>
+        internal string? SourceDirectory
+        {
+            get; init;
+        }
+    }
 
     /// <summary>
     /// Vetted <c>deploy.update_config</c> / <c>rollback_config</c> fields that
@@ -2148,11 +2179,17 @@ namespace Neotales.Docker.Compose
             ComposeValidationMode mode)
         {
             if (node is ComposeScalarNode scalar)
-                return new(scalar.Value, null, null, null, null, new Dictionary<string, string>(), new Dictionary<string, string>(), []);
+            {
+                return new(scalar.Value, null, null, null, null, new Dictionary<string, string>(), new Dictionary<string, string>(), [])
+                {
+                    SourceDirectory = Path.GetFullPath(Path.GetDirectoryName(scalar.Span.FilePath) is { Length: > 0 } directory ? directory : "."),
+                };
+            }
+
             if (node is not ComposeMappingNode map || Scalar(map, "context") is not { } context)
                 return null;
             var supported = new HashSet<string>(
-                ["context", "dockerfile", "target", "platform", "pull", "args", "labels", "cache_from"],
+                ["context", "dockerfile", "target", "platform", "pull", "args", "labels", "cache_from", "secrets", "ssh", "cache_to", "additional_contexts", "provenance", "sbom"],
                 StringComparer.Ordinal);
             var known = new HashSet<string>(supported, StringComparer.Ordinal)
             {
@@ -2175,7 +2212,17 @@ namespace Neotales.Docker.Compose
                 "sbom",
             };
             CheckAttributes(map, path, known, supported, mode, diagnostics);
-            return new(context, Scalar(map, "dockerfile"), Scalar(map, "target"), Scalar(map, "platform"), Node(map, "pull") is null ? null : Boolean(Node(map, "pull")), StringMap(Node(map, "args"), diagnostics, $"{path}.args"), StringMap(Node(map, "labels"), diagnostics, $"{path}.labels"), Strings(Node(map, "cache_from")) ?? []);
+            return new(context, Scalar(map, "dockerfile"), Scalar(map, "target"), Scalar(map, "platform"), Node(map, "pull") is null ? null : Boolean(Node(map, "pull")), StringMap(Node(map, "args"), diagnostics, $"{path}.args"), StringMap(Node(map, "labels"), diagnostics, $"{path}.labels"), Strings(Node(map, "cache_from")) ?? [])
+            {
+                Secrets = ResourceReferences(Node(map, "secrets"), diagnostics, $"{path}.secrets")
+                    .Select(reference => reference.Target == $"/{reference.Source}" ? reference with { Target = reference.Source } : reference).ToArray(),
+                Ssh = StringMap(Node(map, "ssh"), diagnostics, $"{path}.ssh"),
+                CacheTo = Strings(Node(map, "cache_to")) ?? [],
+                AdditionalContexts = StringMap(Node(map, "additional_contexts"), diagnostics, $"{path}.additional_contexts"),
+                Provenance = Scalar(map, "provenance"),
+                Sbom = Scalar(map, "sbom"),
+                SourceDirectory = Path.GetFullPath(Path.GetDirectoryName(map.Span.FilePath) is { Length: > 0 } mapDirectory ? mapDirectory : "."),
+            };
         }
 
         private static ComposeServiceResources? ServiceResources(

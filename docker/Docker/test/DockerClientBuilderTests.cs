@@ -1122,8 +1122,11 @@ namespace Neotales.Docker.Tests
             Assert.True(archive.CanRead);
         }
 
-        [Fact]
-        public async Task Session_upgrades_to_h2c_and_returns_a_duplex_stream()
+        [Theory]
+        [InlineData(0)]
+        [InlineData(1)]
+        [InlineData(2)]
+        public async Task Session_upgrades_to_h2c_and_returns_a_duplex_stream(int kind)
         {
             using var listener = new TcpListener(IPAddress.Loopback, 0);
             listener.Start();
@@ -1146,12 +1149,24 @@ namespace Neotales.Docker.Tests
                 .WithEndpoint(new Uri($"http://127.0.0.1:{port}/"))
                 .WithApiVersion(new Version(1, 56))
                 .Build();
-            await using var session = await client.Sessions.OpenSessionAsync(cancellationToken: TestContext.Current.CancellationToken);
+            await using var session = kind switch
+            {
+                1 => await client.Sessions.OpenBuildKitAsync(TestContext.Current.CancellationToken),
+                2 => await client.Sessions.OpenBuildKitSessionAsync("build-session", ["/moby.filesync.v1.FileSync/DiffCopy", "/moby.buildkit.secrets.v1.Secrets/GetSecret"], TestContext.Current.CancellationToken),
+                _ => await client.Sessions.OpenSessionAsync(cancellationToken: TestContext.Current.CancellationToken),
+            };
             await session.WriteAsync(Encoding.ASCII.GetBytes("ping"), TestContext.Current.CancellationToken);
             await session.FlushAsync(TestContext.Current.CancellationToken);
 
             var (request, payload) = await server;
-            Assert.Contains("POST /v1.56/session HTTP/1.1", request);
+            Assert.Contains(kind == 1 ? "POST /v1.56/grpc HTTP/1.1" : "POST /v1.56/session HTTP/1.1", request);
+            if (kind == 2)
+            {
+                Assert.Contains("X-Docker-Expose-Session-Uuid: build-session\r\n", request);
+                Assert.Contains("X-Docker-Expose-Session-Grpc-Method: /moby.filesync.v1.FileSync/DiffCopy\r\n", request);
+                Assert.Contains("X-Docker-Expose-Session-Grpc-Method: /moby.buildkit.secrets.v1.Secrets/GetSecret\r\n", request);
+            }
+
             Assert.Contains("Connection: Upgrade", request);
             Assert.Contains("Upgrade: h2c", request);
             Assert.Equal("ping", payload);

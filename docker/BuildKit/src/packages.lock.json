@@ -40,6 +40,12 @@
       "neotales.crypto": {
         "type": "Project"
       },
+      "neotales.docker": {
+        "type": "Project",
+        "dependencies": {
+          "Neotales.Ssh": "[0.0.0, )"
+        }
+      },
       "neotales.ssh": {
         "type": "Project",
         "dependencies": {
