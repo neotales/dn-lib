@@ -5,6 +5,51 @@ namespace Neotales.Docker.Bake.Tests;
 // Public parser contract: plans must agree across the two document formats.
 public sealed class BakeHclTests
 {
+    [Fact]
+    public void List_for_builds_interpolated_tags_and_filters_before_evaluating_results()
+    {
+        var plan = BakePlanParser.Parse("""
+            variable "TAGS" { default = ["release", "skip"] }
+            target "app" {
+              tags = [for tag in TAGS : tag == "release" ? "app:${tag}" : UNKNOWN if tag != "skip"]
+            }
+            """);
+        Assert.Equal(["app:release"], Assert.Single(plan.Targets).Tags);
+    }
+
+    [Fact]
+    public void Map_for_builds_args_from_map_values()
+    {
+        var plan = BakePlanParser.Parse("""
+            target "app" {
+              args = {for name in { a = "VERSION", b = "SKIP" } : "${name}" => true ? "value-${name}" : UNKNOWN if name != "SKIP"}
+              tags = [for tag in ["one", "two"] : "app:${tag}"]
+            }
+            """);
+        var target = Assert.Single(plan.Targets);
+        Assert.Equal("value-VERSION", Assert.Single(target.Args).Value);
+        Assert.True(target.Args.ContainsKey("VERSION"));
+        Assert.Equal(["app:one", "app:two"], target.Tags);
+    }
+
+    [Theory]
+    [InlineData("tags = [for name in [\"one\"] : name] context = name", "unbound variable 'name'")]
+    [InlineData("tags = [for name in [] : name[*]]", "splat")]
+    [InlineData("tags = [for name in [] : name.*]", "splat")]
+    [InlineData("tags = [for name in [] : upper(name)]", "function call")]
+    [InlineData("tags = [for name in [] : name if true && false]", "&&")]
+    [InlineData("tags = [for name in [] : name if true || false]", "||")]
+    [InlineData("tags = [for name in [] : name if 1 < 2]", "<")]
+    [InlineData("tags = [for name in [] : name if 2 > 1]", ">")]
+    [InlineData("args = {for name in [\"one\", \"two\"] : \"same\" => name}", "duplicate map key 'same'")]
+    public void For_expression_failures_name_the_construct(string attributes, string construct)
+    {
+        var error = Assert.Throws<BakeException>(() => BakePlanParser.Parse($$"""
+            target "app" { {{attributes}} }
+            """));
+        Assert.Contains(construct, error.Message, StringComparison.OrdinalIgnoreCase);
+    }
+
     [Theory]
     [InlineData("}")]
     [InlineData("{")]
@@ -188,7 +233,7 @@ public sealed class BakeHclTests
     [Theory]
     [InlineData("target \"app\" { tags = [\"${UNKNOWN}\"] }", "unbound variable")]
     [InlineData("variable \"TAG\" {}", "default")]
-    [InlineData("target \"app\" { tags = [for x in xs : x] }", "for expression")]
+    [InlineData("target \"app\" { tags = [for x in xs : x] }", "unbound variable")]
     [InlineData("target \"app\" { tags = xs[*] }", "splat")]
     [InlineData("target \"app\" { context = upper(\"x\") }", "function call")]
     [InlineData("target \"app\" { context = true ? UNKNOWN : \"b\" }", "unbound variable")]
@@ -196,14 +241,12 @@ public sealed class BakeHclTests
     [InlineData("target \"app\" { context = \"${false ? \"a\" : UNKNOWN}\" }", "unbound variable")]
     [InlineData("target \"app\" { context = 1 ? \"a\" : \"b\" }", "boolean")]
     [InlineData("target \"app\" { context = true ? \"a\" : upper(\"b\") }", "function call")]
-    [InlineData("target \"app\" { context = false ? [for x in xs : x] : \"b\" }", "for expression")]
     [InlineData("target \"app\" { context = true ? \"a\" : xs[*] }", "splat")]
     [InlineData("target \"app\" { context = true ? \"a\" : \"%{ if true }b%{ endif }\" }", "directive")]
     [InlineData("target \"app\" { context = true ? \"a\" : \"${upper(\"b\")}\" }", "function call")]
     [InlineData("target \"app\" { context = false ? \"${UNKNOWN}\" : upper(\"b\") }", "function call")]
     [InlineData("target \"app\" { context = true ? \"a\" : <<EOF\nb\nEOF\n }", "heredoc")]
     [InlineData("target \"app\" { context = \"${false ? \"%{ if true }b%{ endif }\" : \"a\"}\" }", "directive")]
-    [InlineData("target \"app\" { context = \"${true ? \"a\" : [for x in xs : x]}\" }", "for expression")]
     [InlineData("target \"app\" { context = \"${true ? \"a\" : xs[*]}\" }", "splat")]
     [InlineData("target \"app\" { context = \"${true ? \"a\" : true && false}\" }", "&&")]
     [InlineData("target \"app\" { context = \"${true ? \"a\" : upper(\"b\")}\" }", "function call")]
@@ -231,7 +274,7 @@ public sealed class BakeHclTests
     [InlineData("target \"app\" { context = \"${xs[*]}\" }", "splat")]
     [InlineData("target \"app\" { context = \"\\q\" }", "string escape")]
     [InlineData("target \"app\" { context = \"${upper(\"x\")}\" }", "function call")]
-    [InlineData("target \"app\" { args = {for x in xs : x => x} }", "for expression")]
+    [InlineData("target \"app\" { args = {for x in xs : x => x} }", "unbound variable")]
     [InlineData("target \"app\" { tags = [true] }", "tags")]
     [InlineData("target \"app\" { args = { VERSION = 1 } }", "args")]
     [InlineData("target \"app\" { context = \".\" nested {} }", "nested block")]

@@ -109,8 +109,27 @@ or booleans. Numeric equality compares source spelling, without rounding (so
 Only the selected branch is evaluated; an unbound variable in the other branch
 does not fail. Unsupported syntax in either branch still fails closed.
 
+Attributes and values inside lists or maps also accept these for expressions:
+
+```hcl
+[for name in collection : element]
+[for name in collection : element if condition]
+{for name in collection : key => value}
+{for name in collection : key => value if condition}
+```
+
+The collection must evaluate to a list or map (including a variable holding one).
+The single binding receives each list element or map value, and is in scope only
+in the result, key, value, and filter, not outside the expression. Results may use
+the supported values, interpolation, and conditionals above; filters use the same
+boolean/equality grammar. Map result keys must be strings and duplicates fail,
+naming the duplicate. A false filter skips result evaluation; empty collections
+and unselected conditional branches do not resolve unused names. Unsupported
+syntax is rejected even in skipped results. For example:
+`tags = [for tag in ["release", "skip"] : "app:${tag}" if tag != "skip"]`.
+
 Selected unbound variables and variables without literal defaults fail.
-`&&`, `||`, `<`, `>`, `for` expressions, splats, function calls, `%{ }` directives,
+`&&`, `||`, `<`, `>`, splats, function calls, `%{ }` directives,
 heredocs, modules, and external variable overrides fail closed by construct name.
 No process environment or
 external variable overrides are read. JSON behavior is unchanged,

@@ -3,10 +3,10 @@ using System.Text;
 
 namespace Neotales.Hcl;
 
-/// <summary>Evaluates literal variable defaults, interpolation, scalar equality, and lazy conditionals in Bake-sized HCL documents.</summary>
+/// <summary>Evaluates literal variable defaults, interpolation, scalar equality, lazy conditionals, and scoped for expressions in Bake-sized HCL documents.</summary>
 public static class HclEvaluator
 {
-    /// <summary>Returns a new document with variable blocks removed and expressions evaluated. Numeric interpolation and equality preserve exact source tokens. Only selected conditional branches resolve references, but all branches reject unsupported syntax. Does not read the environment or mutate the input.</summary>
+    /// <summary>Returns a new document with variable blocks removed and expressions evaluated. Numeric interpolation and equality preserve exact source tokens. Only selected conditional branches and included for results resolve references, but all expressions reject unsupported syntax. For bindings are local to each iteration; map results reject duplicate keys. Does not read the environment or mutate the input.</summary>
     /// <param name="document">A complete document from <see cref="HclParser.Parse"/>. Only variable, target, and group blocks are accepted.</param>
     /// <returns>Target and group blocks in source order, with evaluated attributes. Inheritance is left to the consumer.</returns>
     /// <exception cref="InvalidOperationException">A variable has no literal default, an evaluated reference is unbound, or an unsupported construct occurs, even in an unselected branch or unused block.</exception>
@@ -63,7 +63,7 @@ public static class HclEvaluator
     private static void CheckLiteral(HclValue value)
     {
         ValidateValue(value);
-        if (value.Kind is "reference" or "conditional" or "equal" or "not-equal")
+        if (value.Kind is "reference" or "conditional" or "equal" or "not-equal" or "list-for" or "map-for")
             throw Unsupported("variable default expression (a literal is required)");
         if (value.Kind == "string" && value.Text!.Contains("%{", StringComparison.Ordinal))
             throw Unsupported("template directive in variable default");
@@ -86,6 +86,8 @@ public static class HclEvaluator
 
     private static HclValue EvaluateValue(HclValue value, Dictionary<string, HclValue> variables)
     {
+        if (value.Kind is "list-for" or "map-for")
+            return EvaluateFor(value, variables);
         if (value.Kind == "reference")
         {
             if (!variables.TryGetValue(value.Text!, out var bound))
@@ -125,6 +127,43 @@ public static class HclEvaluator
         }
 
         return value;
+    }
+
+    private static HclValue EvaluateFor(HclValue expression, Dictionary<string, HclValue> variables)
+    {
+        // Resolve the collection before introducing the binding; a shadowed outer
+        // name can still supply the collection. Each nested loop owns its scope.
+        var collection = EvaluateValue(expression.Items[0], variables);
+        if (collection.Kind is not ("list" or "map"))
+            throw Unsupported("for collection (a list or map is required)");
+        var scope = new Dictionary<string, HclValue>(variables, StringComparer.Ordinal);
+        var items = new List<HclValue>();
+        var entries = new List<HclAttribute>();
+        var keys = new HashSet<string>(StringComparer.Ordinal);
+        var elements = collection.Kind == "list" ? collection.Items : collection.Entries.Select(entry => entry.Value);
+        foreach (var element in elements)
+        {
+            scope[expression.Text!] = element;
+            var filter = EvaluateValue(expression.Items[3], scope);
+            if (filter.Kind != "bool")
+                throw Unsupported("for condition (a boolean is required)");
+            if (!filter.Boolean)
+                continue;
+            if (expression.Kind == "list-for")
+            {
+                items.Add(EvaluateValue(expression.Items[2], scope));
+                continue;
+            }
+
+            var key = EvaluateValue(expression.Items[1], scope);
+            if (key.Kind != "string")
+                throw Unsupported("for map key (a string is required)");
+            if (!keys.Add(key.Text!))
+                throw Unsupported($"duplicate map key '{key.Text}' in for expression");
+            entries.Add(new HclAttribute(key.Text!, EvaluateValue(expression.Items[2], scope)));
+        }
+
+        return expression.Kind == "list-for" ? HclValue.FromList(items) : HclValue.FromMap(entries);
     }
 
     private static void ValidateValue(HclValue value)

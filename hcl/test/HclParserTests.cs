@@ -21,7 +21,6 @@ public sealed class HclParserTests
     }
 
     [Theory]
-    [InlineData("x = [for item in values : item]", "for expression")]
     [InlineData("x = value.*", "splat expression")]
     public void RejectsUnsupportedConstructs(string input, string construct)
     {

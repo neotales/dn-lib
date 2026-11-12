@@ -102,13 +102,13 @@ public sealed class HclValue
         this.Boolean = boolean;
     }
 
-    /// <summary>Gets the value kind: string, number, bool, null, list, map, reference, conditional, equal, or not-equal. Expression operands remain unevaluated until evaluation.</summary>
+    /// <summary>Gets the value kind: string, number, bool, null, list, map, reference, conditional, equal, not-equal, list-for, or map-for. Expression operands remain unevaluated until evaluation.</summary>
     public string Kind
     {
         get;
     }
 
-    /// <summary>Gets string content, preserving interpolation as text, or the variable name for an unresolved reference.</summary>
+    /// <summary>Gets string content, preserving interpolation as text, or the variable name for an unresolved reference or for-expression binding.</summary>
     public string? Text
     {
         get;
@@ -126,7 +126,7 @@ public sealed class HclValue
         get;
     }
 
-    /// <summary>Gets list elements or expression operands in source order, or an empty list for other kinds.</summary>
+    /// <summary>Gets list elements or expression operands in source order, or an empty list for other kinds. For expressions contain collection, key (null for lists), result, and filter operands.</summary>
     public IReadOnlyList<HclValue> Items { get; private init; } = [];
 
     /// <summary>Gets map entries in source order, or an empty list for other kinds.</summary>
@@ -182,6 +182,20 @@ public sealed class HclValue
     /// <param name="operands">Operands in source order.</param>
     /// <returns>An unevaluated expression.</returns>
     internal static HclValue FromExpression(string kind, params HclValue[] operands) => new(kind, null, 0, false) { Items = operands };
+
+    /// <summary>Creates a scoped for expression with unevaluated operands.</summary>
+    /// <param name="kind">List-for or map-for.</param>
+    /// <param name="name">Iteration binding name.</param>
+    /// <param name="collection">Collection evaluated outside the binding scope.</param>
+    /// <param name="key">Map key expression, or null for lists.</param>
+    /// <param name="result">Result expression.</param>
+    /// <param name="filter">Boolean filter evaluated before the key and result.</param>
+    /// <returns>An unevaluated for expression.</returns>
+    internal static HclValue FromFor(string kind, string name, HclValue collection, HclValue key, HclValue result, HclValue filter) =>
+        new(kind, name, 0, false)
+        {
+            Items = [collection, key, result, filter],
+        };
 }
 
 /// <summary>A syntax or unsupported-construct error with source coordinates.</summary>

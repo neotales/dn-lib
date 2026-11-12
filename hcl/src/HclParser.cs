@@ -3,7 +3,7 @@ using System.Text;
 
 namespace Neotales.Hcl;
 
-/// <summary>Parses the supported value, conditional, equality, and block subset of HCL without evaluating it.</summary>
+/// <summary>Parses the supported value, conditional, equality, for-expression, and block subset of HCL without evaluating it.</summary>
 public static class HclParser
 {
     /// <summary>Parses all input or throws; unsupported expressions and malformed syntax never return partial documents.</summary>
@@ -113,8 +113,9 @@ public static class HclParser
 
         private HclValue PrimaryValue()
         {
-            if (this.Current.Kind is TokenKind.LeftBracket or TokenKind.LeftBrace && this.Peek(1).Text == "for")
-                Fail(this.Current, "for expression");
+            if (this.Current.Kind is TokenKind.LeftBracket or TokenKind.LeftBrace &&
+                this.Peek(1).Kind == TokenKind.Identifier && this.Peek(1).Text == "for")
+                return this.ForExpression();
             if (this.Current.Kind == TokenKind.Identifier && this.Peek(1).Kind == TokenKind.LeftParen)
                 Fail(this.Current, "function call");
             if (this.Current.Kind == TokenKind.LeftBracket)
@@ -172,6 +173,39 @@ public static class HclParser
             throw new InvalidOperationException();
         }
 
+        private HclValue ForExpression()
+        {
+            bool map = this.Take().Kind == TokenKind.LeftBrace;
+            this.Take(); // for
+            var name = this.Current;
+            this.Expect(TokenKind.Identifier, "for binding name");
+            if (name.Text is "true" or "false" or "null")
+                Fail(name, "for binding name");
+            if (this.Current.Kind != TokenKind.Identifier || this.Current.Text != "in")
+                Fail(this.Current, "for in keyword");
+            this.Take();
+            var collection = this.Value();
+            this.Expect(TokenKind.Colon, "for colon");
+            var result = this.Value();
+            var key = HclValue.Null;
+            if (map)
+            {
+                key = result;
+                this.Expect(TokenKind.Arrow, "for key => value");
+                result = this.Value();
+            }
+
+            var filter = HclValue.FromBoolean(true);
+            if (this.Current.Kind == TokenKind.Identifier && this.Current.Text == "if")
+            {
+                this.Take();
+                filter = this.Value();
+            }
+
+            this.Expect(map ? TokenKind.RightBrace : TokenKind.RightBracket, "for closing delimiter");
+            return HclValue.FromFor(map ? "map-for" : "list-for", name.Text, collection, key, result, filter);
+        }
+
         private Token Current => this.tokens[Math.Min(this.index, this.tokens.Count - 1)];
 
         private Token Peek(int offset) => this.tokens[Math.Min(this.index + offset, this.tokens.Count - 1)];
@@ -193,6 +227,7 @@ public static class HclParser
             Equals,
             Equal,
             NotEqual,
+            Arrow,
             Question,
             LeftBrace,
             RightBrace,
@@ -345,6 +380,14 @@ public static class HclParser
                     while (i < input.Length && (char.IsDigit(input[i]) || input[i] == '.'))
                         Advance();
                     result.Add(new(TokenKind.Number, input[start..i], sl, sc));
+                    continue;
+                }
+
+                if (c == '=' && i + 1 < input.Length && input[i + 1] == '>')
+                {
+                    Advance();
+                    Advance();
+                    result.Add(new(TokenKind.Arrow, "=>", sl, sc));
                     continue;
                 }
 
