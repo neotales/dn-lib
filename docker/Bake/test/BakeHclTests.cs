@@ -349,6 +349,32 @@ public sealed class BakeHclTests
         Assert.Equal("app:on", Assert.Single(target.Tags));
     }
 
+    [Fact]
+    public void Heredocs_render_attributes_lists_and_maps_with_variable_overrides()
+    {
+        var plan = BakePlanParser.Parse("""
+            variable "TAG" { default = "dev" }
+            target "app" {
+              description = <<TEXT
+            first
+            second
+            TEXT
+              tags = [<<-TAG_TEXT
+                app:${TAG}
+                TAG_TEXT
+              ]
+              args = { VALUE = <<-ARG_TEXT
+                %{if TAG == "release"}%{for name in [TAG]}${upper(name)}%{endfor}%{else}${UNKNOWN}%{endif}
+                ARG_TEXT
+              }
+            }
+            """, new Dictionary<string, string> { ["TAG"] = "release" });
+        var target = Assert.Single(plan.Targets);
+        Assert.Equal("first\nsecond", target.Options["description"].GetString());
+        Assert.Equal("app:release", Assert.Single(target.Tags));
+        Assert.Equal("RELEASE", target.Args["VALUE"]);
+    }
+
     [Theory]
     [InlineData("target \"app\" { tags = [\"${UNKNOWN}\"] }", "unbound variable")]
     [InlineData("variable \"TAG\" {}", "default")]
@@ -364,7 +390,7 @@ public sealed class BakeHclTests
     [InlineData("target \"app\" { context = true ? \"a\" : \"%{ unsupported }b\" }", "directive")]
     [InlineData("target \"app\" { context = true ? \"a\" : \"${unsupported_function(\"b\")}\" }", "unsupported_function")]
     [InlineData("target \"app\" { context = false ? \"${UNKNOWN}\" : unsupported_function(\"b\") }", "unsupported_function")]
-    [InlineData("target \"app\" { context = true ? \"a\" : <<EOF\nb\nEOF\n }", "heredoc")]
+    [InlineData("target \"app\" { context = true ? \"a\" : <<EOF\n${xs[*]}\nEOF\n }", "splat")]
     [InlineData("target \"app\" { context = \"${false ? \"%{ unsupported }b\" : \"a\"}\" }", "directive")]
     [InlineData("target \"app\" { context = \"${true ? \"a\" : xs[*]}\" }", "splat")]
     [InlineData("target \"app\" { context = \"${true ? \"a\" : true && value[*]}\" }", "splat")]
@@ -374,7 +400,7 @@ public sealed class BakeHclTests
     [InlineData("target \"app\" { context = 1 < 2 ? \"a\" : \"b\" }", "<")]
     [InlineData("target \"app\" { context = \"${1 > 2 ? \"a\" : \"b\"}\" }", ">")]
     [InlineData("target \"app\" { context = \"%{ if true }x\" }", "if")]
-    [InlineData("target \"app\" { context = <<EOF\nx\nEOF\n }", "heredoc")]
+    [InlineData("target \"app\" { context = <<EOF\nx\n }", "heredoc")]
     [InlineData("module \"app\" {}", "module")]
     [InlineData("variable \"TAG\" { default = \"x\" override = \"y\" }", "override")]
     [InlineData("target \"app\" { unknown-option = [\"type=docker\"] }", "unknown-option")]

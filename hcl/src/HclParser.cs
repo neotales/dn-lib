@@ -323,7 +323,14 @@ public static class HclParser
             {
                 char c = input[i];
                 if (c == '<' && i + 1 < input.Length && input[i + 1] == '<')
-                    Error("heredoc", ln, col);
+                {
+                    var (body, end) = ReadHeredoc(input, i, ln, col);
+                    result.Add(new(TokenKind.String, body, ln, col));
+                    while (i < end)
+                        Advance();
+                    continue;
+                }
+
                 if (char.IsWhiteSpace(c))
                 {
                     Advance();
@@ -362,7 +369,7 @@ public static class HclParser
                     {
                         c = input[i];
                         if (c is '\n' or '\r')
-                            Error("newline in quoted string (heredocs are unsupported)", ln, col);
+                            Error("newline in quoted string", ln, col);
 
                         // Preserve the entire interpolation, including quoted expression
                         // arguments, so the evaluator can parse the complete expression.
@@ -491,6 +498,84 @@ public static class HclParser
 
             result.Add(new(TokenKind.End, string.Empty, ln, col));
             return result;
+        }
+
+        private static (string body, int end) ReadHeredoc(string input, int start, int line, int column)
+        {
+            HclParseException Malformed() => new("Malformed or unclosed heredoc", line, column);
+            int i = start + 2;
+            bool indented = i < input.Length && input[i] == '-';
+            if (indented)
+                i++;
+            int markerStart = i;
+            if (i == input.Length || !(char.IsLetter(input[i]) || input[i] == '_'))
+                throw Malformed();
+            i++;
+            while (i < input.Length && (char.IsLetterOrDigit(input[i]) || input[i] is '_' or '-'))
+                i++;
+            string marker = input[markerStart..i];
+            if (i < input.Length && input[i] == '\r')
+                i++;
+            if (i == input.Length || input[i] != '\n')
+                throw Malformed();
+            int bodyStart = ++i;
+            while (i < input.Length)
+            {
+                int lineStart = i;
+                int end = input.IndexOf('\n', i);
+                if (end < 0)
+                    end = input.Length;
+                int contentEnd = end;
+                if (contentEnd > lineStart && input[contentEnd - 1] == '\r')
+                    contentEnd--;
+                if (indented)
+                {
+                    while (i < contentEnd && input[i] is ' ' or '\t')
+                        i++;
+                }
+
+                if (input.AsSpan(i, contentEnd - i).SequenceEqual(marker.AsSpan()))
+                {
+                    int bodyEnd = lineStart;
+
+                    // The separator immediately before the closing marker is not body text.
+                    if (bodyEnd > bodyStart && input[bodyEnd - 1] == '\n')
+                    {
+                        bodyEnd--;
+                        if (bodyEnd > bodyStart && input[bodyEnd - 1] == '\r')
+                            bodyEnd--;
+                    }
+
+                    string body = input[bodyStart..bodyEnd];
+                    return (indented ? StripHeredocIndent(body, i - lineStart) : body, end);
+                }
+
+                i = end + 1;
+            }
+
+            throw Malformed();
+        }
+
+        private static string StripHeredocIndent(string body, int indent)
+        {
+            var result = new StringBuilder(body.Length);
+            int removed = 0;
+            bool atStart = true;
+            foreach (char c in body)
+            {
+                if (atStart && removed < indent && c is ' ' or '\t')
+                {
+                    removed++;
+                    continue;
+                }
+
+                result.Append(c);
+                atStart = c == '\n';
+                if (atStart)
+                    removed = 0;
+            }
+
+            return result.ToString();
         }
     }
 }

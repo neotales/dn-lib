@@ -183,7 +183,7 @@ empty overrides preserve the existing default-only comparison behavior.
 The no-override overloads use defaults only, even if an environment variable has
 the same name. Neither evaluator nor parser reads the environment, files, or clock.
 
-Quoted strings that support interpolation also support these template directives:
+Strings that support interpolation also support these template directives:
 
 ```hcl
 "%{if condition}taken%{endif}"
@@ -205,9 +205,30 @@ represented by quoted-string escapes. For example,
 `"before %{~if true~} taken %{~endif~} after"` produces `beforetakenafter`.
 Variable defaults remain literal; labels and map keys do not expand templates.
 
+String values in attributes, lists, and maps also accept both heredoc forms:
+
+```hcl
+description = <<TEXT
+Build ${TAG}
+TEXT
+args = { MESSAGE = <<-TEXT
+  %{if TAG == "release"}Release ${TAG}%{else}Development%{endif}
+  TEXT
+}
+```
+
+The marker is an identifier. For `<<`, the closing line contains only that
+identifier; `<<-` also permits leading spaces or tabs and strips that closing
+indentation (up to that many leading spaces or tabs) from every body line.
+The closing marker and the newline immediately before it are not part of the
+value. Body text is literal (backslashes are not escapes), but `${...}`,
+`%{if}`, `%{for}`, caller overrides, and tilde whitespace trim work as in quoted
+strings. Refused body constructs still fail closed by name, even in skipped
+branches; an unclosed heredoc fails closed and names the heredoc.
+
 Selected unbound variables and variables with neither override nor default fail.
 `<`, `>`, unary `!`, splats, unknown directives,
-heredocs, and modules remain refused by construct name. Overrides must be supplied
+and modules remain refused by construct name. Overrides must be supplied
 through the overload, not top-level HCL attributes. JSON declares no HCL variables,
 so nonempty overrides fail closed; otherwise JSON behavior is unchanged, including
 its literal handling of `${NAME}` strings.
