@@ -370,7 +370,7 @@ public static class HclParser
                         {
                             int end = HclTemplate.FindEnd(input, i + 2);
                             if (end < 0)
-                                Error("interpolation", sl, sc);
+                                Error(c == '%' ? HclTemplate.UnclosedConstruct(input, i + 2) : "interpolation", sl, sc);
                             while (i <= end)
                             {
                                 b.Append(input[i]);

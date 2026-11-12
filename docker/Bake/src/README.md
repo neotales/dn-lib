@@ -183,9 +183,31 @@ empty overrides preserve the existing default-only comparison behavior.
 The no-override overloads use defaults only, even if an environment variable has
 the same name. Neither evaluator nor parser reads the environment, files, or clock.
 
+Quoted strings that support interpolation also support these template directives:
+
+```hcl
+"%{if condition}taken%{endif}"
+"%{if condition}taken%{else}other%{endif}"
+"%{for name in collection}element: ${name}%{endfor}"
+```
+
+Conditions and collections use the expression grammar above, including boolean
+operators, equality, calls, and caller overrides. Conditions must be booleans;
+collections must be lists or maps (map iteration uses values in source order).
+Directives can nest. A for binding exists only inside its body and can shadow an
+outer name. Only the selected if branch resolves values; empty loops resolve no
+body references. Unsupported syntax is still refused in every branch and body.
+Unclosed directives fail closed and name the directive.
+
+A tilde immediately after `%{` strips preceding literal whitespace; a tilde
+immediately before `}` strips following literal whitespace, including newlines
+represented by quoted-string escapes. For example,
+`"before %{~if true~} taken %{~endif~} after"` produces `beforetakenafter`.
+Variable defaults remain literal; labels and map keys do not expand templates.
+
 Selected unbound variables and variables with neither override nor default fail.
-`<`, `>`, unary `!`, splats, `%{ }` directives,
-heredocs, and modules fail closed by construct name. Overrides must be supplied
+`<`, `>`, unary `!`, splats, unknown directives,
+heredocs, and modules remain refused by construct name. Overrides must be supplied
 through the overload, not top-level HCL attributes. JSON declares no HCL variables,
 so nonempty overrides fail closed; otherwise JSON behavior is unchanged, including
 its literal handling of `${NAME}` strings.

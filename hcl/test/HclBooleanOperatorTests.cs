@@ -68,7 +68,7 @@ public sealed class HclBooleanOperatorTests
     [InlineData("true || timestamp()", "timestamp")]
     [InlineData("timestamp() && false", "timestamp")]
     [InlineData("false && \"${value[*]}\"", "splat")]
-    [InlineData("true || \"%{ if true }x%{ endif }\"", "directive")]
+    [InlineData("true || \"%{ unsupported }x\"", "directive")]
     [InlineData("false && 1 < 2", "<")]
     [InlineData("true || !false", "!")]
     public void Invalid_operands_and_refused_constructs_fail_closed(string expression, string cause)

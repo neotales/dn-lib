@@ -334,6 +334,21 @@ public sealed class BakeHclTests
         }
     }
 
+    [Fact]
+    public void Quoted_template_directives_render_bake_fields_with_overrides()
+    {
+        var plan = BakePlanParser.Parse("""
+            variable "MODE" { default = "off" }
+            target "app" {
+              context = " %{~if MODE == "on" && true~} . %{~else~}${UNKNOWN}%{~endif~} "
+              tags = ["%{for name in split(",", MODE)}app:${name}%{endfor}"]
+            }
+            """, new Dictionary<string, string> { ["MODE"] = "on" });
+        var target = Assert.Single(plan.Targets);
+        Assert.Equal(".", target.Context);
+        Assert.Equal("app:on", Assert.Single(target.Tags));
+    }
+
     [Theory]
     [InlineData("target \"app\" { tags = [\"${UNKNOWN}\"] }", "unbound variable")]
     [InlineData("variable \"TAG\" {}", "default")]
@@ -346,11 +361,11 @@ public sealed class BakeHclTests
     [InlineData("target \"app\" { context = 1 ? \"a\" : \"b\" }", "boolean")]
     [InlineData("target \"app\" { context = true ? \"a\" : unsupported_function(\"b\") }", "unsupported_function")]
     [InlineData("target \"app\" { context = true ? \"a\" : xs[*] }", "splat")]
-    [InlineData("target \"app\" { context = true ? \"a\" : \"%{ if true }b%{ endif }\" }", "directive")]
+    [InlineData("target \"app\" { context = true ? \"a\" : \"%{ unsupported }b\" }", "directive")]
     [InlineData("target \"app\" { context = true ? \"a\" : \"${unsupported_function(\"b\")}\" }", "unsupported_function")]
     [InlineData("target \"app\" { context = false ? \"${UNKNOWN}\" : unsupported_function(\"b\") }", "unsupported_function")]
     [InlineData("target \"app\" { context = true ? \"a\" : <<EOF\nb\nEOF\n }", "heredoc")]
-    [InlineData("target \"app\" { context = \"${false ? \"%{ if true }b%{ endif }\" : \"a\"}\" }", "directive")]
+    [InlineData("target \"app\" { context = \"${false ? \"%{ unsupported }b\" : \"a\"}\" }", "directive")]
     [InlineData("target \"app\" { context = \"${true ? \"a\" : xs[*]}\" }", "splat")]
     [InlineData("target \"app\" { context = \"${true ? \"a\" : true && value[*]}\" }", "splat")]
     [InlineData("target \"app\" { context = \"${true ? \"a\" : unsupported_function(\"b\")}\" }", "unsupported_function")]
@@ -358,7 +373,7 @@ public sealed class BakeHclTests
     [InlineData("target \"app\" { context = false || 1 ? \"a\" : \"b\" }", "||")]
     [InlineData("target \"app\" { context = 1 < 2 ? \"a\" : \"b\" }", "<")]
     [InlineData("target \"app\" { context = \"${1 > 2 ? \"a\" : \"b\"}\" }", ">")]
-    [InlineData("target \"app\" { context = \"%{ if true }x%{ endif }\" }", "directive")]
+    [InlineData("target \"app\" { context = \"%{ if true }x\" }", "if")]
     [InlineData("target \"app\" { context = <<EOF\nx\nEOF\n }", "heredoc")]
     [InlineData("module \"app\" {}", "module")]
     [InlineData("variable \"TAG\" { default = \"x\" override = \"y\" }", "override")]
@@ -386,7 +401,7 @@ public sealed class BakeHclTests
     [InlineData("target \"app\" {} target \"app\" {}", "duplicate")]
     [InlineData("target \"app\" { args = { A = \"one\", A = \"two\" } }", "duplicate")]
     [InlineData("variable \"TAG\" { default = \"${upper(\"x\")}\" }", "default template")]
-    [InlineData("target \"app\" { context = \"%{ for x in [\"a\"] }${x}%{ endfor }\" }", "directive")]
+    [InlineData("target \"app\" { context = \"%{ for x in [\"a\"] }${x}\" }", "for")]
     public void Unsupported_hcl_names_the_construct(string input, string construct)
     {
         var error = Assert.Throws<BakeException>(() => BakePlanParser.Parse(input));

@@ -1,13 +1,12 @@
 using System.Globalization;
-using System.Text;
 
 namespace Neotales.Hcl;
 
-/// <summary>Evaluates literal variable defaults, interpolation, scalar equality, short-circuit boolean operators, lazy conditionals, scoped for expressions, and a bounded pure function set in Bake-sized HCL documents.</summary>
-public static class HclEvaluator
+/// <summary>Evaluates literal variable defaults, string interpolation and directives, scalar equality, short-circuit boolean operators, lazy conditionals, scoped for expressions, and a bounded pure function set in Bake-sized HCL documents.</summary>
+public static partial class HclEvaluator
 {
     /// <summary>Returns a new document with variable blocks removed and expressions evaluated. Numeric interpolation and equality preserve exact source tokens. Only selected conditional branches and included for results resolve references, but all expressions reject unsupported syntax. For bindings are local to each iteration; map results reject duplicate keys. Does not read the environment or mutate the input.</summary>
-    /// <remarks>Operators &amp;&amp; and || require boolean operands and skip the right operand when the left determines the result; unsupported syntax is still rejected on both sides. Equality binds tighter than &amp;&amp;, then ||, then conditionals; parentheses can group expressions. Only lower, upper, trimspace, replace, join, split, length, and, or, and not calls are accepted. Call arguments evaluate left to right, without boolean short-circuiting. Case conversion is invariant; string length counts UTF-16 code units. Calls perform no I/O and read no clock. Variable defaults must remain literals.</remarks>
+    /// <remarks>Operators &amp;&amp; and || require boolean operands and skip the right operand when the left determines the result; unsupported syntax is still rejected on both sides. Equality binds tighter than &amp;&amp;, then ||, then conditionals; parentheses can group expressions. Quoted templates support if/else/endif and for/endfor directives with local bindings; tilde markers trim adjacent literal whitespace. Only selected template branches resolve references, but all bodies validate syntax. Heredocs remain unsupported. Only lower, upper, trimspace, replace, join, split, length, and, or, and not calls are accepted. Call arguments evaluate left to right, without boolean short-circuiting. Case conversion is invariant; string length counts UTF-16 code units. Calls perform no I/O and read no clock. Variable defaults must remain literals.</remarks>
     /// <param name="document">A complete document from <see cref="HclParser.Parse"/>. Only variable, target, and group blocks are accepted.</param>
     /// <returns>Target and group blocks in source order, with evaluated attributes. Inheritance is left to the consumer.</returns>
     /// <exception cref="InvalidOperationException">A variable has no literal default, an evaluated reference is unbound, or an unsupported construct occurs, even in an unselected branch or unused block.</exception>
@@ -325,36 +324,12 @@ public static class HclEvaluator
 
     private static string Interpolate(string text, Dictionary<string, HclValue>? variables, bool strictEquality = false)
     {
-        if (text.Contains("%{", StringComparison.Ordinal))
-            throw Unsupported("template directive");
         if (text.Contains("$${", StringComparison.Ordinal))
             throw Unsupported("escaped interpolation");
-        var result = new StringBuilder();
-        int offset = 0;
-        while (text.IndexOf("${", offset, StringComparison.Ordinal) is var start && start >= 0)
-        {
-            result.Append(text.AsSpan(offset, start - offset));
-            int end = HclTemplate.FindEnd(text, start + 2);
-            if (end < 0)
-                throw Unsupported("unterminated interpolation");
-            HclValue expression;
-            try
-            {
-                expression = HclParser.ParseExpression(text[(start + 2)..end]);
-            }
-            catch (HclParseException error)
-            {
-                throw new InvalidOperationException(error.Message, error);
-            }
-
-            ValidateValue(expression);
-            if (variables is not null)
-                result.Append(ScalarText(EvaluateValue(expression, variables, strictEquality)));
-            offset = end + 1;
-        }
-
-        result.Append(text.AsSpan(offset));
-        return result.ToString();
+        if (text.Contains("%%{", StringComparison.Ordinal))
+            throw Unsupported("escaped template directive");
+        var nodes = new TemplateReader(text).Read();
+        return variables is null ? string.Empty : RenderTemplate(nodes, variables, strictEquality);
     }
 
     private static string FormatNumber(double number)
