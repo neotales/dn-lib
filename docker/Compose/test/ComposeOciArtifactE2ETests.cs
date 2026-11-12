@@ -56,7 +56,7 @@ namespace Neotales.Docker.Compose.Tests
             Assert.Equal(artifact.LayerDigest, pulled.LayerDigest);
             Assert.Equal(artifact.Config, pulled.Config);
             Assert.Equal(artifact.Layer, pulled.Layer);
-            Assert.Equal(artifact.Config, ComposeOciArtifactVerifier.Verify(pulled));
+            Assert.Equal(artifact.Layer, ComposeOciArtifactVerifier.Verify(pulled));
             Assert.NotEmpty(progress);
             Assert.All(
                 progress,

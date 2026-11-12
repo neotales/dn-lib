@@ -90,7 +90,14 @@ namespace Neotales.Docker.Compose
     /// <param name="Span">
     /// Where in the document the value was written.
     /// </param>
-    public sealed record ComposeScalarNode(string Value, string? Anchor, ComposeSourceSpan Span) : ComposeNode(Span);
+    public sealed record ComposeScalarNode(string Value, string? Anchor, ComposeSourceSpan Span) : ComposeNode(Span)
+    {
+        /// <summary>Gets a value indicating whether the original YAML scalar was unquoted, for typed publication.</summary>
+        internal bool Plain
+        {
+            get; init;
+        }
+    }
 
     /// <summary>
     /// A YAML alias, kept as an alias so a document round-trips unchanged.
@@ -285,7 +292,7 @@ namespace Neotales.Docker.Compose
         private static ComposeNode Convert(YamlNode node, string path)
             => node switch
             {
-                YamlScalarNode scalar => new ComposeScalarNode(scalar.Value ?? string.Empty, Anchor(scalar), Span(path, scalar.Start, scalar.End)),
+                YamlScalarNode scalar => new ComposeScalarNode(scalar.Value ?? string.Empty, Anchor(scalar), Span(path, scalar.Start, scalar.End)) { Plain = scalar.Style == ScalarStyle.Plain },
                 YamlSequenceNode sequence => new ComposeSequenceNode(
                     sequence.Children.Select(child => Convert(child, path)).ToArray(),
                     Anchor(sequence),

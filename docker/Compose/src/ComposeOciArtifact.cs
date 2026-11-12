@@ -1,4 +1,3 @@
-using System.Formats.Tar;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -17,7 +16,22 @@ namespace Neotales.Docker.Compose
         string ConfigDigest,
         string LayerDigest,
         byte[] Manifest,
-        string ManifestDigest);
+        string ManifestDigest)
+    {
+        /// <summary>Gets the primary source filename annotation.</summary>
+        public string FileName { get; init; } = "compose.yaml";
+
+        /// <summary>Gets subsequent Compose, extends, and env-file layers in manifest order.</summary>
+        public IReadOnlyList<ComposeOciLayer> AdditionalLayers { get; init; } = [];
+    }
+
+    /// <summary>An additional file layer in the Docker Compose publish layout.</summary>
+    /// <param name="MediaType">Compose YAML or env-file media type.</param>
+    /// <param name="FileName">The basename from the Compose file/envfile annotation.</param>
+    /// <param name="Content">Raw file bytes, not an archive.</param>
+    /// <param name="Digest">The SHA-256 digest of Content.</param>
+    /// <param name="IsExtends">Whether this is an auxiliary extends source, rather than a top-level override.</param>
+    public sealed record ComposeOciLayer(string MediaType, string FileName, byte[] Content, string Digest, bool IsExtends = false);
 
     /// <summary>Builds the safe, deterministic artifact payload later consumed by an OCI registry client.</summary>
     public static class ComposeOciArtifactBuilder
@@ -26,17 +40,23 @@ namespace Neotales.Docker.Compose
         /// <summary>
         /// The artifact type recorded in the manifest.
         /// </summary>
-        public const string ArtifactMediaType = "application/vnd.neotales.compose.application.v1";
+        public const string ArtifactMediaType = "application/vnd.docker.compose.project";
 
         /// <summary>
         /// The media type of the config blob.
         /// </summary>
-        public const string ConfigMediaType = "application/vnd.neotales.compose.config.v1+json";
+        public const string ConfigMediaType = "application/vnd.oci.empty.v1+json";
 
         /// <summary>
         /// The media type of the source layer blob.
         /// </summary>
-        public const string LayerMediaType = "application/vnd.neotales.compose.source.v1+tar";
+        public const string LayerMediaType = "application/vnd.docker.compose.file+yaml";
+
+        /// <summary>The OCI 1.0 Compose identity fallback used by docker compose publish.</summary>
+        public const string LegacyConfigMediaType = "application/vnd.docker.compose.config.empty.v1+json";
+
+        /// <summary>The raw env-file layer media type used by docker compose publish.</summary>
+        public const string EnvFileMediaType = "application/vnd.docker.compose.envfile";
 
         /// <summary>
         /// OCI 1.1 image manifest. Distribution registries reject the withdrawn
@@ -66,12 +86,12 @@ namespace Neotales.Docker.Compose
                 throw new DockerConfigurationException("Compose project contains validation errors and cannot be packaged as an OCI artifact.");
             ValidateSafeProject(project);
 
-            var config = Encoding.UTF8.GetBytes(ComposeConfigRenderer.Render(project));
-            var layer = CreateLayer(config);
+            var config = "{}"u8.ToArray();
+            var layer = ComposePublishSource.Write(project);
             var configDigest = Digest(config);
             var layerDigest = Digest(layer);
             var manifest = Encoding.UTF8.GetBytes(
-                $"{{\"schemaVersion\":2,\"mediaType\":\"{ManifestMediaType}\",\"artifactType\":\"{ArtifactMediaType}\",\"config\":{{\"mediaType\":\"{ConfigMediaType}\",\"digest\":\"{configDigest}\",\"size\":{config.Length}}},\"layers\":[{{\"mediaType\":\"{LayerMediaType}\",\"digest\":\"{layerDigest}\",\"size\":{layer.Length}}}]}}");
+                $"{{\"schemaVersion\":2,\"mediaType\":\"{ManifestMediaType}\",\"artifactType\":\"{ArtifactMediaType}\",\"config\":{{\"mediaType\":\"{ConfigMediaType}\",\"digest\":\"{configDigest}\",\"size\":{config.Length},\"data\":\"e30=\"}},\"layers\":[{{\"mediaType\":\"{LayerMediaType}\",\"digest\":\"{layerDigest}\",\"size\":{layer.Length},\"annotations\":{{\"com.docker.compose.file\":\"compose.yaml\"}}}}]}}");
             return new(ArtifactMediaType, ConfigMediaType, LayerMediaType, config, layer, configDigest, layerDigest, manifest, Digest(manifest));
         }
 
@@ -96,6 +116,9 @@ namespace Neotales.Docker.Compose
                     || service.Annotations.Keys.Any(sensitiveName.IsMatch))
                     throw new DockerConfigurationException($"OCI Compose artifact service '{service.Name}' contains a sensitive environment variable or label.");
                 if (service.Build is not null
+                    || service.UseApiSocket
+                    || service.EnvFiles.Count > 0
+                    || service.LabelFiles.Count > 0
                     || service.Privileged
                     || service.Devices.Count > 0
                     || service.Gpus.Count > 0
@@ -112,25 +135,6 @@ namespace Neotales.Docker.Compose
             }
         }
 
-        private static byte[] CreateLayer(byte[] config)
-        {
-            using var output = new MemoryStream();
-            using (var tar = new TarWriter(output, TarEntryFormat.Pax, leaveOpen: true))
-            {
-                var entry = new PaxTarEntry(TarEntryType.RegularFile, "compose.json")
-                {
-                    DataStream = new MemoryStream(config, writable: false),
-                    ModificationTime = DateTimeOffset.UnixEpoch,
-                    Uid = 0,
-                    Gid = 0,
-                    Mode = (UnixFileMode)Convert.ToInt32("644", 8),
-                };
-                tar.WriteEntry(entry);
-            }
-
-            return output.ToArray();
-        }
-
         private static string Digest(byte[] value)
             => "sha256:" + Convert.ToHexString(SHA256.HashData(value)).ToLowerInvariant();
     }
@@ -142,8 +146,8 @@ namespace Neotales.Docker.Compose
     {
 
         /// <summary>
-        /// Validates media types, descriptor digests, and the deterministic layer shape, then returns
-        /// the canonical config bytes. This method deliberately has no registry transport or credential
+        /// Validates media types, descriptor digests, and the Docker Compose publish layout, then returns
+        /// the primary Compose file bytes (the OCI config is now empty JSON). This method has no registry transport or credential
         /// behavior.
         /// </summary>
         /// <param name="artifact">
@@ -156,15 +160,25 @@ namespace Neotales.Docker.Compose
         {
             ArgumentNullException.ThrowIfNull(artifact);
             if (artifact.ArtifactType != ComposeOciArtifactBuilder.ArtifactMediaType ||
-                artifact.ConfigMediaType != ComposeOciArtifactBuilder.ConfigMediaType ||
+                artifact.ConfigMediaType is not (ComposeOciArtifactBuilder.ConfigMediaType or ComposeOciArtifactBuilder.LegacyConfigMediaType) ||
                 artifact.LayerMediaType != ComposeOciArtifactBuilder.LayerMediaType)
                 throw new DockerConfigurationException("OCI Compose artifact has unsupported media types.");
             VerifyDigest("config", artifact.Config, artifact.ConfigDigest);
             VerifyDigest("layer", artifact.Layer, artifact.LayerDigest);
             VerifyDigest("manifest", artifact.Manifest, artifact.ManifestDigest);
+            if (!artifact.Config.AsSpan().SequenceEqual("{}"u8))
+                throw new DockerConfigurationException("OCI Compose config must be empty JSON.");
             VerifyManifest(artifact);
-            VerifyLayer(artifact);
-            return artifact.Config.ToArray();
+            ValidateFileName(artifact.FileName);
+            foreach (var layer in artifact.AdditionalLayers)
+            {
+                ValidateFileName(layer.FileName);
+                VerifyDigest("layer", layer.Content, layer.Digest);
+                if (layer.MediaType is not (ComposeOciArtifactBuilder.LayerMediaType or ComposeOciArtifactBuilder.EnvFileMediaType))
+                    throw new DockerConfigurationException("OCI Compose source has an unsupported layer media type.");
+            }
+
+            return artifact.Layer.ToArray();
         }
 
         /// <summary>
@@ -187,12 +201,21 @@ namespace Neotales.Docker.Compose
             IReadOnlyList<ComposeDocument>? localOverrides = null,
             ComposeResolveOptions? options = null)
         {
-            var config = Encoding.UTF8.GetString(Verify(artifact));
-            var documents = new List<ComposeDocument> { ComposeDocument.Parse(config) };
+            Verify(artifact);
+            var files = ComposeRemoteIncludes.Materialize(artifact, ComposeRemoteIncludes.DefaultCacheDirectory());
+            var documents = files.Select(file => ComposeDocument.Parse(File.ReadAllText(file), file)).ToList();
             if (localOverrides is not null)
                 documents.AddRange(localOverrides);
             var resolved = ComposeResolver.Resolve(documents, options);
             return ComposeProject.Resolve(resolved, options);
+        }
+
+        /// <summary>Refuses filenames that could escape or reinterpret the artifact cache root.</summary>
+        /// <param name="name">The untrusted layer filename.</param>
+        internal static void ValidateFileName(string name)
+        {
+            if (string.IsNullOrWhiteSpace(name) || name is "." or ".." || name.IndexOfAny(['/', '\\', ':', '\0']) >= 0)
+                throw new DockerConfigurationException("OCI Compose layer filenames must be safe basenames.");
         }
 
         private static void VerifyManifest(ComposeOciArtifact artifact)
@@ -204,13 +227,20 @@ namespace Neotales.Docker.Compose
                 if (root.GetProperty("schemaVersion").GetInt32() != 2 ||
                     root.GetProperty("mediaType").GetString() !=
                         ComposeOciArtifactBuilder.ManifestMediaType ||
-                    root.GetProperty("artifactType").GetString() != artifact.ArtifactType)
+                    (root.TryGetProperty("artifactType", out var identity) ? identity.GetString() != artifact.ArtifactType : artifact.ConfigMediaType != ComposeOciArtifactBuilder.LegacyConfigMediaType))
                     throw new DockerConfigurationException("OCI Compose artifact manifest has unsupported identity fields.");
                 VerifyDescriptor(root.GetProperty("config"), artifact.ConfigMediaType, artifact.ConfigDigest, artifact.Config.Length);
                 var layers = root.GetProperty("layers");
-                if (layers.GetArrayLength() != 1)
-                    throw new DockerConfigurationException("OCI Compose artifact manifest must contain exactly one source layer.");
+                if (layers.GetArrayLength() != 1 + artifact.AdditionalLayers.Count)
+                    throw new DockerConfigurationException("OCI Compose artifact layer descriptors do not match its files.");
                 VerifyDescriptor(layers[0], artifact.LayerMediaType, artifact.LayerDigest, artifact.Layer.Length);
+                VerifyAnnotations(layers[0], artifact.LayerMediaType, artifact.FileName, false);
+                for (var index = 0; index < artifact.AdditionalLayers.Count; index++)
+                {
+                    var file = artifact.AdditionalLayers[index];
+                    VerifyDescriptor(layers[index + 1], file.MediaType, file.Digest, file.Content.Length);
+                    VerifyAnnotations(layers[index + 1], file.MediaType, file.FileName, file.IsExtends);
+                }
             }
             catch (JsonException)
             {
@@ -232,26 +262,28 @@ namespace Neotales.Docker.Compose
                 descriptor.GetProperty("digest").GetString() != digest ||
                 descriptor.GetProperty("size").GetInt64() != size)
                 throw new DockerConfigurationException("OCI Compose artifact manifest descriptor does not match its payload.");
+            if (descriptor.TryGetProperty("data", out var inline))
+            {
+                try
+                {
+                    var bytes = Convert.FromBase64String(inline.GetString()!);
+                    if (bytes.Length != size)
+                        throw new DockerConfigurationException("OCI Compose inline descriptor data has an invalid size.");
+                    VerifyDigest("inline descriptor", bytes, digest);
+                }
+                catch (FormatException)
+                {
+                    throw new DockerConfigurationException("OCI Compose inline descriptor data is malformed.");
+                }
+            }
         }
 
-        private static void VerifyLayer(ComposeOciArtifact artifact)
+        private static void VerifyAnnotations(JsonElement descriptor, string mediaType, string fileName, bool extends)
         {
-            try
-            {
-                using var input = new MemoryStream(artifact.Layer, writable: false);
-                using var tar = new TarReader(input, leaveOpen: false);
-                var entry = tar.GetNextEntry(copyData: true);
-                if (entry is null || entry.Name != "compose.json" || entry.EntryType != TarEntryType.RegularFile || entry.DataStream is null || tar.GetNextEntry() is not null)
-                    throw new DockerConfigurationException("OCI Compose artifact layer must contain exactly one compose.json file.");
-                using var content = new MemoryStream();
-                entry.DataStream.CopyTo(content);
-                if (!content.ToArray().AsSpan().SequenceEqual(artifact.Config))
-                    throw new DockerConfigurationException("OCI Compose artifact layer does not match its config payload.");
-            }
-            catch (InvalidDataException)
-            {
-                throw new DockerConfigurationException("OCI Compose artifact layer is malformed.");
-            }
+            var annotations = descriptor.GetProperty("annotations");
+            var key = mediaType == ComposeOciArtifactBuilder.EnvFileMediaType ? "com.docker.compose.envfile" : "com.docker.compose.file";
+            if (annotations.GetProperty(key).GetString() != fileName || annotations.TryGetProperty("com.docker.compose.extends", out _) != extends)
+                throw new DockerConfigurationException("OCI Compose file annotations do not match the source layer.");
         }
 
         private static void VerifyDigest(string name, byte[] value, string expected)

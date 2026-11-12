@@ -138,6 +138,9 @@ namespace Neotales.Oci.Distribution
         private readonly HttpClient http;
         private readonly bool ownsClient;
 
+        /// <summary>Gets the maximum bytes buffered for a manifest or blob response. Defaults to unlimited for compatibility; artifact loaders should set a finite limit.</summary>
+        public long MaxResponseBytes { get; init; } = long.MaxValue;
+
         /// <summary>Initializes a new instance of the <see cref="OciDistributionClient"/> class.</summary>
         /// <param name="registry">
         /// The registry base URI. It must be absolute, use HTTP or HTTPS, and carry no query
@@ -373,7 +376,7 @@ namespace Neotales.Oci.Distribution
                 throw Failure("OCI registry did not return manifest", response);
             }
 
-            var content = await response.Content.ReadAsByteArrayAsync(cancellationToken).ConfigureAwait(false);
+            var content = await this.ReadBoundedAsync(response.Content, cancellationToken).ConfigureAwait(false);
             var computedDigest = Digest(content);
 
             // The header is a claim by the registry about what it sent. Checking it is what
@@ -424,6 +427,8 @@ namespace Neotales.Oci.Distribution
             }
 
             var total = response.Content.Headers.ContentLength;
+            if (total > this.MaxResponseBytes)
+                throw new OciDistributionException("OCI response exceeds the configured byte limit.");
             progress?.Report(new OciTransferProgress(repository, digest, 0, total ?? 0, false));
 
             await using var input = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
@@ -440,6 +445,8 @@ namespace Neotales.Oci.Distribution
                     break;
                 }
 
+                if (transferred > this.MaxResponseBytes - read)
+                    throw new OciDistributionException("OCI response exceeds the configured byte limit.");
                 await output.WriteAsync(buffer.AsMemory(0, read), cancellationToken).ConfigureAwait(false);
                 transferred += read;
                 progress?.Report(new OciTransferProgress(repository, digest, transferred, total ?? 0, false));
@@ -570,7 +577,7 @@ namespace Neotales.Oci.Distribution
             // a request that carries content has already been consumed by the time the
             // registry answers 401, and a request cannot be sent twice.
             var retry = await CloneAsync(request, cancellationToken).ConfigureAwait(false);
-            var response = await this.http.SendAsync(request, cancellationToken).ConfigureAwait(false);
+            var response = await this.http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
 
             if (response.StatusCode != HttpStatusCode.Unauthorized
                 || !TryBearerChallenge(response, out var realm, out var service, out var scope))
@@ -585,7 +592,7 @@ namespace Neotales.Oci.Distribution
             {
                 var token = await this.GetBearerTokenAsync(realm, service, scope, cancellationToken).ConfigureAwait(false);
                 retry.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
-                return await this.http.SendAsync(retry, cancellationToken).ConfigureAwait(false);
+                return await this.http.SendAsync(retry, HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
             }
             catch
             {
@@ -669,6 +676,24 @@ namespace Neotales.Oci.Distribution
 
             var escapedRepository = string.Join('/', repository.Split('/').Select(Uri.EscapeDataString));
             return new Uri(this.Registry, $"v2/{escapedRepository}/{suffix}");
+        }
+
+        private async Task<byte[]> ReadBoundedAsync(HttpContent content, CancellationToken cancellationToken)
+        {
+            if (content.Headers.ContentLength > this.MaxResponseBytes)
+                throw new OciDistributionException("OCI response exceeds the configured byte limit.");
+            await using var input = await content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
+            using var output = new MemoryStream();
+            var buffer = new byte[81920];
+            while (true)
+            {
+                var read = await input.ReadAsync(buffer, cancellationToken).ConfigureAwait(false);
+                if (read == 0)
+                    return output.ToArray();
+                if (output.Length > this.MaxResponseBytes - read)
+                    throw new OciDistributionException("OCI response exceeds the configured byte limit.");
+                await output.WriteAsync(buffer.AsMemory(0, read), cancellationToken).ConfigureAwait(false);
+            }
         }
 
         private sealed class OciProgressContent : HttpContent

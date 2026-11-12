@@ -1069,7 +1069,6 @@ namespace Neotales.Docker.Compose
         IReadOnlyList<string> DependencyOrder,
         IReadOnlyList<ComposeDiagnostic> Diagnostics)
     {
-
         /// <summary>
         /// Gets the `models` definitions the document declared, kept as syntax nodes because a model is
         /// not a service.
@@ -1081,6 +1080,12 @@ namespace Neotales.Docker.Compose
 
         =
             new Dictionary<string, ComposeNode>(StringComparer.Ordinal);
+
+        /// <summary>Gets the resolved source model, retained for standards-compatible publication.</summary>
+        internal ComposeMappingNode? PublishSource
+        {
+            get; init;
+        }
 
         private static readonly HashSet<string> implementedTopLevelAttributes = new(StringComparer.Ordinal)
         {
@@ -1188,6 +1193,7 @@ namespace Neotales.Docker.Compose
             return new ComposeProject(name, Readonly(selected), Readonly(networks), Readonly(volumes), Readonly(configs), Readonly(secrets), DocumentExtensions(root), order, diagnostics)
             {
                 Models = ModelDefinitions(root, diagnostics, options.ValidationMode),
+                PublishSource = root,
             };
         }
 

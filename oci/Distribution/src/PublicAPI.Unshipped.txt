@@ -5,6 +5,8 @@ Neotales.Oci.Distribution.OciDistributionClient
 Neotales.Oci.Distribution.OciDistributionClient.Dispose() -> void
 Neotales.Oci.Distribution.OciDistributionClient.GetBlobAsync(string! repository, string! digest, System.IProgress<Neotales.Oci.Distribution.OciTransferProgress!>? progress = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<byte[]!>!
 Neotales.Oci.Distribution.OciDistributionClient.GetManifestAsync(string! repository, string! reference, System.Collections.Generic.IReadOnlyList<string!>? acceptedMediaTypes = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<(byte[]! content, string! mediaType, string! digest)>!
+Neotales.Oci.Distribution.OciDistributionClient.MaxResponseBytes.get -> long
+Neotales.Oci.Distribution.OciDistributionClient.MaxResponseBytes.init -> void
 Neotales.Oci.Distribution.OciDistributionClient.OciDistributionClient(System.Uri! registry, Neotales.Oci.Distribution.IOciRegistryCredentialProvider? credentials = null, System.Net.Http.HttpMessageHandler? handler = null) -> void
 Neotales.Oci.Distribution.OciDistributionClient.PutManifestAsync(string! repository, string! reference, System.ReadOnlyMemory<byte> manifest, string! mediaType, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 Neotales.Oci.Distribution.OciDistributionClient.Registry.get -> System.Uri!

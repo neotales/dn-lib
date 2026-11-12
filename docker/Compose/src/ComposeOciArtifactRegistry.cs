@@ -81,6 +81,8 @@ namespace Neotales.Docker.Compose
             var layerDigest = await client.UploadBlobAsync(repository, artifact.Layer, artifact.LayerDigest, progress, cancellationToken).ConfigureAwait(false);
             if (configDigest != artifact.ConfigDigest || layerDigest != artifact.LayerDigest)
                 throw new DockerConfigurationException("OCI registry returned an unexpected Compose artifact blob digest.");
+            foreach (var file in artifact.AdditionalLayers)
+                await client.UploadBlobAsync(repository, file.Content, file.Digest, progress, cancellationToken).ConfigureAwait(false);
             await client.PutManifestAsync(
                 repository,
                 reference,
@@ -122,20 +124,12 @@ namespace Neotales.Docker.Compose
             var (manifest, mediaType, manifestDigest) = await client.GetManifestAsync(repository, reference, [ComposeOciArtifactBuilder.ManifestMediaType], cancellationToken).ConfigureAwait(false);
             if (mediaType != ComposeOciArtifactBuilder.ManifestMediaType)
                 throw new DockerConfigurationException("OCI registry returned an unsupported Compose artifact manifest media type.");
-            var descriptors = ParseManifest(manifest);
-            var config = await client.GetBlobAsync(repository, descriptors.configDigest, progress, cancellationToken).ConfigureAwait(false);
-            var layer = await client.GetBlobAsync(repository, descriptors.layerDigest, progress, cancellationToken).ConfigureAwait(false);
-            var artifact = new ComposeOciArtifact(descriptors.artifactType, descriptors.configMediaType, descriptors.layerMediaType, config, layer, descriptors.configDigest, descriptors.layerDigest, manifest, manifestDigest);
-            ComposeOciArtifactVerifier.Verify(artifact);
-            return artifact;
+            if (reference.StartsWith("sha256:", StringComparison.Ordinal) && reference != manifestDigest)
+                throw new DockerConfigurationException("OCI Compose manifest does not match the requested digest.");
+            return await ReadArtifactAsync(client, repository, manifest, manifestDigest, progress, cancellationToken).ConfigureAwait(false);
         }
 
-        private static (
-            string artifactType,
-            string configMediaType,
-            string configDigest,
-            string layerMediaType,
-            string layerDigest) ParseManifest(byte[] manifest)
+        private static async Task<ComposeOciArtifact> ReadArtifactAsync(OciDistributionClient client, string repository, byte[] manifest, string manifestDigest, IProgress<OciTransferProgress>? progress, CancellationToken cancellationToken)
         {
             try
             {
@@ -143,15 +137,53 @@ namespace Neotales.Docker.Compose
                 var root = document.RootElement;
                 var config = root.GetProperty("config");
                 var layers = root.GetProperty("layers");
-                if (layers.GetArrayLength() != 1)
-                    throw new DockerConfigurationException("OCI Compose artifact manifest must contain one source layer.");
-                var layer = layers[0];
-                return (
-                    root.GetProperty("artifactType").GetString() ?? throw new DockerConfigurationException("OCI Compose artifact manifest has no artifact type."),
-                    config.GetProperty("mediaType").GetString() ?? throw new DockerConfigurationException("OCI Compose artifact manifest config has no media type."),
-                    config.GetProperty("digest").GetString() ?? throw new DockerConfigurationException("OCI Compose artifact manifest config has no digest."),
-                    layer.GetProperty("mediaType").GetString() ?? throw new DockerConfigurationException("OCI Compose artifact manifest layer has no media type."),
-                    layer.GetProperty("digest").GetString() ?? throw new DockerConfigurationException("OCI Compose artifact manifest layer has no digest."));
+                var configType = config.GetProperty("mediaType").GetString()!;
+                var configSize = config.GetProperty("size").GetInt64();
+                if (configType is not (ComposeOciArtifactBuilder.ConfigMediaType or ComposeOciArtifactBuilder.LegacyConfigMediaType) || configSize != 2)
+                    throw new DockerConfigurationException("OCI Compose artifact requires an empty JSON config descriptor.");
+                var identity = root.TryGetProperty("artifactType", out var type) ? type.GetString() : null;
+                if ((identity is not null && identity != ComposeOciArtifactBuilder.ArtifactMediaType)
+                    || (identity is null && configType != ComposeOciArtifactBuilder.LegacyConfigMediaType)
+                    || layers.GetArrayLength() is < 1 or > 64)
+                    throw new DockerConfigurationException("OCI reference is not a supported Docker Compose project artifact.");
+                var configDigest = config.GetProperty("digest").GetString()!;
+                var files = new List<ComposeOciLayer>();
+                long total = configSize;
+                foreach (var descriptor in layers.EnumerateArray())
+                {
+                    var layerType = descriptor.GetProperty("mediaType").GetString()!;
+                    if (layerType is not (ComposeOciArtifactBuilder.LayerMediaType or ComposeOciArtifactBuilder.EnvFileMediaType))
+                        throw new DockerConfigurationException("OCI Compose artifact contains an unsupported file layer.");
+                    var size = descriptor.GetProperty("size").GetInt64();
+                    if (size < 0 || size > 16 * 1024 * 1024 || total > (16 * 1024 * 1024) - size)
+                        throw new DockerConfigurationException("OCI Compose files exceed the artifact size limit.");
+                    total += size;
+                    var annotations = descriptor.GetProperty("annotations");
+                    var key = layerType == ComposeOciArtifactBuilder.EnvFileMediaType ? "com.docker.compose.envfile" : "com.docker.compose.file";
+                    var name = annotations.GetProperty(key).GetString()!;
+                    ComposeOciArtifactVerifier.ValidateFileName(name);
+                    files.Add(new(layerType, name, [], descriptor.GetProperty("digest").GetString()!, annotations.TryGetProperty("com.docker.compose.extends", out _)));
+                }
+
+                if (files[0].MediaType != ComposeOciArtifactBuilder.LayerMediaType || files[0].IsExtends)
+                    throw new DockerConfigurationException("OCI Compose artifact must begin with a main Compose file.");
+                var configBytes = await client.GetBlobAsync(repository, configDigest, progress, cancellationToken).ConfigureAwait(false);
+                for (var index = 0; index < files.Count; index++)
+                {
+                    files[index] = files[index] with
+                    {
+                        Content = await client.GetBlobAsync(repository, files[index].Digest, progress, cancellationToken).ConfigureAwait(false),
+                    };
+                }
+
+                var first = files[0];
+                var artifact = new ComposeOciArtifact(ComposeOciArtifactBuilder.ArtifactMediaType, configType, first.MediaType, configBytes, first.Content, configDigest, first.Digest, manifest, manifestDigest)
+                {
+                    FileName = first.FileName,
+                    AdditionalLayers = files.Skip(1).ToArray(),
+                };
+                ComposeOciArtifactVerifier.Verify(artifact);
+                return artifact;
             }
             catch (JsonException)
             {

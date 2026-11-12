@@ -169,9 +169,62 @@ resolved project can be published as an OCI artifact: the digests are computed
 once, the manifest names them, and every digest is re-verified after a registry
 round trip.
 
+### Remote includes and publish compatibility
+
+`ComposeResolver.ResolveAsync(documents, options, cancellationToken)` fetches
+`oci://registry/repository:tag` (or `@sha256:digest`) includes through
+`Neotales.Oci.Distribution`. An omitted tag means `latest`. Git includes use the
+installed `git` binary, for example `https://example.invalid/project.git#ref:subdir`.
+The synchronous `Resolve` entry point supports the same sources.
+
+`ComposeResolveOptions.RemoteIncludes` supplies a resolver-owned registry client
+factory, registry/repository/digest policy, an optional git repository allow-list,
+and a cache directory. Defaults allow tags and supported git transports; restrict
+these policies when resolving untrusted documents. Default registry clients use
+HTTPS and a 16 MiB response limit. Remote local-file references cannot escape
+their fetched directory or traverse symlinks; include depth is limited to 32.
+Git runs without interactive prompts or hooks, with a two-minute deadline per
+command; cancellation terminates the process tree. Git output is withheld from
+errors because it may contain credentials.
+
+Fetched sources persist under the OS user cache in `neotales/compose/includes`
+(or the supplied directory). Keep them while builds or containers reference
+their files. Successful fetches are not rolled back by later resolution errors;
+callers own cache cleanup after those consumers have finished.
+
+Publishing now uses Docker Compose's layout rather than the former Neotales
+config/source-tar format:
+
+- OCI manifest: `application/vnd.oci.image.manifest.v1+json`.
+- Artifact type: `application/vnd.docker.compose.project`.
+- Config: `{}` with `application/vnd.oci.empty.v1+json` (inline descriptor data).
+- Source layer: raw Compose YAML, `application/vnd.docker.compose.file+yaml`,
+  annotated `com.docker.compose.file=compose.yaml`; there is no tar archive.
+
+The writer emits retained resolved source as typed JSON (valid YAML 1.2), not the
+executor's diagnostic config representation. Projects modified after resolution
+must be resolved again before publishing. Literal dollars are escaped so a
+consumer does not interpolate the already resolved values again. The conservative publish safety profile
+still refuses host binds, builds, secrets, sensitive environment/labels, socket
+exposure, and unresolved env/label files.
+
+The reader also accepts Docker's OCI 1.0 config identity
+`application/vnd.docker.compose.config.empty.v1+json`, ordered override files,
+`com.docker.compose.extends` auxiliary files, and
+`application/vnd.docker.compose.envfile` layers. `Verify` now returns the primary
+Compose **layer** bytes, not the empty config bytes. The old Neotales wire format
+is no longer accepted; regenerate those artifacts from source. `Resolve` on the
+verifier materializes auxiliary files into the retained cache too.
+
+Wire-format sources: [Docker's OCI guide](https://docs.docker.com/compose/how-tos/oci-artifact/),
+[Compose include specification](https://github.com/compose-spec/compose-spec/blob/main/14-include.md),
+and Docker Compose's [publisher](https://github.com/docker/compose/blob/main/internal/oci/push.go)
+and [reader](https://github.com/docker/compose/blob/main/pkg/remote/oci.go).
+
 ## What this package is not
 
-- not the `docker compose` CLI. Nothing here starts a process or reads the CLI's
+- not the `docker compose` CLI. Git remote includes invoke `git`, not Compose;
+  the library does not read the CLI's
   own state, and a document with a `${VAR:-cmd}` substitution is only substituted
   when you enable it
 - not a YAML library. The document grammar is the Compose specification's: the
@@ -180,9 +233,6 @@ round trip.
 - not a Swarm scheduler. It speaks the Swarm endpoints, and a local run is bounded
   by the Engine's own limits rather than by a scheduler, so `deploy.placement` and
   `deploy.update_config` are carried as syntax and not acted on
-- not a remote `include` reader. An include is read from the local file system; a
-  reference that is not a resolvable path is a diagnostic naming it, and no URL is
-  fetched
 
 ## Compatibility
 

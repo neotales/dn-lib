@@ -37,7 +37,7 @@ namespace Neotales.Docker.Compose.Tests
             Assert.Equal(first.ConfigDigest, "sha256:" + Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(first.Config)).ToLowerInvariant());
             Assert.Equal(first.LayerDigest, "sha256:" + Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(first.Layer)).ToLowerInvariant());
             Assert.Equal(first.ManifestDigest, "sha256:" + Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(first.Manifest)).ToLowerInvariant());
-            Assert.Equal(first.Config, ComposeOciArtifactVerifier.Verify(first));
+            Assert.Equal(first.Layer, ComposeOciArtifactVerifier.Verify(first));
         }
 
         [Fact]

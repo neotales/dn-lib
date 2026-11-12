@@ -1,4 +1,9 @@
 #nullable enable
+const Neotales.Docker.Compose.ComposeOciArtifactBuilder.ArtifactMediaType = "application/vnd.docker.compose.project" -> string!
+const Neotales.Docker.Compose.ComposeOciArtifactBuilder.ConfigMediaType = "application/vnd.oci.empty.v1+json" -> string!
+const Neotales.Docker.Compose.ComposeOciArtifactBuilder.EnvFileMediaType = "application/vnd.docker.compose.envfile" -> string!
+const Neotales.Docker.Compose.ComposeOciArtifactBuilder.LayerMediaType = "application/vnd.docker.compose.file+yaml" -> string!
+const Neotales.Docker.Compose.ComposeOciArtifactBuilder.LegacyConfigMediaType = "application/vnd.docker.compose.config.empty.v1+json" -> string!
 Neotales.Docker.Compose.ComposeDeployResources
 Neotales.Docker.Compose.ComposeDeployResources.<Clone>$() -> Neotales.Docker.Compose.ComposeDeployResources!
 Neotales.Docker.Compose.ComposeDeployResources.ComposeDeployResources(decimal? CpuLimit, long? MemoryLimit, long? PidsLimit, decimal? CpuReservation, long? MemoryReservation, System.Collections.Generic.IReadOnlyList<Neotales.Docker.Compose.ComposeGpuRequest!>! Devices) -> void
@@ -24,6 +29,39 @@ Neotales.Docker.Compose.ComposeExecutionOptions.MaterialDirectory.get -> string?
 Neotales.Docker.Compose.ComposeExecutionOptions.MaterialDirectory.init -> void
 Neotales.Docker.Compose.ComposeExecutionOptions.MaterializationPolicy.get -> Neotales.Docker.Compose.ComposeMaterializationPolicy?
 Neotales.Docker.Compose.ComposeExecutionOptions.MaterializationPolicy.init -> void
+Neotales.Docker.Compose.ComposeOciArtifact.AdditionalLayers.get -> System.Collections.Generic.IReadOnlyList<Neotales.Docker.Compose.ComposeOciLayer!>!
+Neotales.Docker.Compose.ComposeOciArtifact.AdditionalLayers.init -> void
+Neotales.Docker.Compose.ComposeOciArtifact.FileName.get -> string!
+Neotales.Docker.Compose.ComposeOciArtifact.FileName.init -> void
+Neotales.Docker.Compose.ComposeOciLayer
+Neotales.Docker.Compose.ComposeOciLayer.<Clone>$() -> Neotales.Docker.Compose.ComposeOciLayer!
+Neotales.Docker.Compose.ComposeOciLayer.ComposeOciLayer(string! MediaType, string! FileName, byte[]! Content, string! Digest, bool IsExtends = false) -> void
+Neotales.Docker.Compose.ComposeOciLayer.Content.get -> byte[]!
+Neotales.Docker.Compose.ComposeOciLayer.Content.init -> void
+Neotales.Docker.Compose.ComposeOciLayer.Deconstruct(out string! MediaType, out string! FileName, out byte[]! Content, out string! Digest, out bool IsExtends) -> void
+Neotales.Docker.Compose.ComposeOciLayer.Digest.get -> string!
+Neotales.Docker.Compose.ComposeOciLayer.Digest.init -> void
+Neotales.Docker.Compose.ComposeOciLayer.Equals(Neotales.Docker.Compose.ComposeOciLayer? other) -> bool
+Neotales.Docker.Compose.ComposeOciLayer.FileName.get -> string!
+Neotales.Docker.Compose.ComposeOciLayer.FileName.init -> void
+Neotales.Docker.Compose.ComposeOciLayer.IsExtends.get -> bool
+Neotales.Docker.Compose.ComposeOciLayer.IsExtends.init -> void
+Neotales.Docker.Compose.ComposeOciLayer.MediaType.get -> string!
+Neotales.Docker.Compose.ComposeOciLayer.MediaType.init -> void
+Neotales.Docker.Compose.ComposeRemoteIncludeOptions
+Neotales.Docker.Compose.ComposeRemoteIncludeOptions.<Clone>$() -> Neotales.Docker.Compose.ComposeRemoteIncludeOptions!
+Neotales.Docker.Compose.ComposeRemoteIncludeOptions.AllowedGitRepositories.get -> System.Collections.Generic.IReadOnlySet<string!>?
+Neotales.Docker.Compose.ComposeRemoteIncludeOptions.AllowedGitRepositories.init -> void
+Neotales.Docker.Compose.ComposeRemoteIncludeOptions.CacheDirectory.get -> string?
+Neotales.Docker.Compose.ComposeRemoteIncludeOptions.CacheDirectory.init -> void
+Neotales.Docker.Compose.ComposeRemoteIncludeOptions.ComposeRemoteIncludeOptions() -> void
+Neotales.Docker.Compose.ComposeRemoteIncludeOptions.Equals(Neotales.Docker.Compose.ComposeRemoteIncludeOptions? other) -> bool
+Neotales.Docker.Compose.ComposeRemoteIncludeOptions.OciPolicy.get -> Neotales.Docker.Compose.ComposeOciArtifactPolicy!
+Neotales.Docker.Compose.ComposeRemoteIncludeOptions.OciPolicy.init -> void
+Neotales.Docker.Compose.ComposeRemoteIncludeOptions.RegistryClientFactory.get -> System.Func<Neotales.Docker.Compose.ComposeOciArtifactReference!, Neotales.Oci.Distribution.OciDistributionClient!>?
+Neotales.Docker.Compose.ComposeRemoteIncludeOptions.RegistryClientFactory.init -> void
+Neotales.Docker.Compose.ComposeResolveOptions.RemoteIncludes.get -> Neotales.Docker.Compose.ComposeRemoteIncludeOptions!
+Neotales.Docker.Compose.ComposeResolveOptions.RemoteIncludes.init -> void
 Neotales.Docker.Compose.ComposeService.UseApiSocket.get -> bool
 Neotales.Docker.Compose.ComposeService.UseApiSocket.init -> void
 Neotales.Docker.Compose.ComposeServiceNetwork.MacAddress.get -> string?
@@ -33,6 +71,12 @@ Neotales.Docker.Compose.ComposeServiceNetwork.Priority.init -> void
 override Neotales.Docker.Compose.ComposeDeployResources.Equals(object? obj) -> bool
 override Neotales.Docker.Compose.ComposeDeployResources.GetHashCode() -> int
 override Neotales.Docker.Compose.ComposeDeployResources.ToString() -> string!
+override Neotales.Docker.Compose.ComposeOciLayer.Equals(object? obj) -> bool
+override Neotales.Docker.Compose.ComposeOciLayer.GetHashCode() -> int
+override Neotales.Docker.Compose.ComposeOciLayer.ToString() -> string!
+override Neotales.Docker.Compose.ComposeRemoteIncludeOptions.Equals(object? obj) -> bool
+override Neotales.Docker.Compose.ComposeRemoteIncludeOptions.GetHashCode() -> int
+override Neotales.Docker.Compose.ComposeRemoteIncludeOptions.ToString() -> string!
 static Neotales.Docker.Compose.ComposeDeployResources.operator !=(Neotales.Docker.Compose.ComposeDeployResources? left, Neotales.Docker.Compose.ComposeDeployResources? right) -> bool
 static Neotales.Docker.Compose.ComposeDeployResources.operator ==(Neotales.Docker.Compose.ComposeDeployResources? left, Neotales.Docker.Compose.ComposeDeployResources? right) -> bool
 Neotales.Docker.Compose.DockerComposeBuildKitBuilder.DockerComposeBuildKitBuilder(Neotales.Docker.DockerClient! client) -> void
@@ -56,9 +100,6 @@ Neotales.Docker.Compose.ComposeBuildSettings.Sbom.init -> void
 abstract Neotales.Docker.Compose.ComposeNode.<Clone>$() -> Neotales.Docker.Compose.ComposeNode!
 const Neotales.Docker.Compose.ComposeBridgeDocument.CurrentApiVersion = "neotales.compose/v1" -> string!
 const Neotales.Docker.Compose.ComposeBridgeDocument.CurrentKind = "ComposeBridge" -> string!
-const Neotales.Docker.Compose.ComposeOciArtifactBuilder.ArtifactMediaType = "application/vnd.neotales.compose.application.v1" -> string!
-const Neotales.Docker.Compose.ComposeOciArtifactBuilder.ConfigMediaType = "application/vnd.neotales.compose.config.v1+json" -> string!
-const Neotales.Docker.Compose.ComposeOciArtifactBuilder.LayerMediaType = "application/vnd.neotales.compose.source.v1+tar" -> string!
 const Neotales.Docker.Compose.ComposeOciArtifactBuilder.ManifestMediaType = "application/vnd.oci.image.manifest.v1+json" -> string!
 Neotales.Docker.Compose.ComposeAliasNode
 Neotales.Docker.Compose.ComposeAliasNode.Alias.get -> string!
@@ -783,6 +824,8 @@ Neotales.Docker.Compose.ComposeNode.Span.get -> Neotales.Docker.Compose.ComposeS
 Neotales.Docker.Compose.ComposeNode.Span.init -> void
 Neotales.Docker.Compose.ComposeOciArtifact
 Neotales.Docker.Compose.ComposeOciArtifact.<Clone>$() -> Neotales.Docker.Compose.ComposeOciArtifact!
+Neotales.Docker.Compose.ComposeOciArtifact.Deconstruct(out string! ArtifactType, out string! ConfigMediaType, out string! LayerMediaType, out byte[]! Config, out byte[]! Layer, out string! ConfigDigest, out string! LayerDigest, out byte[]! Manifest, out string! ManifestDigest) -> void
+Neotales.Docker.Compose.ComposeOciArtifact.Equals(Neotales.Docker.Compose.ComposeOciArtifact? other) -> bool
 Neotales.Docker.Compose.ComposeOciArtifact.ArtifactType.get -> string!
 Neotales.Docker.Compose.ComposeOciArtifact.ArtifactType.init -> void
 Neotales.Docker.Compose.ComposeOciArtifact.ComposeOciArtifact(string! ArtifactType, string! ConfigMediaType, string! LayerMediaType, byte[]! Config, byte[]! Layer, string! ConfigDigest, string! LayerDigest, byte[]! Manifest, string! ManifestDigest) -> void
@@ -792,8 +835,6 @@ Neotales.Docker.Compose.ComposeOciArtifact.ConfigDigest.get -> string!
 Neotales.Docker.Compose.ComposeOciArtifact.ConfigDigest.init -> void
 Neotales.Docker.Compose.ComposeOciArtifact.ConfigMediaType.get -> string!
 Neotales.Docker.Compose.ComposeOciArtifact.ConfigMediaType.init -> void
-Neotales.Docker.Compose.ComposeOciArtifact.Deconstruct(out string! ArtifactType, out string! ConfigMediaType, out string! LayerMediaType, out byte[]! Config, out byte[]! Layer, out string! ConfigDigest, out string! LayerDigest, out byte[]! Manifest, out string! ManifestDigest) -> void
-Neotales.Docker.Compose.ComposeOciArtifact.Equals(Neotales.Docker.Compose.ComposeOciArtifact? other) -> bool
 Neotales.Docker.Compose.ComposeOciArtifact.Layer.get -> byte[]!
 Neotales.Docker.Compose.ComposeOciArtifact.Layer.init -> void
 Neotales.Docker.Compose.ComposeOciArtifact.LayerDigest.get -> string!
@@ -1011,12 +1052,12 @@ Neotales.Docker.Compose.ComposeResolvedDocument.Root.get -> Neotales.Docker.Comp
 Neotales.Docker.Compose.ComposeResolvedDocument.Root.init -> void
 Neotales.Docker.Compose.ComposeResolveOptions
 Neotales.Docker.Compose.ComposeResolveOptions.<Clone>$() -> Neotales.Docker.Compose.ComposeResolveOptions!
+Neotales.Docker.Compose.ComposeResolveOptions.Equals(Neotales.Docker.Compose.ComposeResolveOptions? other) -> bool
 Neotales.Docker.Compose.ComposeResolveOptions.ComposeResolveOptions() -> void
 Neotales.Docker.Compose.ComposeResolveOptions.EnableSwarmDeploy.get -> bool
 Neotales.Docker.Compose.ComposeResolveOptions.EnableSwarmDeploy.init -> void
 Neotales.Docker.Compose.ComposeResolveOptions.Environment.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string?>!
 Neotales.Docker.Compose.ComposeResolveOptions.Environment.init -> void
-Neotales.Docker.Compose.ComposeResolveOptions.Equals(Neotales.Docker.Compose.ComposeResolveOptions? other) -> bool
 Neotales.Docker.Compose.ComposeResolveOptions.ParseMode.get -> Neotales.Docker.Compose.ComposeParseMode
 Neotales.Docker.Compose.ComposeResolveOptions.ParseMode.init -> void
 Neotales.Docker.Compose.ComposeResolveOptions.Profiles.get -> System.Collections.Generic.IReadOnlySet<string!>!
@@ -1937,10 +1978,13 @@ override Neotales.Docker.Compose.ComposeMount.ToString() -> string!
 override Neotales.Docker.Compose.ComposeNode.Equals(object? obj) -> bool
 override Neotales.Docker.Compose.ComposeNode.GetHashCode() -> int
 override Neotales.Docker.Compose.ComposeNode.ToString() -> string!
+override Neotales.Docker.Compose.ComposeOciArtifactPolicy.Equals(object? obj) -> bool
 override Neotales.Docker.Compose.ComposeOciArtifact.Equals(object? obj) -> bool
 override Neotales.Docker.Compose.ComposeOciArtifact.GetHashCode() -> int
 override Neotales.Docker.Compose.ComposeOciArtifact.ToString() -> string!
-override Neotales.Docker.Compose.ComposeOciArtifactPolicy.Equals(object? obj) -> bool
+override Neotales.Docker.Compose.ComposeResolveOptions.Equals(object? obj) -> bool
+override Neotales.Docker.Compose.ComposeResolveOptions.GetHashCode() -> int
+override Neotales.Docker.Compose.ComposeResolveOptions.ToString() -> string!
 override Neotales.Docker.Compose.ComposeOciArtifactPolicy.GetHashCode() -> int
 override Neotales.Docker.Compose.ComposeOciArtifactPolicy.ToString() -> string!
 override Neotales.Docker.Compose.ComposeOciArtifactReference.Equals(object? obj) -> bool
@@ -1979,9 +2023,6 @@ override Neotales.Docker.Compose.ComposeProjectSummary.ToString() -> string!
 override Neotales.Docker.Compose.ComposeResolvedDocument.Equals(object? obj) -> bool
 override Neotales.Docker.Compose.ComposeResolvedDocument.GetHashCode() -> int
 override Neotales.Docker.Compose.ComposeResolvedDocument.ToString() -> string!
-override Neotales.Docker.Compose.ComposeResolveOptions.Equals(object? obj) -> bool
-override Neotales.Docker.Compose.ComposeResolveOptions.GetHashCode() -> int
-override Neotales.Docker.Compose.ComposeResolveOptions.ToString() -> string!
 override Neotales.Docker.Compose.ComposeResource.Equals(object? obj) -> bool
 override Neotales.Docker.Compose.ComposeResource.GetHashCode() -> int
 override Neotales.Docker.Compose.ComposeResource.ToString() -> string!
@@ -2188,10 +2229,12 @@ static Neotales.Docker.Compose.ComposeMount.operator !=(Neotales.Docker.Compose.
 static Neotales.Docker.Compose.ComposeMount.operator ==(Neotales.Docker.Compose.ComposeMount? left, Neotales.Docker.Compose.ComposeMount? right) -> bool
 static Neotales.Docker.Compose.ComposeNode.operator !=(Neotales.Docker.Compose.ComposeNode? left, Neotales.Docker.Compose.ComposeNode? right) -> bool
 static Neotales.Docker.Compose.ComposeNode.operator ==(Neotales.Docker.Compose.ComposeNode? left, Neotales.Docker.Compose.ComposeNode? right) -> bool
-static Neotales.Docker.Compose.ComposeOciArtifact.operator !=(Neotales.Docker.Compose.ComposeOciArtifact? left, Neotales.Docker.Compose.ComposeOciArtifact? right) -> bool
-static Neotales.Docker.Compose.ComposeOciArtifact.operator ==(Neotales.Docker.Compose.ComposeOciArtifact? left, Neotales.Docker.Compose.ComposeOciArtifact? right) -> bool
 static Neotales.Docker.Compose.ComposeOciArtifactBuilder.Create(Neotales.Docker.Compose.ComposeProject! project) -> Neotales.Docker.Compose.ComposeOciArtifact!
 static Neotales.Docker.Compose.ComposeOciArtifactPolicy.operator !=(Neotales.Docker.Compose.ComposeOciArtifactPolicy? left, Neotales.Docker.Compose.ComposeOciArtifactPolicy? right) -> bool
+static Neotales.Docker.Compose.ComposeOciArtifact.operator !=(Neotales.Docker.Compose.ComposeOciArtifact? left, Neotales.Docker.Compose.ComposeOciArtifact? right) -> bool
+static Neotales.Docker.Compose.ComposeOciArtifact.operator ==(Neotales.Docker.Compose.ComposeOciArtifact? left, Neotales.Docker.Compose.ComposeOciArtifact? right) -> bool
+static Neotales.Docker.Compose.ComposeResolveOptions.operator !=(Neotales.Docker.Compose.ComposeResolveOptions? left, Neotales.Docker.Compose.ComposeResolveOptions? right) -> bool
+static Neotales.Docker.Compose.ComposeResolveOptions.operator ==(Neotales.Docker.Compose.ComposeResolveOptions? left, Neotales.Docker.Compose.ComposeResolveOptions? right) -> bool
 static Neotales.Docker.Compose.ComposeOciArtifactPolicy.operator ==(Neotales.Docker.Compose.ComposeOciArtifactPolicy? left, Neotales.Docker.Compose.ComposeOciArtifactPolicy? right) -> bool
 static Neotales.Docker.Compose.ComposeOciArtifactReference.operator !=(Neotales.Docker.Compose.ComposeOciArtifactReference? left, Neotales.Docker.Compose.ComposeOciArtifactReference? right) -> bool
 static Neotales.Docker.Compose.ComposeOciArtifactReference.operator ==(Neotales.Docker.Compose.ComposeOciArtifactReference? left, Neotales.Docker.Compose.ComposeOciArtifactReference? right) -> bool
@@ -2201,6 +2244,8 @@ static Neotales.Docker.Compose.ComposeOciArtifactRegistry.PullAsync(Neotales.Oci
 static Neotales.Docker.Compose.ComposeOciArtifactRegistry.PullAsync(Neotales.Oci.Distribution.OciDistributionClient! client, string! repository, string! reference, System.Threading.CancellationToken cancellationToken, System.IProgress<Neotales.Oci.Distribution.OciTransferProgress!>? progress) -> System.Threading.Tasks.Task<Neotales.Docker.Compose.ComposeOciArtifact!>!
 static Neotales.Docker.Compose.ComposeOciArtifactVerifier.Resolve(Neotales.Docker.Compose.ComposeOciArtifact! artifact, System.Collections.Generic.IReadOnlyList<Neotales.Docker.Compose.ComposeDocument!>? localOverrides = null, Neotales.Docker.Compose.ComposeResolveOptions? options = null) -> Neotales.Docker.Compose.ComposeProject!
 static Neotales.Docker.Compose.ComposeOciArtifactVerifier.Verify(Neotales.Docker.Compose.ComposeOciArtifact! artifact) -> byte[]!
+static Neotales.Docker.Compose.ComposeOciLayer.operator !=(Neotales.Docker.Compose.ComposeOciLayer? left, Neotales.Docker.Compose.ComposeOciLayer? right) -> bool
+static Neotales.Docker.Compose.ComposeOciLayer.operator ==(Neotales.Docker.Compose.ComposeOciLayer? left, Neotales.Docker.Compose.ComposeOciLayer? right) -> bool
 static Neotales.Docker.Compose.ComposePlan.operator !=(Neotales.Docker.Compose.ComposePlan? left, Neotales.Docker.Compose.ComposePlan? right) -> bool
 static Neotales.Docker.Compose.ComposePlan.operator ==(Neotales.Docker.Compose.ComposePlan? left, Neotales.Docker.Compose.ComposePlan? right) -> bool
 static Neotales.Docker.Compose.ComposePlanner.Create(Neotales.Docker.Compose.ComposeProject! project, Neotales.Docker.Compose.ComposePlanOptions? options = null) -> Neotales.Docker.Compose.ComposePlan!
@@ -2223,11 +2268,12 @@ static Neotales.Docker.Compose.ComposeProject.operator ==(Neotales.Docker.Compos
 static Neotales.Docker.Compose.ComposeProject.Resolve(Neotales.Docker.Compose.ComposeResolvedDocument! document, Neotales.Docker.Compose.ComposeResolveOptions? options = null) -> Neotales.Docker.Compose.ComposeProject!
 static Neotales.Docker.Compose.ComposeProjectSummary.operator !=(Neotales.Docker.Compose.ComposeProjectSummary? left, Neotales.Docker.Compose.ComposeProjectSummary? right) -> bool
 static Neotales.Docker.Compose.ComposeProjectSummary.operator ==(Neotales.Docker.Compose.ComposeProjectSummary? left, Neotales.Docker.Compose.ComposeProjectSummary? right) -> bool
+static Neotales.Docker.Compose.ComposeRemoteIncludeOptions.operator !=(Neotales.Docker.Compose.ComposeRemoteIncludeOptions? left, Neotales.Docker.Compose.ComposeRemoteIncludeOptions? right) -> bool
+static Neotales.Docker.Compose.ComposeRemoteIncludeOptions.operator ==(Neotales.Docker.Compose.ComposeRemoteIncludeOptions? left, Neotales.Docker.Compose.ComposeRemoteIncludeOptions? right) -> bool
 static Neotales.Docker.Compose.ComposeResolvedDocument.operator !=(Neotales.Docker.Compose.ComposeResolvedDocument? left, Neotales.Docker.Compose.ComposeResolvedDocument? right) -> bool
 static Neotales.Docker.Compose.ComposeResolvedDocument.operator ==(Neotales.Docker.Compose.ComposeResolvedDocument? left, Neotales.Docker.Compose.ComposeResolvedDocument? right) -> bool
-static Neotales.Docker.Compose.ComposeResolveOptions.operator !=(Neotales.Docker.Compose.ComposeResolveOptions? left, Neotales.Docker.Compose.ComposeResolveOptions? right) -> bool
-static Neotales.Docker.Compose.ComposeResolveOptions.operator ==(Neotales.Docker.Compose.ComposeResolveOptions? left, Neotales.Docker.Compose.ComposeResolveOptions? right) -> bool
 static Neotales.Docker.Compose.ComposeResolver.Resolve(System.Collections.Generic.IEnumerable<Neotales.Docker.Compose.ComposeDocument!>! documents, Neotales.Docker.Compose.ComposeResolveOptions? options = null) -> Neotales.Docker.Compose.ComposeResolvedDocument!
+static Neotales.Docker.Compose.ComposeResolver.ResolveAsync(System.Collections.Generic.IEnumerable<Neotales.Docker.Compose.ComposeDocument!>! documents, Neotales.Docker.Compose.ComposeResolveOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Neotales.Docker.Compose.ComposeResolvedDocument!>!
 static Neotales.Docker.Compose.ComposeResource.operator !=(Neotales.Docker.Compose.ComposeResource? left, Neotales.Docker.Compose.ComposeResource? right) -> bool
 static Neotales.Docker.Compose.ComposeResource.operator ==(Neotales.Docker.Compose.ComposeResource? left, Neotales.Docker.Compose.ComposeResource? right) -> bool
 static Neotales.Docker.Compose.ComposeResourceLimits.operator !=(Neotales.Docker.Compose.ComposeResourceLimits? left, Neotales.Docker.Compose.ComposeResourceLimits? right) -> bool

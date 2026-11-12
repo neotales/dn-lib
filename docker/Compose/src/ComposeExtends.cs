@@ -45,6 +45,8 @@ namespace Neotales.Docker.Compose
                     else
                     {
                         var parentFile = source is null ? file : Path.GetFullPath(source, Path.GetDirectoryName(file)!);
+                        if (options.RemoteBoundary is not null)
+                            ComposeRemoteIncludes.RequireContained(parentFile, options.RemoteBoundary);
                         if (source?.Contains("://", StringComparison.Ordinal) == true)
                         {
                             Error("CP3113", "Remote extends files are not supported.", extends.Span, name);

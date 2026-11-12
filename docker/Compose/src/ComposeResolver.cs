@@ -8,6 +8,8 @@ namespace Neotales.Docker.Compose
     /// </summary>
     public sealed record ComposeResolveOptions
     {
+        /// <summary>Gets remote include transport authority and retained cache storage.</summary>
+        public ComposeRemoteIncludeOptions RemoteIncludes { get; init; } = new();
 
         /// <summary>
         /// Gets the values `${NAME}` and `${NAME:-default}` resolve against. An unset name stays in the
@@ -47,6 +49,12 @@ namespace Neotales.Docker.Compose
         {
             get; init;
         }
+
+        /// <summary>Gets the fetched resource boundary while resolving remote source files.</summary>
+        internal string? RemoteBoundary
+        {
+            get; init;
+        }
     }
 
     /// <summary>
@@ -80,6 +88,14 @@ namespace Neotales.Docker.Compose
         /// The requested value.
         /// </returns>
         public static ComposeResolvedDocument Resolve(IEnumerable<ComposeDocument> documents, ComposeResolveOptions? options = null)
+            => ResolveAsync(documents, options).GetAwaiter().GetResult();
+
+        /// <summary>Resolves local, OCI Distribution, and git includes before typed project resolution. Git uses the binary on PATH; fetched files remain in the include cache.</summary>
+        /// <param name="documents">Source documents in override order.</param>
+        /// <param name="options">Environment, selection, and remote transport authority.</param>
+        /// <param name="cancellationToken">Cancels transfers and terminates an in-flight git process.</param>
+        /// <returns>The merged source model and diagnostics. Includes deeper than 32 levels are refused.</returns>
+        public static async Task<ComposeResolvedDocument> ResolveAsync(IEnumerable<ComposeDocument> documents, ComposeResolveOptions? options = null, CancellationToken cancellationToken = default)
         {
             ArgumentNullException.ThrowIfNull(documents);
             options ??= new ComposeResolveOptions();
@@ -94,20 +110,22 @@ namespace Neotales.Docker.Compose
             }
 
             root ??= new ComposeMappingNode([], null, new("compose.yaml", 1, 1, 1, 1));
-            root = ExpandIncludes(root, options.Environment, diagnostics, []);
-            root = ComposeTopLevelKeys.Apply(root, options.ParseMode);
             root = (ComposeMappingNode)Interpolate(root, options.Environment, diagnostics, "$");
+            root = await ExpandIncludesAsync(root, options, diagnostics, [], new ComposeRemoteIncludes(options.RemoteIncludes), cancellationToken).ConfigureAwait(false);
+            root = ComposeTopLevelKeys.Apply(root, options.ParseMode);
             return new ComposeResolvedDocument(ExpandExtends(root, options, diagnostics), diagnostics);
         }
 
         [GeneratedRegex(@"\$\$|\$\{(?<name>[A-Za-z_][A-Za-z0-9_]*)(?:(?<op>:-|:\?|:\+|-|\?|\+)(?<value>[^}]*))?\}")]
         private static partial Regex Variable();
 
-        private static ComposeMappingNode ExpandIncludes(
+        private static async Task<ComposeMappingNode> ExpandIncludesAsync(
             ComposeMappingNode root,
-            IReadOnlyDictionary<string, string?> environment,
+            ComposeResolveOptions options,
             List<ComposeDiagnostic> diagnostics,
-            HashSet<string> ancestors)
+            HashSet<string> ancestors,
+            ComposeRemoteIncludes loader,
+            CancellationToken cancellationToken)
         {
             var include = root.Entries
                 .LastOrDefault(entry => entry.Key.Value == "include");
@@ -119,7 +137,7 @@ namespace Neotales.Docker.Compose
                 Path.IsPathRooted(sourcePath)
                     ? sourcePath
                     : Path.Combine(Directory.GetCurrentDirectory(), sourcePath));
-            if (!ancestors.Add(absolute))
+            if (ancestors.Count >= 32 || !ancestors.Add(absolute))
             {
                 diagnostics.Add(new(
                     "CP3069",
@@ -145,14 +163,46 @@ namespace Neotales.Docker.Compose
 
             foreach (var item in list.Items)
             {
+                cancellationToken.ThrowIfCancellationRequested();
                 var relative = IncludePath(item, diagnostics);
                 if (relative is null)
                     continue;
+                if (relative.StartsWith("oci://", StringComparison.Ordinal) || ComposeRemoteIncludes.IsGit(relative))
+                {
+                    var loaded = await loader.LoadAsync(relative, cancellationToken).ConfigureAwait(false);
+                    foreach (var file in loaded.files)
+                    {
+                        var nested = ComposeDocument.Parse(await File.ReadAllTextAsync(file, cancellationToken).ConfigureAwait(false), file);
+                        diagnostics.AddRange(nested.Diagnostics);
+                        if (nested.Root is not ComposeMappingNode mapping)
+                            continue;
+                        var scoped = options with
+                        {
+                            RemoteBoundary = loaded.boundary,
+                        };
+                        mapping = (ComposeMappingNode)Interpolate(mapping, options.Environment, diagnostics, "$");
+                        mapping = RebaseRemoteFiles(mapping, Path.GetDirectoryName(file)!, loaded.boundary);
+                        var expanded = await ExpandIncludesAsync(mapping, scoped, diagnostics, ancestors, loader, cancellationToken).ConfigureAwait(false);
+                        expanded = ExpandExtends(expanded, scoped, diagnostics);
+                        expanded = RebaseRemoteFiles(expanded, Path.GetDirectoryName(file)!, loaded.boundary);
+                        expanded = expanded with
+                        {
+                            Entries = expanded.Entries.Where(entry => entry.Key.Value is not ("name" or "version")).ToArray(),
+                        };
+                        merged = Merge(merged, expanded) with
+                        {
+                            Span = root.Span,
+                        };
+                    }
+
+                    continue;
+                }
+
                 if (relative.Contains("://", StringComparison.Ordinal))
                 {
                     diagnostics.Add(new(
                         "CP3071",
-                        "Remote include is not supported.",
+                        "This include URL is not an OCI or supported git reference.",
                         ComposeDiagnosticSeverity.Error,
                         item.Span,
                         "$.include"));
@@ -164,6 +214,8 @@ namespace Neotales.Docker.Compose
                     Path.IsPathRooted(relative)
                         ? relative
                         : Path.Combine(string.IsNullOrEmpty(directory) ? "." : directory, relative));
+                if (options.RemoteBoundary is not null)
+                    ComposeRemoteIncludes.RequireContained(target, options.RemoteBoundary);
                 if (!File.Exists(target))
                 {
                     diagnostics.Add(new(
@@ -175,13 +227,23 @@ namespace Neotales.Docker.Compose
                     continue;
                 }
 
-                var nested = ComposeDocument.Parse(File.ReadAllText(target), target);
-                diagnostics.AddRange(nested.Diagnostics);
-                if (nested.Root is not ComposeMappingNode mapping)
+                var localDocument = ComposeDocument.Parse(await File.ReadAllTextAsync(target, cancellationToken).ConfigureAwait(false), target);
+                diagnostics.AddRange(localDocument.Diagnostics);
+                if (localDocument.Root is not ComposeMappingNode localMapping)
                     continue;
 
-                var expanded = ExpandIncludes(mapping, environment, diagnostics, ancestors);
-                merged = Merge(merged, expanded);
+                localMapping = (ComposeMappingNode)Interpolate(localMapping, options.Environment, diagnostics, "$");
+                if (options.RemoteBoundary is not null)
+                    localMapping = RebaseRemoteFiles(localMapping, Path.GetDirectoryName(target)!, options.RemoteBoundary);
+                var localExpanded = await ExpandIncludesAsync(localMapping, options, diagnostics, ancestors, loader, cancellationToken).ConfigureAwait(false);
+                localExpanded = localExpanded with
+                {
+                    Entries = localExpanded.Entries.Where(entry => entry.Key.Value is not ("name" or "version")).ToArray(),
+                };
+                merged = Merge(merged, localExpanded) with
+                {
+                    Span = root.Span,
+                };
             }
 
             ancestors.Remove(absolute);
