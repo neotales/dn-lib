@@ -1,4 +1,6 @@
 #nullable enable
+Neotales.Ssh.SshServer
+static Neotales.Ssh.SshServer.HandshakeAsync(System.IO.Stream! stream, string! hostPrivateKey, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 const Neotales.Ssh.SshAgentProtocol.DefaultMaxCommentBytes = 16384 -> int
 const Neotales.Ssh.SshAgentProtocol.DefaultMaxExtensionContentsBytes = 65536 -> int
 const Neotales.Ssh.SshAgentProtocol.DefaultMaxExtensionNameBytes = 256 -> int
