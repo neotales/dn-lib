@@ -84,15 +84,25 @@ one, and an unknown or circular inherit is an error rather than a partial result
 HCL is parsed by `HclParser` and evaluated separately by `HclEvaluator` before
 using the same inheritance and group resolution as JSON. Supported documents use
 `variable "NAME" { default = <literal> }`, `${NAME}` or embedded variable
-interpolation, `target`, and `group` blocks. Target fields are `context`,
-`dockerfile`, `tags`, `args`, `platforms`, `target`, `no-cache`, `pull`, and
-`inherits`. Lists contain strings; `args` is a string map; group `targets` is a
-string list. Boolean flags are literal booleans.
+interpolation, `target`, and `group` blocks. Supported target attributes are:
 
-Unbound variables and variables without defaults fail. For expressions, splats,
+- `context`, `dockerfile`, `target`, and `description`: strings.
+- `tags`, `platforms`, and `inherits`: lists of strings.
+- `args`, `labels`, and `contexts`: maps whose values are strings.
+- `no-cache` and `pull`: literal booleans.
+- `cache-from`, `cache-to`, `secret`, `ssh`, `attest`, and `output`: lists that may
+  mix strings and maps whose values are strings, such as
+  `["type=docker", { type = "oci", dest = "result.oci.tar" }]` for `output`.
+
+Group `targets` is a list of strings. Interpolation applies inside string values,
+including strings in lists and maps. Nested maps such as `attrs`, list-valued map
+entries such as SSH `paths`, and other non-string map values are not accepted in
+HCL. Unknown target or group attributes still fail closed and name the attribute.
+
+Unbound variables and variables without defaults fail. `for` expressions, splats,
 function calls, conditionals, `%{ }` directives, heredocs, modules, external
-variable overrides, and other fields fail closed by construct name. No process
-environment or external variable overrides are read. JSON behavior is unchanged,
+variable overrides fail closed by construct name. No process environment or
+external variable overrides are read. JSON behavior is unchanged,
 including its literal handling of `${NAME}` strings.
 
 This is not a Compose document or Dockerfile parser. It reads the Bake file's
@@ -101,8 +111,9 @@ own grammar and sends Dockerfiles to BuildKit.
 ### Execution fields and boundaries
 
 Execution carries args, tags, platforms, stage, pull/no-cache, labels, contexts,
-`cache-from`, `cache-to`, `secret`, `ssh`, `attest`, and `output`. Flag arrays accept
-CSV strings or JSON objects (including `attrs` objects). Inheritance merges
+`cache-from`, `cache-to`, `secret`, `ssh`, `attest`, and `output`. JSON flag arrays
+accept CSV strings or JSON objects (including `attrs` objects); HCL flag lists use
+the restricted string-map shapes above. Inheritance merges
 secrets by ID, SSH mounts by ID, attestations by type, cache imports, and map keys;
 child cache exports and outputs replace inherited lists. Parsing preserves extra
 JSON fields in `BakeTarget.Options`; execution refuses unimplemented fields rather
