@@ -6,7 +6,7 @@ namespace Neotales.Hcl;
 /// <summary>Evaluates literal variable defaults and simple variable interpolation in Bake-sized HCL documents.</summary>
 public static class HclEvaluator
 {
-    /// <summary>Returns a new document with variable blocks removed and string templates evaluated. Does not read the environment or mutate the input.</summary>
+    /// <summary>Returns a new document with variable blocks removed and string templates evaluated. Parsed numeric interpolation preserves the exact source token. Does not read the environment or mutate the input.</summary>
     /// <param name="document">A complete document from <see cref="HclParser.Parse"/>. Only variable, target, and group blocks are accepted.</param>
     /// <returns>Target and group blocks in source order, with evaluated attributes. Inheritance is left to the consumer.</returns>
     /// <exception cref="InvalidOperationException">A variable has no literal default, a reference is unbound, or an unsupported construct occurs, even in an unused block.</exception>
@@ -126,7 +126,7 @@ public static class HclEvaluator
             result.Append(value.Kind switch
             {
                 "string" => value.Text,
-                "number" => value.Number.ToString(CultureInfo.InvariantCulture),
+                "number" => value.NumberToken ?? FormatNumber(value.Number),
                 "bool" => value.Boolean ? "true" : "false",
                 _ => throw Unsupported("non-scalar variable interpolation"),
             });
@@ -135,6 +135,13 @@ public static class HclEvaluator
 
         result.Append(text.AsSpan(offset));
         return result.ToString();
+    }
+
+    private static string FormatNumber(double number)
+    {
+        if (!double.IsFinite(number))
+            throw Unsupported("non-finite number interpolation");
+        return number.ToString("R", CultureInfo.InvariantCulture);
     }
 
     private static void RejectExpression(string expression)

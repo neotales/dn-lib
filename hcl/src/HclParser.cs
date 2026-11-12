@@ -120,7 +120,7 @@ public static class HclParser
             if (value.Kind == TokenKind.String)
                 return HclValue.FromString(value.Text);
             if (value.Kind == TokenKind.Number && double.TryParse(value.Text, NumberStyles.Float, CultureInfo.InvariantCulture, out var number))
-                return HclValue.FromNumber(number);
+                return HclValue.FromNumberToken(value.Text, number);
             if (value.Kind == TokenKind.Identifier && value.Text == "true")
                 return HclValue.FromBoolean(true);
             if (value.Kind == TokenKind.Identifier && value.Text == "false")

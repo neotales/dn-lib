@@ -114,7 +114,7 @@ public sealed class HclValue
         get;
     }
 
-    /// <summary>Gets a numeric value when <see cref="Kind"/> is number.</summary>
+    /// <summary>Gets a double approximation when <see cref="Kind"/> is number; large literals may round or overflow. Interpolation of parsed numbers uses the exact source token instead.</summary>
     public double Number
     {
         get;
@@ -131,6 +131,12 @@ public sealed class HclValue
 
     /// <summary>Gets map entries in source order, or an empty list for other kinds.</summary>
     public IReadOnlyList<HclAttribute> Entries { get; private init; } = [];
+
+    /// <summary>Gets the exact parsed numeric lexeme, or null for programmatically created numbers. Kept separate from the approximate compatibility value so interpolation never rewrites its digits.</summary>
+    internal string? NumberToken
+    {
+        get; private init;
+    }
 
     /// <summary>Creates a list literal, taking a snapshot of its elements.</summary>
     /// <param name="items">The literal elements.</param>
@@ -159,6 +165,12 @@ public sealed class HclValue
 
     /// <summary>Gets creates a null literal.</summary>
     public static HclValue Null { get; } = new("null", null, 0, false);
+
+    /// <summary>Creates a parsed number retaining its exact source token for interpolation.</summary>
+    /// <param name="token">The original numeric token.</param>
+    /// <param name="number">The approximate double value exposed for compatibility.</param>
+    /// <returns>A number with its source spelling preserved.</returns>
+    internal static HclValue FromNumberToken(string token, double number) => new("number", null, number, false) { NumberToken = token };
 }
 
 /// <summary>A syntax or unsupported-construct error with source coordinates.</summary>

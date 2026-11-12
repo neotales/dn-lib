@@ -5,6 +5,22 @@ namespace Neotales.Docker.Bake.Tests;
 // Public parser contract: plans must agree across the two document formats.
 public sealed class BakeHclTests
 {
+    [Theory]
+    [InlineData("9007199254740993")]
+    [InlineData("-9007199254740993")]
+    [InlineData("1.2300")]
+    [InlineData("-0")]
+    public void Numeric_defaults_keep_the_exact_source_token(string number)
+    {
+        AssertNumericDefaultIsExact(number);
+    }
+
+    [Fact]
+    public void Numeric_default_that_overflows_double_keeps_all_400_digits()
+    {
+        AssertNumericDefaultIsExact(new string('9', 400));
+    }
+
     [Fact]
     public void Hcl_matches_json_with_variables_groups_and_inheritance()
     {
@@ -76,5 +92,16 @@ public sealed class BakeHclTests
     {
         Assert.Equal(Assert.Throws<BakeException>(() => BakePlanParser.Parse(json)).Message,
             Assert.Throws<BakeException>(() => BakePlanParser.Parse(hcl)).Message);
+    }
+
+    private static void AssertNumericDefaultIsExact(string number)
+    {
+        var plan = BakePlanParser.Parse($$"""
+            variable "VERSION" { default = {{number}} }
+            target "app" { args = { VERSION = "${VERSION}", EMBEDDED = "prefix${VERSION}suffix" } }
+            """);
+        var target = Assert.Single(plan.Targets);
+        Assert.Equal(number, target.Args["VERSION"]);
+        Assert.Equal("prefix" + number + "suffix", target.Args["EMBEDDED"]);
     }
 }
