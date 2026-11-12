@@ -8,6 +8,22 @@ namespace Neotales.Docker
     /// </summary>
     public sealed class ContainerHostConfig
     {
+        /// <summary>Gets structured mount specifications, corresponding to docker run --mount. Bind sources refer to paths on the daemon host.</summary>
+        [JsonPropertyName("Mounts")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public IReadOnlyList<ContainerMount>? Mounts
+        {
+            get; init;
+        }
+
+        /// <summary>Gets a value indicating whether the daemon removes the container when its process exits, corresponding to docker run --rm.</summary>
+        [JsonPropertyName("AutoRemove")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public bool? AutoRemove
+        {
+            get; init;
+        }
+
         /// <summary>Gets bind and named-volume mounts in Docker bind syntax.</summary>
         [JsonPropertyName("Binds")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

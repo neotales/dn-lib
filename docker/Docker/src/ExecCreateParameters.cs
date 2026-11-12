@@ -6,6 +6,22 @@ namespace Neotales.Docker
     /// <summary>Specifies a command to execute in a running container.</summary>
     public sealed class ExecCreateParameters
     {
+        /// <summary>Gets environment overrides in KEY=value form. A name without an equals sign unsets that variable for the exec process.</summary>
+        [JsonPropertyName("Env")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public IReadOnlyList<string>? Environment
+        {
+            get; init;
+        }
+
+        /// <summary>Gets a value indicating whether the exec process runs with extended privileges.</summary>
+        [JsonPropertyName("Privileged")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public bool? Privileged
+        {
+            get; init;
+        }
+
         /// <summary>Gets the command and its arguments.</summary>
         [JsonPropertyName("Cmd")]
         public IReadOnlyList<string> Command { get; init; } = [];

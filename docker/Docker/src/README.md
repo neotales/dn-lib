@@ -46,6 +46,65 @@ than by a later protocol error.
 platform default prefers an existing Docker Desktop socket over the engine CLI
 socket on Unix, and uses the named pipe on Windows.
 
+### Single-container flags
+
+The request models send these settings in the Engine's JSON body, not in an
+extension bag or command string:
+
+| CLI flag | Engine request field |
+| --- | --- |
+| `update --cpus`, `--cpu-period`, `--cpu-quota` | `ContainerUpdateParameters.NanoCpus`, `CpuPeriod`, `CpuQuota` |
+| `update --cpu-rt-period`, `--cpu-rt-runtime` | `CpuRealtimePeriod`, `CpuRealtimeRuntime` |
+| `update --cpuset-cpus`, `--cpuset-mems` | `CpusetCpus`, `CpusetMems` |
+| `update --memory-reservation`, `--memory-swap`, `--pids-limit` | `MemoryReservation`, `MemorySwap`, `PidsLimit` |
+| `update --restart`, `--blkio-weight` | `RestartPolicy`, `BlkioWeight` |
+| per-device IO updates | `BlkioWeightDevice`, `BlkioDeviceReadBps`, `BlkioDeviceWriteBps`, `BlkioDeviceReadIOps`, `BlkioDeviceWriteIOps` |
+| `exec -e`, `exec --privileged` | `ExecCreateParameters.Environment` (`Env`), `Privileged` |
+| `run --mount`, `run --rm` | `ContainerHostConfig.Mounts`, `AutoRemove` |
+| `run --mac-address` | `NetworkingConfig.EndpointsConfig[network].MacAddress` |
+
+Resource updates are top-level fields in `POST /containers/{id}/update`.
+Units and sentinel values are explicit in the property comments. Actual resource
+support depends on the host OS/cgroup configuration; per-device IO updates need
+API 1.55 or newer. Daemon warnings/errors remain visible to the caller. Do not
+combine `NanoCpus` with conflicting CPU-period/quota settings.
+
+```csharp
+var created = await client.Containers.CreateContainerAsync(new CreateContainerParameters
+{
+    Image = "my-image:local",
+    MacAddress = "02:42:ac:11:00:02",
+    HostConfig = new ContainerHostConfig
+    {
+        AutoRemove = true,
+        Mounts = [new ContainerMount
+        {
+            Type = "volume", Source = "data", Target = "/data",
+            VolumeOptions = new ContainerVolumeOptions { NoCopy = true },
+        }],
+    },
+}, cancellationToken);
+```
+
+Structured mount options cover binds, volumes (including driver/labels/subpath),
+tmpfs (size, numeric permission bits, options), and image subpaths. Bind sources
+refer to the **daemon host**, not necessarily the client machine. Existing
+`Binds` syntax remains available. `AutoRemove` is daemon-managed removal on exit;
+it is not a client-side cleanup callback, and conflicts with restart policies are
+left to Engine validation. Nullable booleans preserve explicit false and omit null.
+
+Migration: `CreateContainerParameters.MacAddress` now targets an endpoint instead
+of serializing the removed top-level `MacAddress` field that Engine 29 rejects.
+With no explicit endpoint it selects `HostConfig.NetworkMode` or the default
+`bridge`; with one endpoint it preserves that endpoint's settings. With multiple
+endpoints, select a matching network mode or set each endpoint MAC explicitly via
+`NetworkingConfiguration`, as Compose does. Shared/host/none modes, ambiguous
+selection, and conflicting convenience/endpoint MACs are refused before I/O.
+Caller-owned endpoint objects are not mutated.
+
+The wire contracts follow the pinned
+[Engine v1.56 specification](https://github.com/moby/moby/blob/20beedbee6f675d25dfa6781d3eef752b1bf8d7d/api/docs/v1.56.yaml).
+
 ### Inspecting image attestations
 
 Attestation statements are a separate Engine endpoint, not a field invented on

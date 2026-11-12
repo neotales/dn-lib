@@ -24,6 +24,9 @@ namespace Neotales.Docker
             ArgumentNullException.ThrowIfNull(parameters);
             ArgumentException.ThrowIfNullOrWhiteSpace(parameters.Image);
 
+            // Resolve the convenience MAC before I/O so ambiguous/shared-network
+            // requests fail locally, not midway through writing an HTTP body.
+            _ = parameters.NetworkingConfiguration;
             return this.client.SendAsync<CreateContainerResponse>(HttpMethod.Post, "containers/create", parameters.ToQuery(), parameters, cancellationToken);
         }
 

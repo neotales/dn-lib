@@ -8,6 +8,8 @@ namespace Neotales.Docker
     /// </summary>
     public sealed class CreateContainerParameters
     {
+        private readonly ContainerNetworkingConfiguration? networkingConfiguration;
+
         /// <summary>
         /// Gets the optional name for the created container.
         /// </summary>
@@ -86,9 +88,8 @@ namespace Neotales.Docker
             get; init;
         }
 
-        /// <summary>Gets the container MAC address.</summary>
-        [JsonPropertyName("MacAddress")]
-        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        /// <summary>Gets a convenience MAC address for the selected network endpoint. Serialized in NetworkingConfig.EndpointsConfig, never the removed Config.MacAddress field. Multiple endpoints require a matching HostConfig.NetworkMode or explicit endpoint MACs.</summary>
+        [JsonIgnore]
         public string? MacAddress
         {
             get; init;
@@ -204,7 +205,8 @@ namespace Neotales.Docker
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public ContainerNetworkingConfiguration? NetworkingConfiguration
         {
-            get; init;
+            get => this.MacAddress is null ? this.networkingConfiguration : this.WithEndpointMacAddress();
+            init => this.networkingConfiguration = value;
         }
 
         /// <summary>
@@ -219,6 +221,35 @@ namespace Neotales.Docker
                 ["name"] = this.Name,
                 ["platform"] = this.Platform,
             };
+        }
+
+        private ContainerNetworkingConfiguration WithEndpointMacAddress()
+        {
+            var mode = this.HostConfig?.NetworkMode;
+            if (mode is "host" or "none" || mode?.StartsWith("container:", StringComparison.Ordinal) == true)
+                throw new DockerConfigurationException("A MAC address requires an owned container network endpoint.");
+            var endpoints = this.networkingConfiguration?.Endpoints ?? new Dictionary<string, NetworkEndpointConfiguration>(StringComparer.Ordinal);
+            string name;
+            if (mode is not null && endpoints.ContainsKey(mode))
+                name = mode;
+            else if (endpoints.Count == 1)
+                name = endpoints.Keys.Single();
+            else if (endpoints.Count == 0)
+                name = mode is null or "default" ? "bridge" : mode;
+            else
+                throw new DockerConfigurationException("Select a network mode for the MAC address or set MAC addresses explicitly on individual endpoints.");
+            endpoints.TryGetValue(name, out var endpoint);
+            if (endpoint?.MacAddress is not null && endpoint.MacAddress != this.MacAddress)
+                throw new DockerConfigurationException("The requested MAC address conflicts with its network endpoint.");
+            var merged = endpoints.ToDictionary(pair => pair.Key, pair => pair.Value, StringComparer.Ordinal);
+            merged[name] = new NetworkEndpointConfiguration
+            {
+                MacAddress = this.MacAddress,
+                Aliases = endpoint?.Aliases,
+                Ipv4Address = endpoint?.Ipv4Address,
+                Ipv6Address = endpoint?.Ipv6Address,
+            };
+            return new ContainerNetworkingConfiguration { Endpoints = merged };
         }
     }
 }
