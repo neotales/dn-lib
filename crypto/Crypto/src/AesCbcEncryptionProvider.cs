@@ -8,7 +8,8 @@ using System.Security.Cryptography;
 
 // SCS0013: Potential usage of weak CipherMode.
 // AES-CBC mode is used here with proper security mitigations:
-// 1. Encrypt-then-MAC: HMAC is computed over ciphertext, verified before decryption
+// 1. Encrypt-then-MAC: HMAC covers the IV, metadata, and ciphertext, and is
+//    verified before decryption
 // 2. Constant-time HMAC comparison using FixedTimeEquals prevents timing attacks
 // 3. Decryption only proceeds after HMAC validation succeeds
 #pragma warning disable SCS0013
@@ -23,8 +24,10 @@ namespace Neotales.Crypto
     /// <remarks>
     /// <para>
     /// The provider uses an encrypt-then-MAC approach where data is encrypted first,
-    /// and then an HMAC is computed over the ciphertext to ensure integrity.
-    /// HMAC verification uses constant-time comparison via <see cref="CryptographicOperations.FixedTimeEquals(System.ReadOnlySpan{byte}, System.ReadOnlySpan{byte})"/>
+    /// and then an HMAC is computed over the IV, metadata, and ciphertext. The IV
+    /// changes the first plaintext block and the metadata travels with the blob, so
+    /// both are part of the authenticated value. HMAC verification uses constant-time
+    /// comparison via <see cref="CryptographicOperations.FixedTimeEquals(System.ReadOnlySpan{byte}, System.ReadOnlySpan{byte})"/>
     /// to prevent timing attacks before decryption proceeds.
     /// </para>
     /// <para>
@@ -232,21 +235,11 @@ namespace Neotales.Crypto
             var derivedKey = Rfc2898DeriveBytes.Pbkdf2(key, salt, this.Iterations, this.KdfHash.ToHashAlgorithmName(), this.KeySize);
 
             byte[] ciphertext;
-            try
-            {
-                ciphertext = EncryptAesCbc(plaintext, derivedKey, iv);
-            }
-            finally
-            {
-                CryptographicOperations.ZeroMemory(derivedKey);
-            }
-
             byte[] hmacTag;
             try
             {
-                derivedKey = Rfc2898DeriveBytes.Pbkdf2(key, salt, this.Iterations, this.KdfHash.ToHashAlgorithmName(), this.KeySize);
-
-                hmacTag = this.HmacHash.ComputeHmac(derivedKey, ciphertext);
+                ciphertext = EncryptAesCbc(plaintext, derivedKey, iv);
+                hmacTag = ComputeCbcTag(this.HmacHash, derivedKey, iv, metadata, ciphertext);
             }
             finally
             {
@@ -358,35 +351,25 @@ namespace Neotales.Crypto
 
             var encryptedData = ciphertext.Slice(offset);
 
-            byte[] computedTag;
             var derivedKey = Rfc2898DeriveBytes.Pbkdf2(key, salt, header.iterations, header.kdfHash.ToHashAlgorithmName(), header.keySize);
-
-            try
-            {
-                computedTag = header.hmacHash.ComputeHmac(derivedKey, encryptedData.ToArray());
-            }
-            finally
-            {
-                CryptographicOperations.ZeroMemory(derivedKey);
-            }
-
-            try
-            {
-                if (!CryptographicOperations.FixedTimeEquals(storedTag, computedTag))
-                {
-                    throw new CryptographicException("HMAC verification failed. The data may have been tampered with.");
-                }
-            }
-            finally
-            {
-                CryptographicOperations.ZeroMemory(computedTag);
-            }
-
-            derivedKey = Rfc2898DeriveBytes.Pbkdf2(key, salt, header.iterations, header.kdfHash.ToHashAlgorithmName(), header.keySize);
 
             byte[] plaintext;
             try
             {
+                var computedTag = ComputeCbcTag(header.hmacHash, derivedKey, iv, metadata, encryptedData);
+
+                try
+                {
+                    if (!CryptographicOperations.FixedTimeEquals(storedTag, computedTag))
+                    {
+                        throw new CryptographicException("HMAC verification failed. The data may have been tampered with.");
+                    }
+                }
+                finally
+                {
+                    CryptographicOperations.ZeroMemory(computedTag);
+                }
+
                 plaintext = DecryptAesCbc(encryptedData, derivedKey, iv);
             }
             finally
@@ -395,6 +378,27 @@ namespace Neotales.Crypto
             }
 
             return plaintext;
+        }
+
+        private static byte[] ComputeCbcTag(
+            HashType hmacHash,
+            byte[] derivedKey,
+            ReadOnlySpan<byte> iv,
+            ReadOnlySpan<byte> metadata,
+            ReadOnlySpan<byte> ciphertext)
+        {
+            var authenticated = new byte[iv.Length + metadata.Length + ciphertext.Length];
+            try
+            {
+                iv.CopyTo(authenticated);
+                metadata.CopyTo(authenticated.AsSpan(iv.Length));
+                ciphertext.CopyTo(authenticated.AsSpan(iv.Length + metadata.Length));
+                return hmacHash.ComputeHmac(derivedKey, authenticated);
+            }
+            finally
+            {
+                CryptographicOperations.ZeroMemory(authenticated);
+            }
         }
 
         private static byte[] EncryptAesCbc(ReadOnlySpan<byte> plaintext, byte[] key, byte[] iv)

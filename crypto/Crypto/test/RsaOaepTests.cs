@@ -1,3 +1,5 @@
+using System.Buffers.Binary;
+using System.Numerics;
 using System.Security.Cryptography;
 
 namespace Neotales.Crypto.Tests
@@ -72,6 +74,91 @@ namespace Neotales.Crypto.Tests
                     privateKey,
                     HashAlgorithmName.SHA256,
                     "age label"u8));
+        }
+
+        [Fact]
+        public void Rejects_Nonzero_Padding_Before_The_Separator()
+        {
+            var key = CreateKey();
+            var ciphertext = CreateCiphertextWithInvalidPadding(key);
+
+            Assert.False(RsaOaep.TryDecrypt(
+                ciphertext,
+                key,
+                HashAlgorithmName.SHA256,
+                [],
+                out var plaintext));
+            Assert.Null(plaintext);
+            Assert.Throws<CryptographicException>(() => RsaOaep.Decrypt(
+                ciphertext,
+                key,
+                HashAlgorithmName.SHA256,
+                []));
+        }
+
+        private static byte[] CreateCiphertextWithInvalidPadding(RSAParameters key)
+        {
+            const int modulusLength = 256;
+            const int hashLength = 32;
+            const int dataBlockLength = modulusLength - hashLength - 1;
+
+            var dataBlock = new byte[dataBlockLength];
+            SHA256.HashData(ReadOnlySpan<byte>.Empty).CopyTo(dataBlock, 0);
+
+            // A padding byte must be zero before the 0x01 separator. This value is
+            // nonzero but has its least-significant bit clear, which a check that
+            // masks it to one bit would accept.
+            dataBlock[hashLength] = 0x02;
+            dataBlock[dataBlockLength - 2] = 0x01;
+            dataBlock[dataBlockLength - 1] = 0x5A;
+
+            var seed = new byte[hashLength];
+            Array.Fill(seed, (byte)0x42);
+            var dataBlockMask = Mgf1(seed, dataBlockLength);
+            for (var index = 0; index < dataBlockLength; index++)
+            {
+                dataBlock[index] ^= dataBlockMask[index];
+            }
+
+            var encoded = new byte[modulusLength];
+            seed.CopyTo(encoded, 1);
+            dataBlock.CopyTo(encoded, 1 + hashLength);
+            var seedMask = Mgf1(dataBlock, hashLength);
+            for (var index = 0; index < hashLength; index++)
+            {
+                encoded[1 + index] ^= seedMask[index];
+            }
+
+            var value = new BigInteger(encoded, isUnsigned: true, isBigEndian: true);
+            var exponent = new BigInteger(key.Exponent, isUnsigned: true, isBigEndian: true);
+            var modulus = new BigInteger(key.Modulus, isUnsigned: true, isBigEndian: true);
+            var result = BigInteger.ModPow(value, exponent, modulus);
+
+            var ciphertext = new byte[modulusLength];
+            var resultBytes = result.ToByteArray(isUnsigned: true, isBigEndian: true);
+            resultBytes.CopyTo(ciphertext, modulusLength - resultBytes.Length);
+            return ciphertext;
+        }
+
+        private static byte[] Mgf1(ReadOnlySpan<byte> seed, int length)
+        {
+            var output = new byte[length];
+            Span<byte> counter = stackalloc byte[4];
+            using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+            var offset = 0;
+            var counterValue = 0u;
+            while (offset < length)
+            {
+                BinaryPrimitives.WriteUInt32BigEndian(counter, counterValue++);
+                hash.AppendData(seed);
+                hash.AppendData(counter);
+                var block = hash.GetHashAndReset();
+                var count = Math.Min(block.Length, length - offset);
+                block.AsSpan(0, count).CopyTo(output.AsSpan(offset));
+                offset += count;
+            }
+
+            return output;
         }
 
         private static RSAParameters CreateKey()

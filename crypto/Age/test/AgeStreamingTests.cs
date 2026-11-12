@@ -126,6 +126,40 @@ namespace Neotales.Age.Tests
             Assert.Equal(plaintext.AsSpan(plaintext.Length - 10).ToArray(), last.AsSpan(0, 10).ToArray());
         }
 
+        [Fact]
+        public void DecryptReaderAt_Failed_Chunk_Authentication_Drops_The_Cached_Chunk()
+        {
+            var key = AgeKey.Create();
+            var plaintext = new byte[(2 * ChunkSize) + 37];
+            Random.Shared.NextBytes(plaintext);
+            using var encrypted = new MemoryStream();
+            AgeFile.Encrypt(
+                new MemoryStream(plaintext),
+                encrypted,
+                [AgeRecipient.FromPublicKey(key.PublicKey)]);
+
+            var bytes = encrypted.ToArray();
+            var header = AgeFile.ExtractHeader(new MemoryStream(bytes));
+            var payloadOffset = header.Length + 16;
+
+            // Corrupt a non-final chunk. The final chunk is the one the reader
+            // authenticates at construction, so construction still succeeds.
+            bytes[payloadOffset] ^= 0xFF;
+
+            using var reader = AgeFile.DecryptReaderAt(
+                new MemoryStream(bytes),
+                bytes.Length,
+                [AgeIdentity.FromPrivateKey(key.PrivateKey)]);
+
+            var destination = new byte[plaintext.Length];
+            Assert.Throws<AgeException>(() => reader.ReadAt(destination, 0));
+
+            var expectedLastChunk = plaintext.AsSpan(plaintext.Length - 37).ToArray();
+            var lastChunk = new byte[37];
+            Assert.Equal(37, reader.ReadAt(lastChunk, plaintext.Length - 37));
+            Assert.Equal(expectedLastChunk, lastChunk);
+        }
+
         [Theory]
         [InlineData(0)]
         [InlineData(1)]

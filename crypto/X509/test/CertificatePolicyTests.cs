@@ -1,4 +1,7 @@
 
+using System.Security.Cryptography;
+using System.Security.Cryptography.X509Certificates;
+
 namespace Neotales.Crypto.X509.Tests
 {
 
@@ -40,6 +43,30 @@ namespace Neotales.Crypto.X509.Tests
                 .WithPathLengthConstraint(0, critical: true)
                 .WithRsa(2048)
                 .Build());
+        }
+
+        [Fact]
+        public void BuildCertificate_Rebuilds_A_Request_Cached_Before_A_Policy_Change()
+        {
+            var builder = new CertificateRequestBuilder()
+                .WithSubject("CN=cached-request.example.com")
+                .WithKeyUsage(X509KeyUsageFlags.DigitalSignature)
+                .WithRsa(2048);
+
+            _ = builder.Build();
+
+            builder
+                .WithKeyUsage(X509KeyUsageFlags.KeyEncipherment, critical: true)
+                .WithCertificatePolicies(new Oid("1.3.6.1.4.1.55555.7.1"));
+
+            using var certificate = builder.BuildCertificate();
+
+            Assert.Contains(
+                certificate.Extensions,
+                static extension => extension.Oid?.Value == "2.5.29.32");
+            var keyUsage = certificate.Extensions.OfType<X509KeyUsageExtension>().Single();
+            Assert.True(keyUsage.KeyUsages.HasFlag(X509KeyUsageFlags.KeyEncipherment));
+            Assert.True(keyUsage.Critical);
         }
 
         [Fact]

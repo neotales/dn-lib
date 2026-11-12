@@ -245,7 +245,8 @@ namespace Neotales.Crypto
                 {
                     var difference = (uint)(dataBlock[index] ^ 1);
                     var isSeparator = 1u ^ ((difference | (0u - difference)) >> 31);
-                    valid |= (uint)dataBlock[index] & (foundSeparator ^ 1u) & (isSeparator ^ 1u);
+                    var paddingMask = (foundSeparator ^ 1u) & (isSeparator ^ 1u);
+                    valid |= (uint)dataBlock[index] & (0u - paddingMask);
                     var takeSeparator = isSeparator & (foundSeparator ^ 1u);
                     separatorIndex |= (uint)index * takeSeparator;
                     foundSeparator |= isSeparator;

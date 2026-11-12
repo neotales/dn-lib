@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using System.Security.Cryptography;
 
 namespace Neotales.Crypto.Tests
@@ -98,6 +99,37 @@ namespace Neotales.Crypto.Tests
 
             var ciphertext = provider.Encrypt(plaintext, key, []);
             ciphertext[^1] ^= 0xFF;
+
+            Assert.Throws<CryptographicException>(() => provider.Decrypt(ciphertext, key, out _));
+        }
+
+        [Fact]
+        public void Decrypt_With_Tampered_Iv_Throws()
+        {
+            var provider = AesCbcEncryptionProvider.Aes256();
+            var key = "test-password"u8.ToArray();
+            var plaintext = "Hello, World!"u8.ToArray();
+
+            var ciphertext = provider.Encrypt(plaintext, key, []);
+            var saltSize = BinaryPrimitives.ReadInt16LittleEndian(ciphertext.AsSpan(2));
+            var ivOffset = 18 + saltSize;
+            ciphertext[ivOffset] ^= 0xFF;
+
+            Assert.Throws<CryptographicException>(() => provider.Decrypt(ciphertext, key, out _));
+        }
+
+        [Fact]
+        public void Decrypt_With_Tampered_Metadata_Throws()
+        {
+            var provider = AesCbcEncryptionProvider.Aes256();
+            var key = "test-password"u8.ToArray();
+            var plaintext = "Hello, World!"u8.ToArray();
+            var metadata = "some-metadata"u8.ToArray();
+
+            var ciphertext = provider.Encrypt(plaintext, key, metadata);
+            var saltSize = BinaryPrimitives.ReadInt16LittleEndian(ciphertext.AsSpan(2));
+            var metadataOffset = 18 + saltSize + 16;
+            ciphertext[metadataOffset] ^= 0xFF;
 
             Assert.Throws<CryptographicException>(() => provider.Decrypt(ciphertext, key, out _));
         }

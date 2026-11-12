@@ -375,6 +375,12 @@ namespace Neotales.Age
 
         private void DecryptChunk(long chunkIndex)
         {
+            // The cache is only valid for a chunk that decrypted successfully. Drop
+            // the identity before touching the buffer so a failure cannot leave the
+            // previous chunk's identity pointing at overwritten or zeroed bytes.
+            this.cachedChunk = -1;
+            this.cachedLength = 0;
+
             var chunkOffset = this.payloadOffset +
                 (chunkIndex * AgeStreamCipher.EncryptedChunkSize);
             var encryptedLength = chunkIndex == this.chunks - 1
@@ -402,6 +408,7 @@ namespace Neotales.Age
             }
             catch (CryptographicException exception)
             {
+                CryptographicOperations.ZeroMemory(this.cache);
                 throw new AgeException(
                     "The age payload authentication failed.",
                     exception);

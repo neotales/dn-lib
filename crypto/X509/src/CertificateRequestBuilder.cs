@@ -234,7 +234,9 @@ namespace Neotales.Crypto.X509
         /// </exception>
         public X509Certificate2 BuildCertificate()
         {
-            this.request ??= this.Build();
+            // Rebuild from the current builder state every time. A cached request
+            // would let a policy changed after Build() travel into the signature.
+            this.request = this.Build();
             DateTimeOffset nb = (this.notBefore ?? DateTime.UtcNow).ToUniversalTime();
             DateTimeOffset na;
             if (this.notAfter is not null)
