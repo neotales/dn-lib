@@ -2,14 +2,17 @@ namespace Neotales.Hcl.Modules;
 
 /// <summary>Expands <c>module</c> blocks in a parsed HCL document from caller-supplied source text.</summary>
 /// <remarks>
-/// A module block's <c>source</c> is a key into the supplied map, never a path, URL,
-/// or environment variable. Expansion replaces each module block with the child's
-/// target and group blocks, prefixes every label with the module name and a dot,
-/// and evaluates the child with the module's remaining attributes as string
-/// overrides for the variables the child declares. Nested modules expand first
-/// against the same map. A missing source, a cycle, an undeclared override, a
-/// non-string override, or a duplicate label after prefixing fails closed and names
-/// what is wrong. No file, environment variable, or network resource is read.
+/// A module block's <c>source</c> is a key into the supplied map, compared ordinally,
+/// never a path, URL, or environment variable. Expansion replaces each module block
+/// with the child's target and group blocks, prefixes every label with the module
+/// name and a dot, and evaluates the child with the module's remaining attributes as
+/// string overrides for the variables the child declares. References to child-local
+/// targets and groups in a group's <c>targets</c> list or a target's <c>inherits</c>
+/// list are prefixed too; a reference that is not child-local keeps its name. Nested
+/// modules expand first against the same map. A missing source, a cycle, an
+/// undeclared override, a non-string override, or a duplicate label after prefixing
+/// fails closed and names what is wrong. No file, environment variable, or network
+/// resource is read.
 /// </remarks>
 public static class HclModuleExpander
 {
@@ -112,10 +115,7 @@ public static class HclModuleExpander
             throw new InvalidOperationException($"Module '{name}' has no '{SourceAttribute}' attribute.");
         }
 
-        if (!sources.TryGetValue(source, out var text))
-        {
-            throw new InvalidOperationException($"Module '{name}' source '{source}' is not supplied.");
-        }
+        var text = SourceText(sources, source, name);
 
         if (chain.Contains(source))
         {
@@ -134,11 +134,54 @@ public static class HclModuleExpander
             throw new InvalidOperationException($"Module '{name}': {exception.Message}", exception);
         }
 
-        return [.. evaluated.Blocks.Select(childBlock => Prefix(childBlock, name))];
+        var local = evaluated.Blocks
+            .Where(childBlock => childBlock.Type is "target" or "group")
+            .SelectMany(childBlock => childBlock.Labels)
+            .ToHashSet(StringComparer.Ordinal);
+        return [.. evaluated.Blocks.Select(childBlock => Prefix(childBlock, name, local))];
     }
 
-    private static HclBlock Prefix(HclBlock block, string module) =>
-        new(block.Type, [.. block.Labels.Select(label => $"{module}.{label}")], block.Attributes, block.Blocks);
+    private static HclBlock Prefix(HclBlock block, string module, HashSet<string> local)
+    {
+        var attributes = block.Attributes
+            .Select(attribute => new HclAttribute(attribute.Name, Rewrite(block.Type, attribute, module, local)))
+            .ToArray();
+        return new(block.Type, [.. block.Labels.Select(label => $"{module}.{label}")], attributes, block.Blocks);
+    }
+
+    private static HclValue Rewrite(string type, HclAttribute attribute, string module, HashSet<string> local)
+    {
+        // Only the two attributes that name another target or group are references.
+        // An item that is not child-local keeps its name, which is how an outer
+        // target can still be named on purpose.
+        bool references = (type == "group" && attribute.Name == "targets") ||
+            (type == "target" && attribute.Name == "inherits");
+        if (!references || attribute.Value.Kind != "list")
+        {
+            return attribute.Value;
+        }
+
+        return HclValue.FromList([.. attribute.Value.Items.Select(item =>
+            item.Kind == "string" && local.Contains(item.Text!)
+                ? HclValue.FromString($"{module}.{item.Text}")
+                : item)]);
+    }
+
+    private static string SourceText(IReadOnlyDictionary<string, string> sources, string source, string module)
+    {
+        // The contract is ordinal and case-sensitive, so the caller's comparer is
+        // deliberately not consulted: a case-insensitive map must not satisfy a
+        // differently cased source.
+        foreach (var pair in sources)
+        {
+            if (string.Equals(pair.Key, source, StringComparison.Ordinal))
+            {
+                return pair.Value;
+            }
+        }
+
+        throw new InvalidOperationException($"Module '{module}' source '{source}' is not supplied.");
+    }
 
     private static string StringValue(HclAttribute attribute, string module)
     {

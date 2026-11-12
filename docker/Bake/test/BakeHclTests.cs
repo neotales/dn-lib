@@ -497,6 +497,29 @@ public sealed class BakeHclTests
     }
 
     [Fact]
+    public void The_source_overload_points_a_module_group_at_the_module_target()
+    {
+        var plan = BakePlanParser.Parse(
+            """
+            module "edge" { source = "child" }
+            target "web" { context = "outer" }
+            """,
+            new Dictionary<string, string>(StringComparer.Ordinal),
+            new Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                ["child"] = """
+                    target "web" { context = "inner" }
+                    group "default" { targets = ["web"] }
+                    """,
+            });
+        var group = Assert.Single(plan.Groups);
+        Assert.Equal("edge.default", group.Name);
+        Assert.Equal(["edge.web"], group.Targets);
+        Assert.Equal("inner", Assert.Single(plan.Targets, target => target.Name == "edge.web").Context);
+        Assert.Equal("outer", Assert.Single(plan.Targets, target => target.Name == "web").Context);
+    }
+
+    [Fact]
     public void The_source_overload_fails_closed_on_a_cycle_and_names_it()
     {
         var error = Assert.Throws<BakeException>(() => BakePlanParser.Parse(

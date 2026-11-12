@@ -107,6 +107,92 @@ public sealed class HclModuleExpanderTests
     }
 
     [Fact]
+    public void A_child_group_references_the_prefixed_child_target()
+    {
+        var document = Expand(
+            """module "edge" { source = "child" }""",
+            new Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                ["child"] = """
+                    target "web" { context = "." }
+                    group "default" { targets = ["web"] }
+                    """,
+            });
+        var group = Assert.Single(document.Blocks, block => block.Type == "group");
+        Assert.Equal(["edge.default"], group.Labels);
+        Assert.Equal(["edge.web"], Assert.Single(group.Attributes).Value.Items.Select(item => item.Text));
+    }
+
+    [Fact]
+    public void A_child_target_inherits_the_prefixed_child_target_and_keeps_outer_names()
+    {
+        var document = Expand(
+            """module "edge" { source = "child" }""",
+            new Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                ["child"] = """
+                    target "base" { context = "." }
+                    target "app" { inherits = ["base", "outer-base"] }
+                    """,
+            });
+        var app = Assert.Single(document.Blocks, block => block.Labels[0] == "edge.app");
+        var inherits = Assert.Single(app.Attributes, attribute => attribute.Name == "inherits");
+        Assert.Equal(["edge.base", "outer-base"], inherits.Value.Items.Select(item => item.Text));
+    }
+
+    [Fact]
+    public void A_nested_module_rewrites_references_at_each_level()
+    {
+        var document = Expand(
+            """module "edge" { source = "outer" }""",
+            new Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                ["outer"] = """module "inner" { source = "leaf" }""",
+                ["leaf"] = """
+                    target "web" { context = "." }
+                    group "default" { targets = ["web"] }
+                    """,
+            });
+        var group = Assert.Single(document.Blocks, block => block.Type == "group");
+        Assert.Equal(["edge.inner.default"], group.Labels);
+        Assert.Equal(["edge.inner.web"], Assert.Single(group.Attributes).Value.Items.Select(item => item.Text));
+    }
+
+    [Fact]
+    public void A_module_group_does_not_select_an_outer_target_with_the_same_name()
+    {
+        var document = Expand(
+            """
+            module "edge" { source = "child" }
+            target "web" { context = "outer" }
+            """,
+            new Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                ["child"] = """
+                    target "web" { context = "inner" }
+                    group "default" { targets = ["web"] }
+                    """,
+            });
+        var group = Assert.Single(document.Blocks, block => block.Type == "group");
+        Assert.Equal(["edge.web"], Assert.Single(group.Attributes).Value.Items.Select(item => item.Text));
+        var outer = Assert.Single(document.Blocks, block => block.Type == "target" && block.Labels[0] == "web");
+        Assert.Equal("outer", Assert.Single(outer.Attributes).Value.Text);
+    }
+
+    [Fact]
+    public void A_source_is_matched_ordinally_ignoring_the_callers_comparer()
+    {
+        var sources = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["child"] = """target "web" {}""",
+        };
+        var error = Assert.Throws<InvalidOperationException>(() =>
+            Expand("""module "edge" { source = "CHILD" }""", sources));
+        Assert.Contains("CHILD", error.Message, StringComparison.Ordinal);
+        Assert.Equal(["edge.web"], Assert.Single(Expand("""module "edge" { source = "child" }""", sources).Blocks).Labels);
+    }
+
+    [Fact]
     public void A_duplicate_label_after_prefixing_fails_closed_and_names_it()
     {
         var error = Assert.Throws<InvalidOperationException>(() => Expand(
