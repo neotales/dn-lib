@@ -1,5 +1,5 @@
 using System.Buffers.Binary;
-using System.Numerics;
+using System.Runtime.Intrinsics;
 using System.Security.Cryptography;
 
 namespace Neotales.Crypto
@@ -10,6 +10,15 @@ namespace Neotales.Crypto
     /// </summary>
     public sealed class ChaCha20StreamCipher : IDisposable
     {
+        private static readonly Vector128<byte> laneRotate1 =
+            Vector128.Create((byte)4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 0, 1, 2, 3);
+
+        private static readonly Vector128<byte> laneRotate2 =
+            Vector128.Create((byte)8, 9, 10, 11, 12, 13, 14, 15, 0, 1, 2, 3, 4, 5, 6, 7);
+
+        private static readonly Vector128<byte> laneRotate3 =
+            Vector128.Create((byte)12, 13, 14, 15, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11);
+
         private readonly uint[] state = new uint[16];
         private readonly byte[] block = new byte[64];
         private int blockOffset = 64;
@@ -76,16 +85,38 @@ namespace Neotales.Crypto
             this.disposed = true;
         }
 
-        private static void QuarterRound(ref uint a, ref uint b, ref uint c, ref uint d)
+        private static void QuarterRound(
+            ref Vector128<uint> a,
+            ref Vector128<uint> b,
+            ref Vector128<uint> c,
+            ref Vector128<uint> d)
         {
-            a += b;
-            d = BitOperations.RotateLeft(d ^ a, 16);
-            c += d;
-            b = BitOperations.RotateLeft(b ^ c, 12);
-            a += b;
-            d = BitOperations.RotateLeft(d ^ a, 8);
-            c += d;
-            b = BitOperations.RotateLeft(b ^ c, 7);
+            a = Vector128.Add(a, b);
+            d = RotateLeft(Vector128.Xor(d, a), 16);
+            c = Vector128.Add(c, d);
+            b = RotateLeft(Vector128.Xor(b, c), 12);
+            a = Vector128.Add(a, b);
+            d = RotateLeft(Vector128.Xor(d, a), 8);
+            c = Vector128.Add(c, d);
+            b = RotateLeft(Vector128.Xor(b, c), 7);
+        }
+
+        private static Vector128<uint> RotateLeft(Vector128<uint> value, int bits)
+            => Vector128.BitwiseOr(
+                Vector128.ShiftLeft(value, bits),
+                Vector128.ShiftRightLogical(value, 32 - bits));
+
+        private static Vector128<uint> RotateLanes(Vector128<uint> value, int lanes)
+        {
+            var indices = lanes switch
+            {
+                1 => laneRotate1,
+                2 => laneRotate2,
+                3 => laneRotate3,
+                _ => throw new ArgumentOutOfRangeException(nameof(lanes)),
+            };
+
+            return Vector128.Shuffle(value.AsByte(), indices).AsUInt32();
         }
 
         private void Initialize(ReadOnlySpan<byte> key, ReadOnlySpan<byte> nonce, uint initialCounter)
@@ -110,23 +141,42 @@ namespace Neotales.Crypto
 
         private void GenerateBlock()
         {
-            Span<uint> working = stackalloc uint[16];
-            this.state.CopyTo(working);
+            Vector128<uint> x0 = Vector128.Create(this.state[0], this.state[1], this.state[2], this.state[3]);
+            Vector128<uint> x1 = Vector128.Create(this.state[4], this.state[5], this.state[6], this.state[7]);
+            Vector128<uint> x2 = Vector128.Create(this.state[8], this.state[9], this.state[10], this.state[11]);
+            Vector128<uint> x3 = Vector128.Create(this.state[12], this.state[13], this.state[14], this.state[15]);
+            Vector128<uint> start0 = x0;
+            Vector128<uint> start1 = x1;
+            Vector128<uint> start2 = x2;
+            Vector128<uint> start3 = x3;
+
             for (var round = 0; round < 10; round++)
             {
-                QuarterRound(ref working[0], ref working[4], ref working[8], ref working[12]);
-                QuarterRound(ref working[1], ref working[5], ref working[9], ref working[13]);
-                QuarterRound(ref working[2], ref working[6], ref working[10], ref working[14]);
-                QuarterRound(ref working[3], ref working[7], ref working[11], ref working[15]);
-                QuarterRound(ref working[0], ref working[5], ref working[10], ref working[15]);
-                QuarterRound(ref working[1], ref working[6], ref working[11], ref working[12]);
-                QuarterRound(ref working[2], ref working[7], ref working[8], ref working[13]);
-                QuarterRound(ref working[3], ref working[4], ref working[9], ref working[14]);
+                QuarterRound(ref x0, ref x1, ref x2, ref x3);
+                x1 = RotateLanes(x1, 1);
+                x2 = RotateLanes(x2, 2);
+                x3 = RotateLanes(x3, 3);
+
+                QuarterRound(ref x0, ref x1, ref x2, ref x3);
+                x1 = RotateLanes(x1, 3);
+                x2 = RotateLanes(x2, 2);
+                x3 = RotateLanes(x3, 1);
             }
+
+            x0 = Vector128.Add(x0, start0);
+            x1 = Vector128.Add(x1, start1);
+            x2 = Vector128.Add(x2, start2);
+            x3 = Vector128.Add(x3, start3);
+
+            Span<uint> working = stackalloc uint[16];
+            x0.CopyTo(working.Slice(0, 4));
+            x1.CopyTo(working.Slice(4, 4));
+            x2.CopyTo(working.Slice(8, 4));
+            x3.CopyTo(working.Slice(12, 4));
 
             for (var index = 0; index < 16; index++)
             {
-                BinaryPrimitives.WriteUInt32LittleEndian(this.block.AsSpan(index * 4, 4), working[index] + this.state[index]);
+                BinaryPrimitives.WriteUInt32LittleEndian(this.block.AsSpan(index * 4, 4), working[index]);
             }
 
             this.exhausted = this.state[12] == uint.MaxValue;

@@ -28,6 +28,7 @@ namespace Neotales.Crypto
         private static readonly KeySizes[] chaChaLegalBlockSizes = [new KeySizes(64, 64, 0)];
         private static readonly KeySizes[] chaChaLegalKeySizes = [new KeySizes(128, 256, 128)];
         private readonly Csrng rng;
+        private ChaChaRound rounds = ChaChaRound.Twenty;
 
         /// <summary>
         ///  Initializes a new instance of the <see cref="ChaCha20"/> class.
@@ -102,9 +103,22 @@ namespace Neotales.Crypto
         /// Defaults to <see cref="ChaChaRound.Twenty"/>, the only value that is a defined
         /// algorithm. The reduced round values are for analysis and benchmarking, and
         /// using one produces keystream that any ChaCha20 implementation will not
-        /// reproduce.
+        /// reproduce. A value outside the <see cref="ChaChaRound"/> members is rejected
+        /// rather than running a permutation with an undefined round count.
         /// </remarks>
-        public ChaChaRound Rounds { get; set; } = ChaChaRound.Twenty;
+        public ChaChaRound Rounds
+        {
+            get
+            {
+                return this.rounds;
+            }
+
+            set
+            {
+                ChaCha20Transform.ValidateRounds((int)value);
+                this.rounds = value;
+            }
+        }
 
 #pragma warning disable CS0109
 

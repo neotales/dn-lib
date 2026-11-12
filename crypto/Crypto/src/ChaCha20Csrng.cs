@@ -34,11 +34,13 @@ namespace Neotales.Crypto
         public ChaCha20Csrng(byte[] key, byte[] iv)
         {
             this.algo = ChaCha20.Create();
-            this.algo.Key = key;
-            this.algo.IV = iv;
             this.algo.SkipXor = true;
             this.algo.Rounds = ChaChaRound.Twenty;
-            this.transform = this.algo.CreateEncryptor();
+
+            // The 12 byte RFC 8439 nonce does not fit the 8 byte IV property that
+            // SymmetricAlgorithm derives from the 64 bit block size, so pass the key
+            // and nonce to the explicit overload instead.
+            this.transform = this.algo.CreateEncryptor(key, iv);
         }
 
         /// <summary>

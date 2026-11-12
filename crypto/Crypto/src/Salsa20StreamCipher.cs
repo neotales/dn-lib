@@ -1,5 +1,4 @@
 using System.Buffers.Binary;
-using System.Numerics;
 using System.Security.Cryptography;
 
 namespace Neotales.Crypto
@@ -87,14 +86,6 @@ namespace Neotales.Crypto
             this.disposed = true;
         }
 
-        private static void QuarterRound(ref uint a, ref uint b, ref uint c, ref uint d)
-        {
-            b ^= BitOperations.RotateLeft(a + d, 7);
-            c ^= BitOperations.RotateLeft(b + a, 9);
-            d ^= BitOperations.RotateLeft(c + b, 13);
-            a ^= BitOperations.RotateLeft(d + c, 18);
-        }
-
         private void Initialize(ReadOnlySpan<byte> key, ReadOnlySpan<byte> nonce, ulong initialCounter)
         {
             this.state[0] = 0x61707865;
@@ -118,18 +109,7 @@ namespace Neotales.Crypto
         private void GenerateBlock()
         {
             Span<uint> working = stackalloc uint[16];
-            this.state.CopyTo(working);
-            for (var round = 0; round < 10; round++)
-            {
-                QuarterRound(ref working[0], ref working[4], ref working[8], ref working[12]);
-                QuarterRound(ref working[5], ref working[9], ref working[13], ref working[1]);
-                QuarterRound(ref working[10], ref working[14], ref working[2], ref working[6]);
-                QuarterRound(ref working[15], ref working[3], ref working[7], ref working[11]);
-                QuarterRound(ref working[0], ref working[1], ref working[2], ref working[3]);
-                QuarterRound(ref working[5], ref working[6], ref working[7], ref working[4]);
-                QuarterRound(ref working[10], ref working[11], ref working[8], ref working[9]);
-                QuarterRound(ref working[15], ref working[12], ref working[13], ref working[14]);
-            }
+            Salsa20Core.Permute(20, this.state, working);
 
             for (var index = 0; index < 16; index++)
             {

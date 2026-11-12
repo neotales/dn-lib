@@ -301,50 +301,8 @@ namespace Neotales.Crypto
         private static void Salsa208(Span<uint> state)
         {
             Span<uint> working = stackalloc uint[SalsaBlockWords];
-            state.CopyTo(working);
 
-            for (var round = 0; round < 8; round += 2)
-            {
-                working[4] ^= BitOperations.RotateLeft(working[0] + working[12], 7);
-                working[8] ^= BitOperations.RotateLeft(working[4] + working[0], 9);
-                working[12] ^= BitOperations.RotateLeft(working[8] + working[4], 13);
-                working[0] ^= BitOperations.RotateLeft(working[12] + working[8], 18);
-
-                working[9] ^= BitOperations.RotateLeft(working[5] + working[1], 7);
-                working[13] ^= BitOperations.RotateLeft(working[9] + working[5], 9);
-                working[1] ^= BitOperations.RotateLeft(working[13] + working[9], 13);
-                working[5] ^= BitOperations.RotateLeft(working[1] + working[13], 18);
-
-                working[14] ^= BitOperations.RotateLeft(working[10] + working[6], 7);
-                working[2] ^= BitOperations.RotateLeft(working[14] + working[10], 9);
-                working[6] ^= BitOperations.RotateLeft(working[2] + working[14], 13);
-                working[10] ^= BitOperations.RotateLeft(working[6] + working[2], 18);
-
-                working[3] ^= BitOperations.RotateLeft(working[15] + working[11], 7);
-                working[7] ^= BitOperations.RotateLeft(working[3] + working[15], 9);
-                working[11] ^= BitOperations.RotateLeft(working[7] + working[3], 13);
-                working[15] ^= BitOperations.RotateLeft(working[11] + working[7], 18);
-
-                working[1] ^= BitOperations.RotateLeft(working[0] + working[3], 7);
-                working[2] ^= BitOperations.RotateLeft(working[1] + working[0], 9);
-                working[3] ^= BitOperations.RotateLeft(working[2] + working[1], 13);
-                working[0] ^= BitOperations.RotateLeft(working[3] + working[2], 18);
-
-                working[6] ^= BitOperations.RotateLeft(working[5] + working[4], 7);
-                working[7] ^= BitOperations.RotateLeft(working[6] + working[5], 9);
-                working[4] ^= BitOperations.RotateLeft(working[7] + working[6], 13);
-                working[5] ^= BitOperations.RotateLeft(working[4] + working[7], 18);
-
-                working[11] ^= BitOperations.RotateLeft(working[10] + working[9], 7);
-                working[8] ^= BitOperations.RotateLeft(working[11] + working[10], 9);
-                working[9] ^= BitOperations.RotateLeft(working[8] + working[11], 13);
-                working[10] ^= BitOperations.RotateLeft(working[9] + working[8], 18);
-
-                working[12] ^= BitOperations.RotateLeft(working[15] + working[14], 7);
-                working[13] ^= BitOperations.RotateLeft(working[12] + working[15], 9);
-                working[14] ^= BitOperations.RotateLeft(working[13] + working[12], 13);
-                working[15] ^= BitOperations.RotateLeft(working[14] + working[13], 18);
-            }
+            Salsa20Core.Permute(8, state, working);
 
             for (var index = 0; index < SalsaBlockWords; index++)
             {

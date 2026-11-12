@@ -35,11 +35,9 @@ namespace Neotales.Crypto
         public Salsa20Csrng(byte[] key, byte[] iv)
         {
             this.algo = Salsa20.Create();
-            this.algo.Key = key;
-            this.algo.IV = iv;
             this.algo.SkipXor = true;
             this.algo.Rounds = SalsaRounds.Ten;
-            this.transform = this.algo.CreateEncryptor();
+            this.transform = this.algo.CreateEncryptor(key, iv);
         }
 
         /// <summary>

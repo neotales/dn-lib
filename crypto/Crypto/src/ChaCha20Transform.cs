@@ -1,7 +1,5 @@
 using System.Buffers.Binary;
-using System.Diagnostics.CodeAnalysis;
-using System.Numerics;
-using System.Runtime.CompilerServices;
+using System.Runtime.Intrinsics;
 using System.Security.Cryptography;
 
 namespace Neotales.Crypto
@@ -26,6 +24,15 @@ namespace Neotales.Crypto
 
         private static readonly uint[] tau = [0x61707865, 0x3120646E, 0x79622D36, 0x6B206574];
 
+        private static readonly Vector128<byte> laneRotate1 =
+            Vector128.Create((byte)4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 0, 1, 2, 3);
+
+        private static readonly Vector128<byte> laneRotate2 =
+            Vector128.Create((byte)8, 9, 10, 11, 12, 13, 14, 15, 0, 1, 2, 3, 4, 5, 6, 7);
+
+        private static readonly Vector128<byte> laneRotate3 =
+            Vector128.Create((byte)12, 13, 14, 15, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11);
+
         private readonly int rounds;
 
         private readonly bool skipXor;
@@ -36,7 +43,11 @@ namespace Neotales.Crypto
 
         private readonly byte[] bitSet = new byte[64];
 
+        private readonly int counterWords;
+
         private bool isDisposed;
+
+        private bool counterExhausted;
 
         private int bytesRemaining;
 
@@ -62,7 +73,17 @@ namespace Neotales.Crypto
         {
             this.skipXor = skipXor;
             this.rounds = (int)rounds;
+            ValidateRounds(this.rounds);
             this.state = CreateState(key, iv, counter);
+            this.counterWords = iv.Length switch
+            {
+                8 => 2,
+                12 => 1,
+                16 => 4,
+                _ => throw new ArgumentException(
+                    "ChaCha20 requires an 8, 12 or 16 byte nonce.",
+                    nameof(iv)),
+            };
         }
 
         /// <summary>Finalizes an instance of the <see cref="ChaCha20Transform"/> class.</summary>
@@ -143,20 +164,32 @@ namespace Neotales.Crypto
             {
                 if (this.bytesRemaining == 0)
                 {
-                    AddXorRotate(this.rounds, this.state, this.stateBuffer, this.bitSet);
+                    if (this.counterExhausted)
+                    {
+                        throw new CryptographicException(
+                            "ChaCha20 cannot reuse a nonce after the block counter is exhausted.");
+                    }
+
+                    this.counterExhausted = AddXorRotate(
+                        this.rounds,
+                        this.state,
+                        this.stateBuffer,
+                        this.bitSet,
+                        this.counterWords);
                     this.bytesRemaining = 64;
                 }
 
                 var length = Math.Min(this.bytesRemaining, inputCount);
+                var keystreamOffset = this.bitSet.Length - this.bytesRemaining;
 
                 if (this.skipXor)
                 {
-                    Array.Copy(this.bitSet, inputOffset, outputBuffer, outputOffset, length);
+                    Array.Copy(this.bitSet, keystreamOffset, outputBuffer, outputOffset, length);
                 }
                 else
                 {
                     for (int i = 0; i < length; i++)
-                        outputBuffer[outputOffset + i] = (byte)(inputBuffer[inputOffset + i] ^ this.bitSet[i]);
+                        outputBuffer[outputOffset + i] = (byte)(inputBuffer[inputOffset + i] ^ this.bitSet[keystreamOffset + i]);
                 }
 
                 this.bytesRemaining -= length;
@@ -221,13 +254,15 @@ namespace Neotales.Crypto
         /// <paramref name="counter"/> argument is ignored for that form.
         /// </para>
         /// <para>
-        /// A nonce of any other length leaves the last three words at zero rather than
-        /// throwing, because the caller is the <see cref="ChaCha20"/> transform and it
-        /// has already validated the length.
+        /// A nonce of any other length and a key of any other length are rejected
+        /// rather than leaving state words at zero.
         /// </para>
         /// </remarks>
         internal static uint[] CreateState(byte[] key, byte[] iv, int counter)
         {
+            ValidateKey(key);
+            ValidateIv(iv);
+
             var state = new uint[16];
             var constants = key.Length == 32 ? sigma : tau;
             var offset = key.Length - 16;
@@ -286,31 +321,77 @@ namespace Neotales.Crypto
         /// <param name="output">A 64 byte array that receives the block.</param>
         /// <remarks>
         /// The state is advanced here rather than by the caller, so a transform that
-        /// keeps two blocks in hand still advances exactly once per generated block. The
-        /// 64-bit counter is carried in two words, so the high word only advances when
-        /// the low word wraps.
+        /// keeps two blocks in hand still advances exactly once per generated block. This
+        /// overload is for the 12 byte nonce: its counter is the single word at
+        /// <c>state[12]</c>, and wrapping it does not carry into a nonce word.
         /// </remarks>
         internal static void AddXorRotate(int rounds, uint[] state, uint[] buffer, byte[] output)
+            => AddXorRotate(rounds, state, buffer, output, 1);
+
+        /// <summary>
+        /// Runs the permutation once, adds the state back, writes the 64 byte block, and
+        /// advances the block counter.
+        /// </summary>
+        /// <param name="rounds">The number of rounds the permutation runs.</param>
+        /// <param name="state">The state, whose counter words are advanced.</param>
+        /// <param name="buffer">A 16 element working array the caller supplies.</param>
+        /// <param name="output">A 64 byte array that receives the block.</param>
+        /// <param name="counterWords">
+        /// How many words starting at <c>state[12]</c> hold the block counter: 2 for the
+        /// 64-bit counter of the 8 byte nonce, 1 for the 32-bit counter of the 12 byte
+        /// nonce, and 4 for the 128-bit counter of the 16 byte nonce.
+        /// </param>
+        /// <returns>
+        /// <see langword="true"/> when the counter wrapped and another block would reuse
+        /// the keystream.
+        /// </returns>
+        internal static bool AddXorRotate(
+            int rounds,
+            uint[] state,
+            uint[] buffer,
+            byte[] output,
+            int counterWords)
         {
-            Array.Copy(state, buffer, state.Length);
+            ValidateRounds(rounds);
+            if (counterWords is < 1 or > 4)
+            {
+                throw new ArgumentOutOfRangeException(nameof(counterWords));
+            }
+
+            Vector128<uint> x0 = Vector128.Create(state[0], state[1], state[2], state[3]);
+            Vector128<uint> x1 = Vector128.Create(state[4], state[5], state[6], state[7]);
+            Vector128<uint> x2 = Vector128.Create(state[8], state[9], state[10], state[11]);
+            Vector128<uint> x3 = Vector128.Create(state[12], state[13], state[14], state[15]);
+            Vector128<uint> start0 = x0;
+            Vector128<uint> start1 = x1;
+            Vector128<uint> start2 = x2;
+            Vector128<uint> start3 = x3;
 
             for (int i = rounds; i > 0; i -= 2)
             {
-                QuarterRound(buffer, 0, 4, 8, 12);
-                QuarterRound(buffer, 1, 5, 9, 13);
-                QuarterRound(buffer, 2, 6, 10, 14);
-                QuarterRound(buffer, 3, 7, 11, 15);
+                QuarterRound(ref x0, ref x1, ref x2, ref x3);
+                x1 = RotateLanes(x1, 1);
+                x2 = RotateLanes(x2, 2);
+                x3 = RotateLanes(x3, 3);
 
-                QuarterRound(buffer, 0, 5, 10, 15);
-                QuarterRound(buffer, 1, 6, 11, 12);
-                QuarterRound(buffer, 2, 7, 8, 13);
-                QuarterRound(buffer, 3, 4, 9, 14);
+                QuarterRound(ref x0, ref x1, ref x2, ref x3);
+                x1 = RotateLanes(x1, 3);
+                x2 = RotateLanes(x2, 2);
+                x3 = RotateLanes(x3, 1);
             }
+
+            x0 = Vector128.Add(x0, start0);
+            x1 = Vector128.Add(x1, start1);
+            x2 = Vector128.Add(x2, start2);
+            x3 = Vector128.Add(x3, start3);
+
+            x0.CopyTo(buffer.AsSpan(0, 4));
+            x1.CopyTo(buffer.AsSpan(4, 4));
+            x2.CopyTo(buffer.AsSpan(8, 4));
+            x3.CopyTo(buffer.AsSpan(12, 4));
 
             for (int i = 16; i-- > 0;)
             {
-                buffer[i] += state[i];
-
                 // converts unit to little endian using an offset.
                 output[i << 2] = (byte)buffer[i];
                 output[(i << 2) + 1] = (byte)(buffer[i] >> 8);
@@ -318,10 +399,24 @@ namespace Neotales.Crypto
                 output[(i << 2) + 3] = (byte)(buffer[i] >> 24);
             }
 
-            state[12] = unchecked(state[12] + 1);
-            if (state[12] <= 0)
+            return AdvanceCounter(state, counterWords);
+        }
+
+        /// <summary>
+        /// Rejects a round count that the <see cref="ChaChaRound"/> enum does not define.
+        /// </summary>
+        /// <param name="rounds">The number of rounds the permutation is asked to run.</param>
+        /// <exception cref="ArgumentOutOfRangeException">
+        /// <paramref name="rounds"/> is not 8, 12 or 20.
+        /// </exception>
+        internal static void ValidateRounds(int rounds)
+        {
+            if (rounds is not (8 or 12 or 20))
             {
-                state[13] = unchecked(state[13] + 1);
+                throw new ArgumentOutOfRangeException(
+                    nameof(rounds),
+                    rounds,
+                    "ChaCha20 rounds must be 8, 12 or 20.");
             }
         }
 
@@ -333,40 +428,94 @@ namespace Neotales.Crypto
         /// from a finalizer.
         /// </param>
         /// <remarks>
-        /// The clearing only happens on the disposing path. A finalizer runs after the
-        /// managed heap is already being torn down for the thread that queued it, and
-        /// touching the arrays from there is not reliable, so the finalizer exists to mark
-        /// the object unreachable and <see cref="Dispose()"/> is the path that clears.
+        /// Both paths clear. The finalizer calls this method with
+        /// <see langword="false"/>, and the arrays are ordinary managed arrays, so
+        /// clearing them there is safe and is the last chance to remove the key and
+        /// keystream from the heap.
         /// </remarks>
         protected virtual void Dispose(bool disposing)
         {
             if (this.isDisposed)
                 return;
 
-            if (disposing)
+            this.isDisposed = true;
+            Array.Clear(this.bitSet, 0, this.bitSet.Length);
+            Array.Clear(this.stateBuffer, 0, this.stateBuffer.Length);
+            if (this.state is not null)
             {
-                this.isDisposed = true;
-                Array.Clear(this.bitSet, 0, this.bitSet.Length);
                 Array.Clear(this.state, 0, this.state.Length);
-                Array.Clear(this.stateBuffer, 0, this.stateBuffer.Length);
             }
         }
 
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        [SuppressMessage("Major Bug", "S4143:Collection elements should not be replaced unconditionally")]
-        private static void QuarterRound(uint[] set, uint a, uint b, uint c, uint d)
+        private static void QuarterRound(
+            ref Vector128<uint> a,
+            ref Vector128<uint> b,
+            ref Vector128<uint> c,
+            ref Vector128<uint> d)
         {
-            set[a] = unchecked(set[a] + set[b]);
-            set[d] = BitOperations.RotateLeft(set[d] ^ set[a], 16);
+            a = Vector128.Add(a, b);
+            d = RotateLeft(Vector128.Xor(d, a), 16);
 
-            set[c] = unchecked(set[c] + set[d]);
-            set[b] = BitOperations.RotateLeft(set[b] ^ set[c], 12);
+            c = Vector128.Add(c, d);
+            b = RotateLeft(Vector128.Xor(b, c), 12);
 
-            set[a] = unchecked(set[a] + set[b]);
-            set[d] = BitOperations.RotateLeft(set[d] ^ set[a], 8);
+            a = Vector128.Add(a, b);
+            d = RotateLeft(Vector128.Xor(d, a), 8);
 
-            set[c] = unchecked(set[c] + set[d]);
-            set[b] = BitOperations.RotateLeft(set[b] ^ set[c], 7);
+            c = Vector128.Add(c, d);
+            b = RotateLeft(Vector128.Xor(b, c), 7);
+        }
+
+        private static Vector128<uint> RotateLeft(Vector128<uint> value, int bits)
+            => Vector128.BitwiseOr(
+                Vector128.ShiftLeft(value, bits),
+                Vector128.ShiftRightLogical(value, 32 - bits));
+
+        private static Vector128<uint> RotateLanes(Vector128<uint> value, int lanes)
+        {
+            var indices = lanes switch
+            {
+                1 => laneRotate1,
+                2 => laneRotate2,
+                3 => laneRotate3,
+                _ => throw new ArgumentOutOfRangeException(nameof(lanes)),
+            };
+
+            return Vector128.Shuffle(value.AsByte(), indices).AsUInt32();
+        }
+
+        private static bool AdvanceCounter(uint[] state, int counterWords)
+        {
+            for (int i = 0; i < counterWords; i++)
+            {
+                state[12 + i] = unchecked(state[12 + i] + 1);
+                if (state[12 + i] != 0)
+                    return false;
+            }
+
+            return true;
+        }
+
+        private static void ValidateKey(byte[] key)
+        {
+            ArgumentNullException.ThrowIfNull(key);
+
+            if (key.Length is not (16 or 32))
+            {
+                throw new CryptographicException("ChaCha20 requires a 16 or 32 byte key.");
+            }
+        }
+
+        private static void ValidateIv(byte[] iv)
+        {
+            ArgumentNullException.ThrowIfNull(iv);
+
+            if (iv.Length is not (8 or 12 or 16))
+            {
+                throw new ArgumentException(
+                    "ChaCha20 requires an 8, 12 or 16 byte nonce.",
+                    nameof(iv));
+            }
         }
 
         private void CheckDisposed()

@@ -1,7 +1,5 @@
 using System.Buffers.Binary;
-using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
-using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
 
 namespace Neotales.Crypto
@@ -18,6 +16,8 @@ namespace Neotales.Crypto
         private KeySizes[]? legalKeySizes;
 
         private Csrng? rng;
+
+        private SalsaRounds rounds = SalsaRounds.Twenty;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="Salsa20"/> class.
@@ -44,10 +44,23 @@ namespace Neotales.Crypto
         /// Assert.Equal(SalsaRounds.Twelve, salsa.Rounds);
         /// </code>
         /// </example>
+        /// <para>
+        /// A value outside the <see cref="SalsaRounds"/> members is rejected rather than
+        /// running a permutation with an undefined round count.
+        /// </para>
         /// </remarks>
         public SalsaRounds Rounds
         {
-            get; set;
+            get
+            {
+                return this.rounds;
+            }
+
+            set
+            {
+                Salsa20Core.ValidateRounds((int)value);
+                this.rounds = value;
+            }
         }
 
         /// <summary>
@@ -194,10 +207,13 @@ namespace Neotales.Crypto
 
             private bool isDisposed;
 
+            private bool counterExhausted;
+
             private int bytesRemaining;
 
             public Salsa20CryptoTransform(byte[] key, byte[] iv, int rounds, bool skipXor)
             {
+                Salsa20Core.ValidateRounds(rounds);
                 this.state = CreateState(key, iv);
                 this.rounds = rounds;
                 this.skipXor = skipXor;
@@ -256,19 +272,30 @@ namespace Neotales.Crypto
                 {
                     if (this.bytesRemaining == 0)
                     {
-                        AddRotateXor(this.rounds, this.state, this.stateBuffer, this.bitSet);
+                        if (this.counterExhausted)
+                        {
+                            throw new CryptographicException(
+                                "Salsa20 cannot reuse a nonce after the block counter is exhausted.");
+                        }
+
+                        this.counterExhausted = AddRotateXor(
+                            this.rounds,
+                            this.state,
+                            this.stateBuffer,
+                            this.bitSet);
                         this.bytesRemaining = 64;
                     }
 
                     var length = Math.Min(this.bytesRemaining, inputCount);
+                    var keystreamOffset = this.bitSet.Length - this.bytesRemaining;
                     if (this.skipXor)
                     {
-                        Array.Copy(this.bitSet, inputOffset, outputBuffer, outputOffset, length);
+                        Array.Copy(this.bitSet, keystreamOffset, outputBuffer, outputOffset, length);
                     }
                     else
                     {
                         for (int i = 0; i < length; i++)
-                            outputBuffer[outputOffset + i] = (byte)(inputBuffer[inputOffset + i] ^ this.bitSet[i]);
+                            outputBuffer[outputOffset + i] = (byte)(inputBuffer[inputOffset + i] ^ this.bitSet[keystreamOffset + i]);
                     }
 
                     this.bytesRemaining -= length;
@@ -292,73 +319,21 @@ namespace Neotales.Crypto
 
             protected virtual void Dispose(bool isDisposing)
             {
-                if (!isDisposing)
+                if (this.isDisposed)
                     return;
 
-                Array.Clear(this.stateBuffer, 0, this.stateBuffer.Length);
-                Array.Clear(this.state, 0, this.state.Length);
                 this.isDisposed = true;
+                Array.Clear(this.bitSet, 0, this.bitSet.Length);
+                Array.Clear(this.stateBuffer, 0, this.stateBuffer.Length);
+                if (this.state is not null)
+                {
+                    Array.Clear(this.state, 0, this.state.Length);
+                }
             }
 
-            private static void AddRotateXor(int rounds, uint[] state, uint[] buffer, byte[] output)
+            private static bool AddRotateXor(int rounds, uint[] state, uint[] buffer, byte[] output)
             {
-                Array.Copy(state, buffer, state.Length);
-
-                // 8 quarter rounds = 2 rounds
-                for (var i = rounds; i > 0; i -= 2)
-                {
-                    QuarterRound(buffer, 0, 4, 8, 12); // column 1
-                    QuarterRound(buffer, 5, 9, 13, 1);
-                    QuarterRound(buffer, 10, 14, 2, 6);
-                    QuarterRound(buffer, 15, 3, 7, 11);
-
-                    QuarterRound(buffer, 0, 1, 2, 3); // column 1
-                    QuarterRound(buffer, 5, 6, 7, 4);
-                    QuarterRound(buffer, 10, 11, 8, 9);
-                    QuarterRound(buffer, 15, 12, 13, 14);
-
-                    /*
-                    buffer[4] ^= BitOperations.RotateLeft(buffer[0] + buffer[12], 7);
-                    buffer[8] ^= BitOperations.RotateLeft(buffer[4] + buffer[0], 9);
-                    buffer[12] ^= BitOperations.RotateLeft(buffer[8] + buffer[4], 13);
-                    buffer[0] ^= BitOperations.RotateLeft(buffer[12] + buffer[8], 18);
-
-                    buffer[9] ^= BitOperations.RotateLeft(buffer[5] + buffer[1], 7);
-                    buffer[13] ^= BitOperations.RotateLeft(buffer[9] + buffer[5], 9);
-                    buffer[1] ^= BitOperations.RotateLeft(buffer[13] + buffer[9], 13);
-                    buffer[5] ^= BitOperations.RotateLeft(buffer[1] + buffer[13], 18);
-
-                    buffer[14] ^= BitOperations.RotateLeft(buffer[10] + buffer[6], 7);
-                    buffer[2] ^= BitOperations.RotateLeft(buffer[14] + buffer[10], 9);
-                    buffer[6] ^= BitOperations.RotateLeft(buffer[2] + buffer[14], 13);
-                    buffer[10] ^= BitOperations.RotateLeft(buffer[6] + buffer[2], 18);
-
-                    buffer[3] ^= BitOperations.RotateLeft(buffer[15] + buffer[11], 7);
-                    buffer[7] ^= BitOperations.RotateLeft(buffer[3] + buffer[15], 9);
-                    buffer[11] ^= BitOperations.RotateLeft(buffer[7] + buffer[3], 13);
-                    buffer[15] ^= BitOperations.RotateLeft(buffer[11] + buffer[7], 18);
-
-                    buffer[1] ^= BitOperations.RotateLeft(buffer[0] + buffer[3], 7);
-                    buffer[2] ^= BitOperations.RotateLeft(buffer[1] + buffer[0], 9);
-                    buffer[3] ^= BitOperations.RotateLeft(buffer[2] + buffer[1], 13);
-                    buffer[0] ^= BitOperations.RotateLeft(buffer[3] + buffer[2], 18);
-
-                    buffer[6] ^= BitOperations.RotateLeft(buffer[5] + buffer[4], 7);
-                    buffer[7] ^= BitOperations.RotateLeft(buffer[6] + buffer[5], 9);
-                    buffer[4] ^= BitOperations.RotateLeft(buffer[7] + buffer[6], 13);
-                    buffer[5] ^= BitOperations.RotateLeft(buffer[4] + buffer[7], 18);
-
-                    buffer[11] ^= BitOperations.RotateLeft(buffer[10] + buffer[9], 7);
-                    buffer[8] ^= BitOperations.RotateLeft(buffer[11] + buffer[10], 9);
-                    buffer[9] ^= BitOperations.RotateLeft(buffer[8] + buffer[11], 13);
-                    buffer[10] ^= BitOperations.RotateLeft(buffer[9] + buffer[8], 18);
-
-                    buffer[12] ^= BitOperations.RotateLeft(buffer[15] + buffer[14], 7);
-                    buffer[13] ^= BitOperations.RotateLeft(buffer[12] + buffer[15], 9);
-                    buffer[14] ^= BitOperations.RotateLeft(buffer[13] + buffer[12], 13);
-                    buffer[15] ^= BitOperations.RotateLeft(buffer[14] + buffer[13], 18);
-                    */
-                }
+                Salsa20Core.Permute(rounds, state, buffer);
 
                 for (int i = 0; i < 16; i++)
                 {
@@ -375,20 +350,25 @@ namespace Neotales.Crypto
                 state[8]++;
                 if (state[8] == 0)
                     state[9]++;
-            }
 
-            [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            [SuppressMessage("Major Bug", "S4143:Collection elements should not be replaced unconditionally")]
-            private static void QuarterRound(uint[] set, uint a, uint b, uint c, uint d)
-            {
-                set[b] ^= BitOperations.RotateLeft(unchecked(set[a] + set[d]), 7);
-                set[c] ^= BitOperations.RotateLeft(unchecked(set[b] + set[a]), 9);
-                set[d] ^= BitOperations.RotateLeft(unchecked(set[c] + set[b]), 13);
-                set[a] ^= BitOperations.RotateLeft(unchecked(set[d] + set[c]), 18);
+                return state[8] == 0 && state[9] == 0;
             }
 
             private static uint[] CreateState(byte[] key, byte[] iv)
             {
+                ArgumentNullException.ThrowIfNull(key);
+                ArgumentNullException.ThrowIfNull(iv);
+
+                if (key.Length is not (16 or 32))
+                {
+                    throw new CryptographicException("Salsa20 requires a 16 or 32 byte key.");
+                }
+
+                if (iv.Length != 8)
+                {
+                    throw new ArgumentException("Salsa20 requires an 8 byte nonce.", nameof(iv));
+                }
+
                 int offset = key.Length - 16;
                 uint[] expand = key.Length == 32 ? sigma : tau;
                 uint[] state = new uint[16];
@@ -425,6 +405,115 @@ namespace Neotales.Crypto
             private void CheckDisposed()
             {
                 ObjectDisposedException.ThrowIf(this.isDisposed, this);
+            }
+        }
+    }
+
+    /// <summary>
+    /// The Salsa20 permutation, shared by the stream transform and scrypt's Salsa20/8.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// The permutation is scalar. A <c>Vector128&lt;T&gt;</c> form was measured and was
+    /// slower than this code for both Salsa20/20 and Salsa20/8, so the faster scalar
+    /// form is the one kept. The measurement is recorded in
+    /// <c>StreamCipherBenchmarkTests</c>.
+    /// </para>
+    /// <para>
+    /// <see cref="Permute"/> writes the raw permutation; the caller adds the input state
+    /// back, which is what the Salsa20 block function specifies.
+    /// </para>
+    /// </remarks>
+    internal static class Salsa20Core
+    {
+        /// <summary>
+        /// Writes the raw Salsa20 permutation of <paramref name="input"/> to
+        /// <paramref name="output"/>. The caller adds the input words back.
+        /// </summary>
+        /// <param name="rounds">The number of rounds the permutation runs.</param>
+        /// <param name="input">The 16 word input state.</param>
+        /// <param name="output">The 16 word array that receives the permuted state.</param>
+        /// <exception cref="ArgumentOutOfRangeException">
+        /// <paramref name="rounds"/> is not 8, 10, 12 or 20.
+        /// </exception>
+        /// <exception cref="ArgumentException">
+        /// <paramref name="input"/> or <paramref name="output"/> has fewer than 16 words.
+        /// </exception>
+        internal static void Permute(int rounds, ReadOnlySpan<uint> input, Span<uint> output)
+        {
+            ValidateRounds(rounds);
+
+            if (input.Length < 16)
+            {
+                throw new ArgumentException("The Salsa20 state must have 16 words.", nameof(input));
+            }
+
+            if (output.Length < 16)
+            {
+                throw new ArgumentException("The Salsa20 output must have 16 words.", nameof(output));
+            }
+
+            input[..16].CopyTo(output);
+
+            for (var round = 0; round < rounds; round += 2)
+            {
+                output[4] ^= BitOperations.RotateLeft(output[0] + output[12], 7);
+                output[8] ^= BitOperations.RotateLeft(output[4] + output[0], 9);
+                output[12] ^= BitOperations.RotateLeft(output[8] + output[4], 13);
+                output[0] ^= BitOperations.RotateLeft(output[12] + output[8], 18);
+
+                output[9] ^= BitOperations.RotateLeft(output[5] + output[1], 7);
+                output[13] ^= BitOperations.RotateLeft(output[9] + output[5], 9);
+                output[1] ^= BitOperations.RotateLeft(output[13] + output[9], 13);
+                output[5] ^= BitOperations.RotateLeft(output[1] + output[13], 18);
+
+                output[14] ^= BitOperations.RotateLeft(output[10] + output[6], 7);
+                output[2] ^= BitOperations.RotateLeft(output[14] + output[10], 9);
+                output[6] ^= BitOperations.RotateLeft(output[2] + output[14], 13);
+                output[10] ^= BitOperations.RotateLeft(output[6] + output[2], 18);
+
+                output[3] ^= BitOperations.RotateLeft(output[15] + output[11], 7);
+                output[7] ^= BitOperations.RotateLeft(output[3] + output[15], 9);
+                output[11] ^= BitOperations.RotateLeft(output[7] + output[3], 13);
+                output[15] ^= BitOperations.RotateLeft(output[11] + output[7], 18);
+
+                output[1] ^= BitOperations.RotateLeft(output[0] + output[3], 7);
+                output[2] ^= BitOperations.RotateLeft(output[1] + output[0], 9);
+                output[3] ^= BitOperations.RotateLeft(output[2] + output[1], 13);
+                output[0] ^= BitOperations.RotateLeft(output[3] + output[2], 18);
+
+                output[6] ^= BitOperations.RotateLeft(output[5] + output[4], 7);
+                output[7] ^= BitOperations.RotateLeft(output[6] + output[5], 9);
+                output[4] ^= BitOperations.RotateLeft(output[7] + output[6], 13);
+                output[5] ^= BitOperations.RotateLeft(output[4] + output[7], 18);
+
+                output[11] ^= BitOperations.RotateLeft(output[10] + output[9], 7);
+                output[8] ^= BitOperations.RotateLeft(output[11] + output[10], 9);
+                output[9] ^= BitOperations.RotateLeft(output[8] + output[11], 13);
+                output[10] ^= BitOperations.RotateLeft(output[9] + output[8], 18);
+
+                output[12] ^= BitOperations.RotateLeft(output[15] + output[14], 7);
+                output[13] ^= BitOperations.RotateLeft(output[12] + output[15], 9);
+                output[14] ^= BitOperations.RotateLeft(output[13] + output[12], 13);
+                output[15] ^= BitOperations.RotateLeft(output[14] + output[13], 18);
+            }
+        }
+
+        /// <summary>
+        /// Rejects a round count that the <see cref="SalsaRounds"/> enum does not define.
+        /// </summary>
+        /// <param name="rounds">The number of rounds the permutation is asked to run.</param>
+        /// <exception cref="ArgumentOutOfRangeException">
+        /// <paramref name="rounds"/> is not 8, 10, 12 or 20.
+        /// </exception>
+        internal static void ValidateRounds(int rounds)
+        {
+            if (rounds is not (8 or 10 or 12 or 20))
+            {
+                throw new ArgumentOutOfRangeException(
+                    nameof(rounds),
+                    rounds,
+                    "Salsa20 rounds must be 8, 10, 12 or 20.");
             }
         }
     }
