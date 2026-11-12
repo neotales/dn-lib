@@ -331,14 +331,21 @@ namespace Neotales.Crypto
         {
             var publicKey = ReadPublicKey(key);
             var privateExponentBytes = NormalizeUnsigned(key.D, "RSA private exponent");
-            var privateExponent = new BigInteger(privateExponentBytes, isUnsigned: true, isBigEndian: true);
-            if (privateExponent <= BigInteger.Zero || privateExponent >= publicKey.modulus)
+            var transferred = false;
+            try
             {
-                CryptographicOperations.ZeroMemory(privateExponentBytes);
-                throw new CryptographicException("The RSA private exponent is invalid.");
-            }
+                var privateExponent = new BigInteger(privateExponentBytes, isUnsigned: true, isBigEndian: true);
+                if (privateExponent <= BigInteger.Zero || privateExponent >= publicKey.modulus)
+                    throw new CryptographicException("The RSA private exponent is invalid.");
 
-            return (publicKey.modulus, publicKey.exponent, privateExponentBytes, publicKey.length);
+                transferred = true;
+                return (publicKey.modulus, publicKey.exponent, privateExponentBytes, publicKey.length);
+            }
+            finally
+            {
+                if (!transferred)
+                    CryptographicOperations.ZeroMemory(privateExponentBytes);
+            }
         }
 
         private static byte[] NormalizeUnsigned(byte[]? value, string name)
