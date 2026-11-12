@@ -1,4 +1,10 @@
 #nullable enable
+Neotales.Docker.ContainerNetworkingConfiguration
+Neotales.Docker.ContainerNetworkingConfiguration.ContainerNetworkingConfiguration() -> void
+Neotales.Docker.ContainerNetworkingConfiguration.Endpoints.get -> System.Collections.Generic.IReadOnlyDictionary<string!, Neotales.Docker.NetworkEndpointConfiguration!>!
+Neotales.Docker.ContainerNetworkingConfiguration.Endpoints.init -> void
+Neotales.Docker.CreateContainerParameters.NetworkingConfiguration.get -> Neotales.Docker.ContainerNetworkingConfiguration?
+Neotales.Docker.CreateContainerParameters.NetworkingConfiguration.init -> void
 Neotales.Docker.ISessionOperations.OpenBuildKitAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.IO.Stream!>!
 Neotales.Docker.ISessionOperations.OpenBuildKitSessionAsync(string! id, System.Collections.Generic.IReadOnlyList<string!>! methods, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.IO.Stream!>!
 const Neotales.Docker.DockerConfigCredentials.DockerHubRegistry = "https://index.docker.io/v1/" -> string!
@@ -1415,6 +1421,8 @@ Neotales.Docker.NetworkEndpointConfiguration.Ipv4Address.get -> string?
 Neotales.Docker.NetworkEndpointConfiguration.Ipv4Address.init -> void
 Neotales.Docker.NetworkEndpointConfiguration.Ipv6Address.get -> string?
 Neotales.Docker.NetworkEndpointConfiguration.Ipv6Address.init -> void
+Neotales.Docker.NetworkEndpointConfiguration.MacAddress.get -> string?
+Neotales.Docker.NetworkEndpointConfiguration.MacAddress.init -> void
 Neotales.Docker.NetworkEndpointConfiguration.NetworkEndpointConfiguration() -> void
 Neotales.Docker.NetworkIpam
 Neotales.Docker.NetworkIpam.Config.get -> System.Collections.Generic.IReadOnlyList<Neotales.Docker.NetworkIpamPool!>?

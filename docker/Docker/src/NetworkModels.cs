@@ -247,6 +247,14 @@ namespace Neotales.Docker
     /// <summary>Specifies Docker network endpoint settings.</summary>
     public sealed class NetworkEndpointConfiguration
     {
+        /// <summary>Gets the endpoint MAC address, including at container creation.</summary>
+        [JsonPropertyName("MacAddress")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public string? MacAddress
+        {
+            get; init;
+        }
+
         /// <summary>Gets endpoint aliases.</summary>
         [JsonPropertyName("Aliases")]
         public IReadOnlyList<string>? Aliases
@@ -267,6 +275,14 @@ namespace Neotales.Docker
         {
             get; init;
         }
+    }
+
+    /// <summary>Create-time container network attachments.</summary>
+    public sealed class ContainerNetworkingConfiguration
+    {
+        /// <summary>Gets endpoint settings keyed by Engine network name.</summary>
+        [JsonPropertyName("EndpointsConfig")]
+        public IReadOnlyDictionary<string, NetworkEndpointConfiguration> Endpoints { get; init; } = new Dictionary<string, NetworkEndpointConfiguration>(StringComparer.Ordinal);
     }
 
     /// <summary>Specifies Docker network prune filters.</summary>

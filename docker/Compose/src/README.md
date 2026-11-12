@@ -1,5 +1,51 @@
 # Neotales.Docker.Compose
 
+## Local apply field preservation
+
+`ComposeResolver` merges `extends` before service/profile selection, including
+local `extends.file` chains. Child maps override parent keys, command/entrypoint
+lists replace rather than append, and mount targets identify overridden mounts.
+Cycles, missing parents, and unreadable/remote parent files are errors that prevent
+planning. Referenced services do not implicitly import their top-level resources;
+declare those networks, secrets, and configs in the application file.
+
+Local apply now uses these resolved fields rather than retaining them only as
+document syntax:
+
+- File-backed secrets/configs become read-only bind mounts. Secret defaults are
+  `/run/secrets/<source>`; config defaults are `/<source>`. Relative source files
+  resolve against their Compose file. File sources retain their host permissions,
+  as in Compose's file-bind implementation; uid/gid/mode overrides are diagnosed.
+- `deploy.resources` CPU/memory/PID limits, memory reservations, and device
+  reservations populate `HostConfig`. Conflicting service-level values are
+  rejected. CPU reservations remain in the typed model: local Engine HostConfig
+  has no CPU-reservation field, unlike Swarm.
+- `use_api_socket` adds a read/write bind at `/var/run/docker.sock`. A real local
+  Unix Engine client supplies the source path; other transports/custom engines
+  need `ComposeExecutionOptions.ApiSocketPath`. This remains subject to
+  `ComposePlanPolicy.AllowDockerSocketMounts`. It grants daemon authority; Docker
+  credential files are not automatically mounted.
+- MAC addresses go in create-time `NetworkingConfig.EndpointsConfig`, not the
+  removed Engine 29 `Config.MacAddress` field. Network-specific MACs are kept; a
+  service-level MAC goes to its highest-priority network. Host/none/shared-container
+  network modes cannot take endpoint MACs and are refused.
+- Inherited `build.secrets` and `build.ssh` remain on the build request and use the
+  default-driver BuildKit path below.
+
+`ComposeExecutionOptions.MaterializationPolicy` controls material sources. By
+default, referenced file secrets/configs within the Compose file's directory are
+allowed, and environment sources are not read. To use env-backed material, supply
+its values in the policy's explicit `Environment` map. The existing materializer
+is used for file, env, and inline-content sources; external/engine-only materials
+are refused rather than silently omitted from a local container.
+
+Env/content mounts are staged in a private project directory under local
+application data, or `MaterialDirectory` when supplied. They remain available for
+container restarts until `DownAsync` removes the last project container. Source
+files are never deleted. Symlink material paths are refused. Local material binds
+also participate in the plan's host-path policy. Cancellation or partial apply
+does not erase files that running containers might still need; finish with down.
+
 ## Default-driver builds
 
 `new DockerComposeBuildKitBuilder(engine)` uses the default Engine docker driver;

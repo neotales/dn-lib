@@ -82,6 +82,8 @@ namespace Neotales.Docker.Compose.Tests
                     extends:
                       service: base
                     links: [db]
+                  base:
+                    environment: { BASE: inherited }
                   db:
                     image: alpine
                 """);
@@ -89,7 +91,8 @@ namespace Neotales.Docker.Compose.Tests
             var app = project.Services["app"];
             Assert.Equal("model", app.Composition?.Provider);
             Assert.Equal(["assistant"], app.Composition?.Models);
-            Assert.Equal("base", app.Composition?.ExtendSource);
+            Assert.Null(app.Composition?.ExtendSource);
+            Assert.Equal("inherited", app.Environment["BASE"]);
             Assert.Equal(["db"], app.Composition?.Links);
             Assert.Contains("assistant", project.Models.Keys);
             Assert.Contains(project.Diagnostics, diagnostic => diagnostic.Code == "CP3024");

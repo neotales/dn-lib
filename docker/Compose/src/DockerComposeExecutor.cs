@@ -584,6 +584,23 @@ namespace Neotales.Docker.Compose
     /// </summary>
     public sealed record ComposeExecutionOptions
     {
+        /// <summary>Gets explicit authority for local secret/config sources. Null permits file sources within the Compose file directory, but no environment sources.</summary>
+        public ComposeMaterializationPolicy? MaterializationPolicy
+        {
+            get; init;
+        }
+
+        /// <summary>Gets persistent storage for env/content material mounts. Null uses the user's local application data directory. Files remain until DownAsync removes the project.</summary>
+        public string? MaterialDirectory
+        {
+            get; init;
+        }
+
+        /// <summary>Gets an explicit daemon-side socket path for use_api_socket. Null derives it from a local Unix Engine endpoint, otherwise the request is refused.</summary>
+        public string? ApiSocketPath
+        {
+            get; init;
+        }
 
         /// <summary>
         /// Gets how long a create waits for a dependency before giving up, so a broken dependency is a
@@ -933,6 +950,8 @@ namespace Neotales.Docker.Compose
     {
         private readonly IComposeDockerEngine engine;
 
+        private readonly string? apiSocketPath;
+
         /// <summary>
         /// Gets how the executor waits on dependencies and on exit codes.
         /// </summary>
@@ -945,6 +964,7 @@ namespace Neotales.Docker.Compose
         public DockerComposeExecutor(DockerClient client)
             : this(new DockerComposeEngine(client))
         {
+            this.apiSocketPath = client.Options.Endpoint.Scheme == "unix" ? client.Options.Endpoint.LocalPath : null;
         }
 
         /// <summary>
@@ -1252,6 +1272,8 @@ namespace Neotales.Docker.Compose
                 await this.RemoveOwnedAsync(operation, cancellationToken).ConfigureAwait(false);
             foreach (var container in (await this.ProjectContainersAsync(project.Name, cancellationToken).ConfigureAwait(false)).Where(container => Owned(container.Labels, project.Name) && project.Services.ContainsKey(Service(container.Labels)) && container.Labels.TryGetValue("com.neotales.compose.config-digest", out var digest) && digest == plan.ConfigurationDigest))
                 await this.engine.RemoveContainerAsync(container.Names[0].TrimStart('/'), new ContainerRemoveParameters { Force = true }, cancellationToken).ConfigureAwait(false);
+            if ((await this.ProjectContainersAsync(project.Name, cancellationToken).ConfigureAwait(false)).Count == 0)
+                ComposeLocalMaterials.Cleanup(project, this.ExecutionOptions);
         }
 
         /// <summary>
@@ -2214,14 +2236,44 @@ namespace Neotales.Docker.Compose
             return new ComposeRunResult(serviceName, name, wait.StatusCode);
         }
 
+        private static ContainerNetworkingConfiguration? MacNetworking(ComposeProject project, ComposeService service)
+        {
+            if (service.MacAddress is null && service.Networks.All(network => network.MacAddress is null))
+                return null;
+            if (service.NetworkMode is { Length: > 0 } mode && mode != "bridge")
+                throw new DockerConfigurationException("MAC addresses require a network endpoint, not host, none, or shared-container networking.");
+            var endpoints = new Dictionary<string, NetworkEndpointConfiguration>(StringComparer.Ordinal);
+            var preferred = service.Networks.OrderByDescending(network => network.Priority).FirstOrDefault();
+            foreach (var network in service.Networks)
+            {
+                var resource = project.Networks[network.Name];
+                var name = resource.Name == resource.Key ? $"{project.Name}_{resource.Key}" : resource.Name;
+                endpoints[name] = new NetworkEndpointConfiguration
+                {
+                    MacAddress = network.MacAddress ?? (network == preferred ? service.MacAddress : null),
+                    Aliases = network.Aliases.Count == 0 ? null : network.Aliases,
+                };
+            }
+
+            if (endpoints.Count == 0)
+            {
+                var name = project.Networks.TryGetValue("default", out var resource)
+                    ? resource.Name == resource.Key ? $"{project.Name}_{resource.Key}" : resource.Name : "bridge";
+                endpoints[name] = new NetworkEndpointConfiguration { MacAddress = service.MacAddress };
+            }
+
+            return new ContainerNetworkingConfiguration { Endpoints = endpoints };
+        }
+
         private static ContainerHostConfig? HostConfig(
             ComposeProject project,
             ComposeService service,
             IReadOnlyList<string> mounts,
-            IReadOnlyDictionary<string, IReadOnlyList<ContainerPortBinding>> bindings)
+            IReadOnlyDictionary<string, IReadOnlyList<ContainerPortBinding>> bindings,
+            ContainerNetworkingConfiguration? networking)
         {
             var devices = service.Devices.Select(MapDevice).ToArray();
-            var networkMode = EngineNamespaceMode(project, service.NetworkMode);
+            var networkMode = EngineNamespaceMode(project, service.NetworkMode) ?? networking?.Endpoints.Keys.FirstOrDefault();
             var ipcMode = EngineNamespaceMode(project, service.Ipc);
             var pidMode = EngineNamespaceMode(project, service.Pid);
             if (mounts.Count == 0
@@ -2662,7 +2714,16 @@ namespace Neotales.Docker.Compose
                     StringComparer.Ordinal);
             var mounts = service.Mounts
                 .Select(mount => $"{mount.Source}:{mount.Target}{(mount.ReadOnly ? ":ro" : string.Empty)}")
-                .ToArray();
+                .ToList();
+            mounts.AddRange(await ComposeLocalMaterials.PrepareAsync(project, service, this.ExecutionOptions, token).ConfigureAwait(false));
+            if (service.UseApiSocket)
+            {
+                var source = this.ExecutionOptions.ApiSocketPath ?? this.apiSocketPath
+                    ?? throw new DockerConfigurationException("use_api_socket requires a local Unix Engine endpoint or an explicit daemon-side socket path.");
+                mounts.Add($"{source}:/var/run/docker.sock:rw");
+            }
+
+            var networking = MacNetworking(project, service);
             await this.engine.CreateContainerAsync(
                 new CreateContainerParameters
                 {
@@ -2677,7 +2738,6 @@ namespace Neotales.Docker.Compose
                     User = service.User,
                     Hostname = service.Hostname,
                     Domainname = service.Domainname,
-                    MacAddress = service.MacAddress,
                     Tty = service.Tty ? true : null,
                     OpenStdin = service.StdinOpen ? true : null,
                     AttachStdin = service.Attach ? true : null,
@@ -2686,10 +2746,11 @@ namespace Neotales.Docker.Compose
                     Labels = MergeContainerLabels(labels, service.Annotations),
                     ExposedPorts = ports.Count == 0 ? null : ports,
                     Healthcheck = HealthConfig(service.Healthcheck),
-                    HostConfig = HostConfig(project, service, mounts, bindings),
+                    HostConfig = HostConfig(project, service, mounts, bindings, networking),
+                    NetworkingConfiguration = networking,
                 },
                 token).ConfigureAwait(false);
-            if (service.NetworkMode is { Length: > 0 })
+            if (service.NetworkMode is { Length: > 0 } || networking is not null)
                 return;
 
             foreach (var network in service.Networks)

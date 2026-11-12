@@ -119,7 +119,20 @@ namespace Neotales.Docker.Compose
     /// <param name="Span">
     /// Where in the document the value was written.
     /// </param>
-    public sealed record ComposeServiceNetwork(string Name, IReadOnlyList<string> Aliases, ComposeSourceSpan Span);
+    public sealed record ComposeServiceNetwork(string Name, IReadOnlyList<string> Aliases, ComposeSourceSpan Span)
+    {
+        /// <summary>Gets the network-specific MAC address.</summary>
+        public string? MacAddress
+        {
+            get; init;
+        }
+
+        /// <summary>Gets the priority used to choose the network receiving a service-level MAC address.</summary>
+        public long Priority
+        {
+            get; init;
+        }
+    }
 
     /// <summary>
     /// A service's reference to a config or a secret, with the target path or environment variable
@@ -387,6 +400,11 @@ namespace Neotales.Docker.Compose
         ComposeUpdateSettings? RollbackConfig,
         ComposeSourceSpan Span)
     {
+        /// <summary>Gets resource limits and reservations applied to local containers.</summary>
+        public ComposeDeployResources? Resources
+        {
+            get; init;
+        }
 
         /// <summary>
         /// Gets the `deploy` fields this subset does not implement, kept so a caller can see what was
@@ -400,6 +418,15 @@ namespace Neotales.Docker.Compose
         =
             new Dictionary<string, ComposeNode>(StringComparer.Ordinal);
     }
+
+    /// <summary>Local-applicable deploy resource settings. CPU reservations remain descriptive because Engine HostConfig has no CPU reservation field.</summary>
+    /// <param name="CpuLimit">The CPU limit in cores.</param>
+    /// <param name="MemoryLimit">The memory limit in bytes.</param>
+    /// <param name="PidsLimit">The process limit.</param>
+    /// <param name="CpuReservation">The CPU reservation in cores.</param>
+    /// <param name="MemoryReservation">The memory reservation in bytes.</param>
+    /// <param name="Devices">Device reservations, mapped to Engine device requests.</param>
+    public sealed record ComposeDeployResources(decimal? CpuLimit, long? MemoryLimit, long? PidsLimit, decimal? CpuReservation, long? MemoryReservation, IReadOnlyList<ComposeGpuRequest> Devices);
 
     /// <summary>Defines the supported action for a Compose <c>develop.watch</c> rule.</summary>
     public enum ComposeWatchAction
@@ -1002,6 +1029,11 @@ namespace Neotales.Docker.Compose
         IReadOnlyList<ComposeWatchRule> DevelopWatch,
         ComposeSourceSpan Span)
     {
+        /// <summary>Gets a value indicating whether the Engine socket is mounted into this service.</summary>
+        public bool UseApiSocket
+        {
+            get; init;
+        }
 
         /// <summary>
         /// Gets the `deploy.resources` limits, or null when the service declares none.
@@ -1102,7 +1134,7 @@ namespace Neotales.Docker.Compose
             "pre_start", "post_start", "pre_stop", "blkio_config", "credential_spec",
             "device_cgroup_rules", "cpu_count", "cpu_percent", "cpu_rt_period",
             "cpu_rt_runtime", "cgroup", "storage_opt", "mem_swappiness", "memswap_limit",
-            "deploy",
+            "deploy", "use_api_socket",
         };
 
         private static readonly HashSet<string> pullPolicies = new(StringComparer.Ordinal)
@@ -1290,6 +1322,9 @@ namespace Neotales.Docker.Compose
                 var usernsMode = Scalar(value, "userns_mode");
                 var volumesFrom = ParseVolumesFrom(Node(value, "volumes_from"), diagnostics, $"$.services.{name}.volumes_from");
                 var deploy = DeploySettings(Node(value, "deploy"), diagnostics, $"$.services.{name}.deploy", mode, enableSwarmDeploy);
+                var memoryLimit = ParseByteSize(Scalar(value, "mem_limit"), diagnostics, value.Span, $"$.services.{name}.mem_limit", "CP3066", "mem_limit must be a byte count such as 64m or 67108864.") ?? deploy?.Resources?.MemoryLimit;
+                var memoryReservation = ParseByteSize(Scalar(value, "mem_reservation"), diagnostics, value.Span, $"$.services.{name}.mem_reservation", "CP3082", "mem_reservation must be a byte count such as 64m or 67108864.") ?? deploy?.Resources?.MemoryReservation;
+                var pidsLimit = ParsePidsLimit(Scalar(value, "pids_limit"), diagnostics, value.Span, $"$.services.{name}.pids_limit") ?? deploy?.Resources?.PidsLimit;
                 services[name] = new ComposeService(
                     name,
                     Scalar(value, "image"),
@@ -1307,7 +1342,7 @@ namespace Neotales.Docker.Compose
                         pid),
                     ServiceNetworks(Node(value, "networks"), diagnostics, $"$.services.{name}.networks"),
                     ResourceReferences(Node(value, "configs"), diagnostics, $"$.services.{name}.configs"),
-                    ResourceReferences(Node(value, "secrets"), diagnostics, $"$.services.{name}.secrets"),
+                    ResourceReferences(Node(value, "secrets"), diagnostics, $"$.services.{name}.secrets", "/run/secrets/"),
                     MergeLabels(value, name, diagnostics, mode),
                     StringMap(Node(value, "annotations"), diagnostics, $"$.services.{name}.annotations"),
                     Strings(Node(value, "profiles")) ?? [],
@@ -1355,26 +1390,10 @@ namespace Neotales.Docker.Compose
                     ipc,
                     pid,
                     usernsMode,
-                    ParseCpus(Scalar(value, "cpus"), diagnostics, value.Span, $"$.services.{name}.cpus"),
-                    ParseByteSize(
-                        Scalar(value, "mem_limit"),
-                        diagnostics,
-                        value.Span,
-                        $"$.services.{name}.mem_limit",
-                        "CP3066",
-                        "mem_limit must be a byte count such as 64m or 67108864."),
-                    ParseByteSize(
-                        Scalar(value, "mem_reservation"),
-                        diagnostics,
-                        value.Span,
-                        $"$.services.{name}.mem_reservation",
-                        "CP3082",
-                        "mem_reservation must be a byte count such as 64m or 67108864."),
-                    ParsePidsLimit(
-                        Scalar(value, "pids_limit"),
-                        diagnostics,
-                        value.Span,
-                        $"$.services.{name}.pids_limit"),
+                    ParseCpus(Scalar(value, "cpus"), diagnostics, value.Span, $"$.services.{name}.cpus") ?? deploy?.Resources?.CpuLimit,
+                    memoryLimit,
+                    memoryReservation,
+                    pidsLimit,
                     ParsePositiveInt64(
                         Scalar(value, "cpu_shares"),
                         diagnostics,
@@ -1407,7 +1426,7 @@ namespace Neotales.Docker.Compose
                         diagnostics,
                         value.Span,
                         $"$.services.{name}.pull_policy"),
-                    ParseGpus(Node(value, "gpus"), diagnostics, $"$.services.{name}.gpus"),
+                    ParseGpus(Node(value, "gpus"), diagnostics, $"$.services.{name}.gpus").Concat(deploy?.Resources?.Devices ?? []).ToArray(),
                     Boolean(Node(value, "attach")),
                     Scalar(value, "isolation"),
                     Scalar(value, "runtime"),
@@ -1427,7 +1446,17 @@ namespace Neotales.Docker.Compose
                     Resources = ServiceResources(value, diagnostics, mode, name),
                     Composition = Composition(value, diagnostics, mode, name),
                     Lifecycle = LifecycleHooks(value, diagnostics, mode, name),
+                    UseApiSocket = Boolean(Node(value, "use_api_socket")),
                 };
+                if (deploy?.Resources is { } limits)
+                {
+                    var service = services[name];
+                    if ((limits.CpuLimit is not null && service.Cpus != limits.CpuLimit)
+                        || (limits.MemoryLimit is not null && service.MemoryLimit != limits.MemoryLimit)
+                        || (limits.MemoryReservation is not null && service.MemoryReservation != limits.MemoryReservation)
+                        || (limits.PidsLimit is not null && service.PidsLimit != limits.PidsLimit))
+                        diagnostics.Add(Error("CP3116", "Service resource settings must match deploy.resources when both are set.", value.Span, $"$.services.{name}.deploy.resources"));
+                }
             }
 
             return services;
@@ -1468,8 +1497,8 @@ namespace Neotales.Docker.Compose
                     Driver = Scalar(value, "driver"),
                     DriverOptions = StringMap(Node(value, "driver_opts"), diagnostics, $"$.{key}.{entry.Key.Value}.driver_opts"),
                     Attachable = key == "networks" ? Boolean(Node(value, "attachable")) : null,
-                    EnableIPv4 = key == "networks" ? Boolean(Node(value, "enable_ipv4")) : null,
-                    EnableIPv6 = key == "networks" ? Boolean(Node(value, "enable_ipv6")) : null,
+                    EnableIPv4 = key == "networks" && Node(value, "enable_ipv4") is { } ipv4 ? Boolean(ipv4) : null,
+                    EnableIPv6 = key == "networks" && Node(value, "enable_ipv6") is { } ipv6 ? Boolean(ipv6) : null,
                     Internal = key == "networks" ? Boolean(Node(value, "internal")) : null,
                     Ipam = key == "networks" ? ParseIpam(Node(value, "ipam"), diagnostics, $"$.{key}.{entry.Key.Value}.ipam") : null,
                 };
@@ -2107,7 +2136,14 @@ namespace Neotales.Docker.Compose
             else if (node is ComposeMappingNode map)
             {
                 foreach (var entry in map.Entries)
-                    networks.Add(new(entry.Key.Value, Strings((entry.Value as ComposeMappingNode) is { } config ? Node(config, "aliases") : null) ?? [], entry.Value.Span));
+                {
+                    var config = entry.Value as ComposeMappingNode;
+                    networks.Add(new(entry.Key.Value, Strings(config is null ? null : Node(config, "aliases")) ?? [], entry.Value.Span)
+                    {
+                        MacAddress = config is null ? null : Scalar(config, "mac_address"),
+                        Priority = config is not null && long.TryParse(Scalar(config, "priority"), CultureInfo.InvariantCulture, out var priority) ? priority : 0,
+                    });
+                }
             }
             else if (node is not null)
             {
@@ -2117,7 +2153,7 @@ namespace Neotales.Docker.Compose
             return networks;
         }
 
-        private static IReadOnlyList<ComposeServiceResourceReference> ResourceReferences(ComposeNode? node, List<ComposeDiagnostic> diagnostics, string path)
+        private static IReadOnlyList<ComposeServiceResourceReference> ResourceReferences(ComposeNode? node, List<ComposeDiagnostic> diagnostics, string path, string targetPrefix = "/")
         {
             var result = new List<ComposeServiceResourceReference>();
             if (node is not ComposeSequenceNode list)
@@ -2131,13 +2167,16 @@ namespace Neotales.Docker.Compose
             {
                 if (item is ComposeScalarNode scalar)
                 {
-                    result.Add(new(scalar.Value, $"/{scalar.Value}", true, scalar.Span));
+                    result.Add(new(scalar.Value, targetPrefix + scalar.Value, true, scalar.Span));
                 }
                 else if (item is ComposeMappingNode map && Scalar(map, "source") is { } source)
                 {
                     if (map.Entries.Any(entry => entry.Key.Value is "uid" or "gid" or "mode"))
                         diagnostics.Add(new("CP3027", "uid, gid, and mode are not supported for local Compose materialization.", ComposeDiagnosticSeverity.Warning, map.Span, path));
-                    result.Add(new(source, Scalar(map, "target") ?? $"/{source}", !HasFalse(map, "read_only"), map.Span));
+                    var target = Scalar(map, "target") ?? targetPrefix + source;
+                    if (targetPrefix == "/run/secrets/" && !target.StartsWith('/'))
+                        target = targetPrefix + target;
+                    result.Add(new(source, target, !HasFalse(map, "read_only"), map.Span));
                 }
                 else
                 {
@@ -2214,8 +2253,7 @@ namespace Neotales.Docker.Compose
             CheckAttributes(map, path, known, supported, mode, diagnostics);
             return new(context, Scalar(map, "dockerfile"), Scalar(map, "target"), Scalar(map, "platform"), Node(map, "pull") is null ? null : Boolean(Node(map, "pull")), StringMap(Node(map, "args"), diagnostics, $"{path}.args"), StringMap(Node(map, "labels"), diagnostics, $"{path}.labels"), Strings(Node(map, "cache_from")) ?? [])
             {
-                Secrets = ResourceReferences(Node(map, "secrets"), diagnostics, $"{path}.secrets")
-                    .Select(reference => reference.Target == $"/{reference.Source}" ? reference with { Target = reference.Source } : reference).ToArray(),
+                Secrets = ResourceReferences(Node(map, "secrets"), diagnostics, $"{path}.secrets", string.Empty),
                 Ssh = StringMap(Node(map, "ssh"), diagnostics, $"{path}.ssh"),
                 CacheTo = Strings(Node(map, "cache_to")) ?? [],
                 AdditionalContexts = StringMap(Node(map, "additional_contexts"), diagnostics, $"{path}.additional_contexts"),
@@ -2564,7 +2602,7 @@ namespace Neotales.Docker.Compose
                 return null;
             }
 
-            if (!enabled)
+            if (!enabled && map.Entries.Any(entry => entry.Key.Value is "endpoint_mode" or "placement" or "update_config" or "rollback_config"))
             {
                 diagnostics.Add(new(
                     "CP3024",
@@ -2574,7 +2612,7 @@ namespace Neotales.Docker.Compose
                     path));
             }
 
-            var attributes = new HashSet<string>(["replicas", "endpoint_mode", "placement", "update_config", "rollback_config"], StringComparer.Ordinal);
+            var attributes = new HashSet<string>(["replicas", "endpoint_mode", "placement", "update_config", "rollback_config", "resources"], StringComparer.Ordinal);
             var preserved = map.Entries.ToDictionary(entry => entry.Key.Value, entry => entry.Value, StringComparer.Ordinal);
             CheckAttributes(map, path, new HashSet<string>(["replicas", "mode", "endpoint_mode", "placement", "update_config", "rollback_config", "resources", "restart_policy", "labels"], StringComparer.Ordinal), attributes, mode, diagnostics);
             var replicas = Scalar(map, "replicas");
@@ -2585,11 +2623,13 @@ namespace Neotales.Docker.Compose
             var placementConstraints = PlacementConstraints(Node(map, "placement"), diagnostics, $"{path}.placement", mode);
             var update = UpdateSettings(Node(map, "update_config"), diagnostics, $"{path}.update_config", mode);
             var rollback = UpdateSettings(Node(map, "rollback_config"), diagnostics, $"{path}.rollback_config", mode);
+            var resources = DeployResources(Node(map, "resources"), diagnostics, $"{path}.resources", mode);
             if (replicas is null)
             {
                 return new(null, normalizedEndpointMode, placementConstraints, update, rollback, map.Span)
                 {
                     Preserved = preserved,
+                    Resources = resources,
                 };
             }
 
@@ -2599,13 +2639,52 @@ namespace Neotales.Docker.Compose
                 return new(null, normalizedEndpointMode, placementConstraints, update, rollback, map.Span)
                 {
                     Preserved = preserved,
+                    Resources = resources,
                 };
             }
 
             return new(parsed, normalizedEndpointMode, placementConstraints, update, rollback, map.Span)
             {
                 Preserved = preserved,
+                Resources = resources,
             };
+        }
+
+        private static ComposeDeployResources? DeployResources(ComposeNode? node, List<ComposeDiagnostic> diagnostics, string path, ComposeValidationMode mode)
+        {
+            if (node is null)
+                return null;
+            if (node is not ComposeMappingNode map)
+            {
+                diagnostics.Add(Error("CP3117", "deploy.resources must be a mapping.", node.Span, path));
+                return null;
+            }
+
+            var allowed = new HashSet<string>(["limits", "reservations"], StringComparer.Ordinal);
+            CheckAttributes(map, path, allowed, allowed, mode, diagnostics);
+            var limits = Node(map, "limits") as ComposeMappingNode;
+            var reservations = Node(map, "reservations") as ComposeMappingNode;
+            if ((Node(map, "limits") is not null && limits is null) || (Node(map, "reservations") is not null && reservations is null))
+                diagnostics.Add(Error("CP3117", "Resource limits and reservations must be mappings.", map.Span, path));
+            if (limits is not null)
+            {
+                var keys = new HashSet<string>(["cpus", "memory", "pids"], StringComparer.Ordinal);
+                CheckAttributes(limits, path + ".limits", keys, keys, mode, diagnostics);
+            }
+
+            if (reservations is not null)
+            {
+                var keys = new HashSet<string>(["cpus", "memory", "devices"], StringComparer.Ordinal);
+                CheckAttributes(reservations, path + ".reservations", keys, keys, mode, diagnostics);
+            }
+
+            return new(
+                ParseCpus(limits is null ? null : Scalar(limits, "cpus"), diagnostics, map.Span, path + ".limits.cpus"),
+                ParseByteSize(limits is null ? null : Scalar(limits, "memory"), diagnostics, map.Span, path + ".limits.memory", "CP3117", "Resource memory must be a byte count such as 64m."),
+                ParsePidsLimit(limits is null ? null : Scalar(limits, "pids"), diagnostics, map.Span, path + ".limits.pids"),
+                ParseCpus(reservations is null ? null : Scalar(reservations, "cpus"), diagnostics, map.Span, path + ".reservations.cpus"),
+                ParseByteSize(reservations is null ? null : Scalar(reservations, "memory"), diagnostics, map.Span, path + ".reservations.memory", "CP3117", "Resource memory must be a byte count such as 64m."),
+                ParseGpus(reservations is null ? null : Node(reservations, "devices"), diagnostics, path + ".reservations.devices"));
         }
 
         private static IReadOnlyList<string> PlacementConstraints(
@@ -2792,12 +2871,12 @@ namespace Neotales.Docker.Compose
                 return null;
 
             if (decimal.TryParse(value, CultureInfo.InvariantCulture, out var cpus)
-                && cpus > 0)
+                && cpus >= 0)
             {
                 return cpus;
             }
 
-            diagnostics.Add(Error("CP3065", "cpus must be a positive decimal such as 0.5.", span, path));
+            diagnostics.Add(Error("CP3065", "cpus must be a non-negative decimal such as 0.5.", span, path));
             return null;
         }
 
@@ -2807,12 +2886,12 @@ namespace Neotales.Docker.Compose
                 return null;
 
             if (long.TryParse(value, CultureInfo.InvariantCulture, out var limit)
-                && limit >= 0)
+                && limit >= -1)
             {
                 return limit;
             }
 
-            diagnostics.Add(Error("CP3067", "pids_limit must be a non-negative integer.", span, path));
+            diagnostics.Add(Error("CP3067", "pids_limit must be -1 (unlimited) or a non-negative integer.", span, path));
             return null;
         }
 
@@ -3065,8 +3144,15 @@ namespace Neotales.Docker.Compose
             if (multiplier == 0)
                 return false;
 
-            bytes = amount * multiplier;
-            return true;
+            try
+            {
+                bytes = checked(amount * multiplier);
+                return true;
+            }
+            catch (OverflowException)
+            {
+                return false;
+            }
         }
 
         private static bool TryParseGoDuration(string value, out long nanoseconds)

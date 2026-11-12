@@ -96,7 +96,8 @@ namespace Neotales.Docker.Compose
             root ??= new ComposeMappingNode([], null, new("compose.yaml", 1, 1, 1, 1));
             root = ExpandIncludes(root, options.Environment, diagnostics, []);
             root = ComposeTopLevelKeys.Apply(root, options.ParseMode);
-            return new ComposeResolvedDocument((ComposeMappingNode)Interpolate(root, options.Environment, diagnostics, "$"), diagnostics);
+            root = (ComposeMappingNode)Interpolate(root, options.Environment, diagnostics, "$");
+            return new ComposeResolvedDocument(ExpandExtends(root, options, diagnostics), diagnostics);
         }
 
         [GeneratedRegex(@"\$\$|\$\{(?<name>[A-Za-z_][A-Za-z0-9_]*)(?:(?<op>:-|:\?|:\+|-|\?|\+)(?<value>[^}]*))?\}")]

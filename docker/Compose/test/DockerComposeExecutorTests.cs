@@ -3,7 +3,7 @@ using Neotales.Oci.Distribution;
 namespace Neotales.Docker.Compose.Tests
 {
 
-    public sealed class DockerComposeExecutorTests
+    public sealed partial class DockerComposeExecutorTests
     {
         [Fact]
         public async Task Watch_dispatch_syncs_then_restarts_only_the_changed_service()
@@ -585,7 +585,8 @@ namespace Neotales.Docker.Compose.Tests
                 TestContext.Current.CancellationToken);
 
             var created = Assert.Single(engine.Created);
-            Assert.Equal("02:42:ac:11:00:02", created.MacAddress);
+            Assert.Null(created.MacAddress);
+            Assert.Equal("02:42:ac:11:00:02", created.NetworkingConfiguration!.Endpoints["bridge"].MacAddress);
             Assert.Equal("example.test", created.Domainname);
         }
 

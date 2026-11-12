@@ -210,7 +210,7 @@ namespace Neotales.Docker.Compose.Tests
 
             Assert.DoesNotContain(project.Diagnostics, diagnostic => diagnostic.Path == "$.include");
             Assert.DoesNotContain(project.Diagnostics, diagnostic => diagnostic.Path == "$.services.web.ipc");
-            Assert.Contains(
+            Assert.DoesNotContain(
                 project.Diagnostics,
                 diagnostic => diagnostic.Code == "CP3024"
                     && diagnostic.Path == "$.services.web.deploy");

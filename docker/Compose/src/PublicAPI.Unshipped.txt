@@ -1,4 +1,40 @@
 #nullable enable
+Neotales.Docker.Compose.ComposeDeployResources
+Neotales.Docker.Compose.ComposeDeployResources.<Clone>$() -> Neotales.Docker.Compose.ComposeDeployResources!
+Neotales.Docker.Compose.ComposeDeployResources.ComposeDeployResources(decimal? CpuLimit, long? MemoryLimit, long? PidsLimit, decimal? CpuReservation, long? MemoryReservation, System.Collections.Generic.IReadOnlyList<Neotales.Docker.Compose.ComposeGpuRequest!>! Devices) -> void
+Neotales.Docker.Compose.ComposeDeployResources.CpuLimit.get -> decimal?
+Neotales.Docker.Compose.ComposeDeployResources.CpuLimit.init -> void
+Neotales.Docker.Compose.ComposeDeployResources.CpuReservation.get -> decimal?
+Neotales.Docker.Compose.ComposeDeployResources.CpuReservation.init -> void
+Neotales.Docker.Compose.ComposeDeployResources.Deconstruct(out decimal? CpuLimit, out long? MemoryLimit, out long? PidsLimit, out decimal? CpuReservation, out long? MemoryReservation, out System.Collections.Generic.IReadOnlyList<Neotales.Docker.Compose.ComposeGpuRequest!>! Devices) -> void
+Neotales.Docker.Compose.ComposeDeployResources.Devices.get -> System.Collections.Generic.IReadOnlyList<Neotales.Docker.Compose.ComposeGpuRequest!>!
+Neotales.Docker.Compose.ComposeDeployResources.Devices.init -> void
+Neotales.Docker.Compose.ComposeDeployResources.Equals(Neotales.Docker.Compose.ComposeDeployResources? other) -> bool
+Neotales.Docker.Compose.ComposeDeployResources.MemoryLimit.get -> long?
+Neotales.Docker.Compose.ComposeDeployResources.MemoryLimit.init -> void
+Neotales.Docker.Compose.ComposeDeployResources.MemoryReservation.get -> long?
+Neotales.Docker.Compose.ComposeDeployResources.MemoryReservation.init -> void
+Neotales.Docker.Compose.ComposeDeployResources.PidsLimit.get -> long?
+Neotales.Docker.Compose.ComposeDeployResources.PidsLimit.init -> void
+Neotales.Docker.Compose.ComposeDeploySettings.Resources.get -> Neotales.Docker.Compose.ComposeDeployResources?
+Neotales.Docker.Compose.ComposeDeploySettings.Resources.init -> void
+Neotales.Docker.Compose.ComposeExecutionOptions.ApiSocketPath.get -> string?
+Neotales.Docker.Compose.ComposeExecutionOptions.ApiSocketPath.init -> void
+Neotales.Docker.Compose.ComposeExecutionOptions.MaterialDirectory.get -> string?
+Neotales.Docker.Compose.ComposeExecutionOptions.MaterialDirectory.init -> void
+Neotales.Docker.Compose.ComposeExecutionOptions.MaterializationPolicy.get -> Neotales.Docker.Compose.ComposeMaterializationPolicy?
+Neotales.Docker.Compose.ComposeExecutionOptions.MaterializationPolicy.init -> void
+Neotales.Docker.Compose.ComposeService.UseApiSocket.get -> bool
+Neotales.Docker.Compose.ComposeService.UseApiSocket.init -> void
+Neotales.Docker.Compose.ComposeServiceNetwork.MacAddress.get -> string?
+Neotales.Docker.Compose.ComposeServiceNetwork.MacAddress.init -> void
+Neotales.Docker.Compose.ComposeServiceNetwork.Priority.get -> long
+Neotales.Docker.Compose.ComposeServiceNetwork.Priority.init -> void
+override Neotales.Docker.Compose.ComposeDeployResources.Equals(object? obj) -> bool
+override Neotales.Docker.Compose.ComposeDeployResources.GetHashCode() -> int
+override Neotales.Docker.Compose.ComposeDeployResources.ToString() -> string!
+static Neotales.Docker.Compose.ComposeDeployResources.operator !=(Neotales.Docker.Compose.ComposeDeployResources? left, Neotales.Docker.Compose.ComposeDeployResources? right) -> bool
+static Neotales.Docker.Compose.ComposeDeployResources.operator ==(Neotales.Docker.Compose.ComposeDeployResources? left, Neotales.Docker.Compose.ComposeDeployResources? right) -> bool
 Neotales.Docker.Compose.DockerComposeBuildKitBuilder.DockerComposeBuildKitBuilder(Neotales.Docker.DockerClient! client) -> void
 Neotales.Docker.Compose.DockerComposeBuildKitBuilder.ApplyWithBuildAsync(Neotales.Docker.Compose.ComposeProject! project, Neotales.Docker.Compose.ComposeBuildPolicy! policy, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 Neotales.Docker.Compose.ComposeBuildRequest.BuildKitSettings.get -> Neotales.Docker.Compose.ComposeBuildSettings?

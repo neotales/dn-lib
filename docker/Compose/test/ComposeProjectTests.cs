@@ -302,8 +302,8 @@ namespace Neotales.Docker.Compose.Tests
                 services:
                   app:
                     image: alpine
-                    extends:
-                      service: base
+                    provider:
+                      type: external
                 """);
 
             var project = ComposeProject.Resolve(ComposeResolver.Resolve([document]), new ComposeResolveOptions { ValidationMode = mode });
@@ -1143,7 +1143,7 @@ namespace Neotales.Docker.Compose.Tests
                         services:
                           app:
                             image: alpine
-                            pids_limit: -1
+                            pids_limit: -2
                         """)]));
 
             Assert.Contains(cpus.Diagnostics, diagnostic => diagnostic.Code == "CP3065");
@@ -1397,7 +1397,7 @@ namespace Neotales.Docker.Compose.Tests
                     && diagnostic.Path.EndsWith("provider", StringComparison.Ordinal));
             Assert.Contains(
                 project.Diagnostics,
-                diagnostic => diagnostic.Code == "CP3024"
+                diagnostic => diagnostic.Code == "CP3115"
                     && diagnostic.Path.EndsWith("extends", StringComparison.Ordinal));
             Assert.Contains(
                 project.Diagnostics,

@@ -324,6 +324,7 @@ namespace Neotales.Docker.Compose
                 ["cpu_quota"] = service.CpuQuota,
                 ["cpuset"] = service.CpuSet,
                 ["mac_address"] = service.MacAddress,
+                ["use_api_socket"] = service.UseApiSocket,
                 ["domainname"] = service.Domainname,
                 ["dns_opt"] = service.DnsOpt,
                 ["uts"] = service.Uts,
@@ -356,8 +357,10 @@ namespace Neotales.Docker.Compose
                 ["volumes"] = service.Mounts.Select(mount => new SortedDictionary<string, object?>(StringComparer.Ordinal) { ["type"] = mount.Type.ToString().ToLowerInvariant(), ["source"] = mount.Source, ["target"] = mount.Target, ["read_only"] = mount.ReadOnly }),
                 ["depends_on"] = service.DependsOn.OrderBy(dependency => dependency.Service, StringComparer.Ordinal).ToDictionary(dependency => dependency.Service, dependency => dependency.Condition, StringComparer.Ordinal),
                 ["networks"] = service.Networks.OrderBy(network => network.Name, StringComparer.Ordinal).ToDictionary(network => network.Name, network => network.Aliases, StringComparer.Ordinal),
+                ["network_settings"] = service.Networks.OrderBy(network => network.Name, StringComparer.Ordinal).ToDictionary(network => network.Name, network => new SortedDictionary<string, object?>(StringComparer.Ordinal) { ["mac_address"] = network.MacAddress, ["priority"] = network.Priority }, StringComparer.Ordinal),
                 ["configs"] = service.Configs.Select(reference => reference.Source),
                 ["secrets"] = service.Secrets.Select(reference => reference.Source),
+                ["material_mounts"] = service.Configs.Concat(service.Secrets).Select(reference => new SortedDictionary<string, object?>(StringComparer.Ordinal) { ["source"] = reference.Source, ["target"] = reference.Target, ["read_only"] = true }),
                 ["labels"] = service.Labels.OrderBy(pair => pair.Key, StringComparer.Ordinal).ToDictionary(pair => pair.Key, pair => sensitiveName.IsMatch(pair.Key) ? Redacted : pair.Value, StringComparer.Ordinal),
                 ["annotations"] = service.Annotations.OrderBy(pair => pair.Key, StringComparer.Ordinal).ToDictionary(pair => pair.Key, pair => sensitiveName.IsMatch(pair.Key) ? Redacted : pair.Value, StringComparer.Ordinal),
                 ["isolation"] = service.Isolation,
@@ -716,9 +719,9 @@ namespace Neotales.Docker.Compose
             var intent = new SortedDictionary<string, string>(StringComparer.Ordinal);
             if (service.Ports.Any(port => port.Published is not null))
                 intent["publishedPort"] = "true";
-            if (service.Mounts.Any(mount => mount.Type == ComposeMountType.Bind))
+            if (service.Mounts.Any(mount => mount.Type == ComposeMountType.Bind) || service.Secrets.Count > 0 || service.Configs.Count > 0)
                 intent["hostPath"] = "true";
-            if (service.Mounts.Any(mount => mount.Source is "/var/run/docker.sock" or "/run/docker.sock"))
+            if (service.UseApiSocket || service.Mounts.Any(mount => mount.Source is "/var/run/docker.sock" or "/run/docker.sock"))
                 intent["dockerSocket"] = "true";
             if (service.Privileged
                 || service.CapAdd.Count > 0

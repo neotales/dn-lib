@@ -167,7 +167,7 @@ namespace Neotales.Docker.Compose.Tests
                 .BuildDocument();
             var localProject = ComposeProject.Resolve(ComposeResolver.Resolve([local]));
             Assert.Equal(3, localProject.Services["api"].Deploy!.Replicas);
-            Assert.Contains(localProject.Diagnostics, diagnostic => diagnostic.Code == "CP3024");
+            Assert.DoesNotContain(localProject.Diagnostics, diagnostic => diagnostic.Code == "CP3024");
             Assert.Throws<DockerConfigurationException>(
                 () => ComposeFileBuilder.Stack().WithConfig(
                     "settings",

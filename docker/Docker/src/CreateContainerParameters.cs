@@ -199,6 +199,14 @@ namespace Neotales.Docker
             get; init;
         }
 
+        /// <summary>Gets create-time network endpoints. Engine 29 accepts MAC addresses on these endpoints rather than Config.MacAddress.</summary>
+        [JsonPropertyName("NetworkingConfig")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public ContainerNetworkingConfiguration? NetworkingConfiguration
+        {
+            get; init;
+        }
+
         /// <summary>
         /// Renders CreateContainerParameters as the query string the Engine expects, omitting
         /// anything the caller left unset.
