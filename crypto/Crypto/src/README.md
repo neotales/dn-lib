@@ -153,6 +153,23 @@ preflight a request against the remaining block counter. If the request cannot b
 satisfied, the call throws `CryptographicException` before modifying the
 destination.
 
+## AES-CBC HMAC input change
+
+`AesCbcEncryptionProvider` now authenticates an unambiguous encoding of the
+metadata length, IV, metadata, and ciphertext. Releases before this fix computed
+the HMAC over the ciphertext only, which left the IV and metadata unauthenticated
+and did not bind the metadata/ciphertext boundary. The binary layout and the
+header version are unchanged, but the authenticated input is not: a blob written
+by an earlier release does not verify and is not decrypted by this version. The
+type also no longer claims byte compatibility with the Go `aescbc`
+implementation, whose authentication input does not include this length-bound
+encoding.
+
+Recovery path: in a trusted migration environment, decrypt the existing blob with
+the pinned previous package version, then re-encrypt the plaintext with the
+current version. Do not disable or bypass the HMAC check. There is no supported
+way to read an old blob without the previous verifier.
+
 ## Verifying it locally
 
 ```bash

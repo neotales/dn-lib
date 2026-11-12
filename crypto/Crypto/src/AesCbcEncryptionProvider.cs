@@ -8,8 +8,8 @@ using System.Security.Cryptography;
 
 // SCS0013: Potential usage of weak CipherMode.
 // AES-CBC mode is used here with proper security mitigations:
-// 1. Encrypt-then-MAC: HMAC covers the IV, metadata, and ciphertext, and is
-//    verified before decryption
+// 1. Encrypt-then-MAC: HMAC covers the metadata length, IV, metadata, and
+//    ciphertext, and is verified before decryption
 // 2. Constant-time HMAC comparison using FixedTimeEquals prevents timing attacks
 // 3. Decryption only proceeds after HMAC validation succeeds
 #pragma warning disable SCS0013
@@ -19,16 +19,29 @@ namespace Neotales.Crypto
 
     /// <summary>
     /// Provides AES-CBC encryption with PBKDF2 key derivation and HMAC integrity verification.
-    /// The binary format is compatible with the Go aescbc implementation.
     /// </summary>
     /// <remarks>
     /// <para>
     /// The provider uses an encrypt-then-MAC approach where data is encrypted first,
-    /// and then an HMAC is computed over the IV, metadata, and ciphertext. The IV
-    /// changes the first plaintext block and the metadata travels with the blob, so
-    /// both are part of the authenticated value. HMAC verification uses constant-time
+    /// and then an HMAC is computed over an unambiguous encoding of the metadata
+    /// length, IV, metadata, and ciphertext. The IV changes the first plaintext
+    /// block, the metadata travels with the blob, and the metadata length fixes the
+    /// boundary between metadata and ciphertext, so all of them are part of the
+    /// authenticated value. HMAC verification uses constant-time
     /// comparison via <see cref="CryptographicOperations.FixedTimeEquals(System.ReadOnlySpan{byte}, System.ReadOnlySpan{byte})"/>
     /// to prevent timing attacks before decryption proceeds.
+    /// </para>
+    /// <para>
+    /// Earlier releases authenticated the ciphertext only. A blob written by one of
+    /// those releases does not verify against this version and is not decrypted. The
+    /// binary layout is unchanged; only the authenticated input changed. The type no
+    /// longer claims byte compatibility with the Go aescbc implementation, whose
+    /// authentication input does not include this length-bound encoding.
+    /// </para>
+    /// <para>
+    /// To recover a blob written by an earlier release, decrypt it with the pinned
+    /// previous package version in a trusted migration environment and re-encrypt the
+    /// result with this version. Do not disable or bypass the HMAC check.
     /// </para>
     /// <para>
     /// Binary layout:
@@ -387,12 +400,20 @@ namespace Neotales.Crypto
             ReadOnlySpan<byte> metadata,
             ReadOnlySpan<byte> ciphertext)
         {
-            var authenticated = new byte[iv.Length + metadata.Length + ciphertext.Length];
+            // The length prefix fixes the metadata/ciphertext boundary inside the
+            // authenticated input, so the two fields cannot be re-split without
+            // changing the bytes the tag covers.
+            const int lengthSize = sizeof(int);
+            var authenticated = new byte[lengthSize + iv.Length + metadata.Length + ciphertext.Length];
             try
             {
-                iv.CopyTo(authenticated);
-                metadata.CopyTo(authenticated.AsSpan(iv.Length));
-                ciphertext.CopyTo(authenticated.AsSpan(iv.Length + metadata.Length));
+                BinaryPrimitives.WriteInt32BigEndian(authenticated, metadata.Length);
+                var offset = lengthSize;
+                iv.CopyTo(authenticated.AsSpan(offset));
+                offset += iv.Length;
+                metadata.CopyTo(authenticated.AsSpan(offset));
+                offset += metadata.Length;
+                ciphertext.CopyTo(authenticated.AsSpan(offset));
                 return hmacHash.ComputeHmac(derivedKey, authenticated);
             }
             finally

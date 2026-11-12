@@ -135,6 +135,42 @@ namespace Neotales.Crypto.Tests
         }
 
         [Fact]
+        public void Decrypt_Rejects_A_Moved_Tag_With_A_Grown_Metadata_Length()
+        {
+            var provider = AesCbcEncryptionProvider.Aes256();
+            var key = "test-password"u8.ToArray();
+            var plaintext = new byte[40];
+            RandomNumberGenerator.Fill(plaintext);
+            var metadata = "metadata"u8.ToArray();
+
+            var original = provider.Encrypt(plaintext, key, metadata);
+            var saltSize = BinaryPrimitives.ReadInt16LittleEndian(original.AsSpan(2));
+            var hmacHash = HashType.FromId(BinaryPrimitives.ReadInt16LittleEndian(original.AsSpan(8)));
+            var metadataSize = BinaryPrimitives.ReadInt32LittleEndian(original.AsSpan(14));
+            var metadataOffset = 18 + saltSize + 16;
+            var tagOffset = metadataOffset + metadataSize;
+            var ciphertextOffset = tagOffset + hmacHash.Size;
+            const int blockSize = 16;
+            Assert.True(original.Length - ciphertextOffset >= 2 * blockSize);
+
+            var rearranged = new byte[original.Length];
+            original.AsSpan(0, metadataOffset).CopyTo(rearranged);
+            original.AsSpan(metadataOffset, metadataSize)
+                .CopyTo(rearranged.AsSpan(metadataOffset));
+            original.AsSpan(ciphertextOffset, blockSize)
+                .CopyTo(rearranged.AsSpan(metadataOffset + metadataSize));
+            original.AsSpan(tagOffset, hmacHash.Size)
+                .CopyTo(rearranged.AsSpan(metadataOffset + metadataSize + blockSize));
+            original.AsSpan(ciphertextOffset + blockSize)
+                .CopyTo(rearranged.AsSpan(metadataOffset + metadataSize + blockSize + hmacHash.Size));
+            BinaryPrimitives.WriteInt32LittleEndian(
+                rearranged.AsSpan(14),
+                metadataSize + blockSize);
+
+            Assert.Throws<CryptographicException>(() => provider.Decrypt(rearranged, key, out _));
+        }
+
+        [Fact]
         public void Encrypt_With_Empty_Key_Throws()
         {
             var provider = AesCbcEncryptionProvider.Aes256();
