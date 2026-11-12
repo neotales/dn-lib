@@ -1,3 +1,4 @@
+using System.Net;
 using System.Net.Sockets;
 using System.Security.Cryptography;
 
@@ -76,12 +77,118 @@ namespace Neotales.Ssh
             return ConnectAsync(stream, pinnedHostKey, userName, privateKey, session, cancellationToken);
         }
 
+        /// <summary>Authenticates and registers one remote TCP forward.</summary>
+        /// <param name="stream">A connected duplex stream, owned by the returned forward until it is disposed.</param>
+        /// <param name="pinnedHostKey">The server Ed25519 public key. This is not a <c>known_hosts</c> file.</param>
+        /// <param name="userName">The user name covered by the authentication signature.</param>
+        /// <param name="privateKey">An Ed25519 private key in a format this library can already sign with.</param>
+        /// <param name="bindAddress">The address the server should bind, such as <c>127.0.0.1</c>.</param>
+        /// <param name="bindPort">The remote port to bind, or 0 to let the server choose.</param>
+        /// <param name="localEndPoint">The local TCP endpoint each forwarded connection is copied to.</param>
+        /// <param name="cancellationToken">Cancels authentication and the bind.</param>
+        /// <returns>The live forward. Disposing it sends <c>cancel-tcpip-forward</c>.</returns>
+        /// <remarks>
+        /// This is RFC 4254 section 7.1 only. Each accepted channel is <c>forwarded-tcpip</c>.
+        /// It does not open <c>direct-tcpip</c> and it does not start a process. A refused bind throws
+        /// and includes the server message when the server sent one.
+        /// </remarks>
+        /// <exception cref="ArgumentException">An argument is empty or the port is out of range.</exception>
+        /// <exception cref="InvalidOperationException">The server refused the bind.</exception>
+        /// <exception cref="CryptographicException">The host key does not match the pin.</exception>
+        public static async Task<SshRemoteForward> ForwardRemoteAsync(
+            Stream stream,
+            string pinnedHostKey,
+            string userName,
+            string privateKey,
+            string bindAddress,
+            int bindPort,
+            IPEndPoint localEndPoint,
+            CancellationToken cancellationToken = default)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(bindAddress);
+            ArgumentNullException.ThrowIfNull(localEndPoint);
+            if (bindPort is < 0 or > 65535)
+                throw new ArgumentOutOfRangeException(nameof(bindPort));
+
+            var transport = await OpenAuthenticatedAsync(
+                stream,
+                pinnedHostKey,
+                userName,
+                privateKey,
+                cancellationToken).ConfigureAwait(false);
+            if (transport is null)
+                throw new InvalidOperationException("SSH userauth was rejected.");
+
+            try
+            {
+                return await SshRemoteForward.BindAsync(
+                    transport,
+                    bindAddress,
+                    (uint)bindPort,
+                    localEndPoint,
+                    cancellationToken).ConfigureAwait(false);
+            }
+            catch
+            {
+                transport.Dispose();
+                throw;
+            }
+        }
+
         private static async Task<bool> ConnectAsync(
             Stream stream,
             string pinnedHostKey,
             string userName,
             string privateKey,
             Func<SshShellSession, CancellationToken, Task>? session,
+            CancellationToken cancellationToken)
+        {
+            var transport = await OpenAuthenticatedAsync(
+                stream,
+                pinnedHostKey,
+                userName,
+                privateKey,
+                cancellationToken).ConfigureAwait(false);
+            if (transport is null)
+                return false;
+
+            try
+            {
+                if (session is null)
+                    return true;
+
+                var channel = await SshChannelMux.OpenAsync(transport, 1 << 20, cancellationToken)
+                    .ConfigureAwait(false);
+                try
+                {
+                    await transport.WriteAsync(
+                        SshBinaryWriter.Concat(
+                            [98],
+                            SshBinaryWriter.UInt32(channel.PeerChannel),
+                            SshBinaryWriter.String("shell"),
+                            [1]),
+                        cancellationToken).ConfigureAwait(false);
+                    _ = await ReadExpectedAsync(transport, 99, cancellationToken).ConfigureAwait(false);
+                    channel.Start(cancellationToken);
+                    await session(new SshShellSession(channel), cancellationToken).ConfigureAwait(false);
+                    return true;
+                }
+                finally
+                {
+                    channel.Dispose();
+                }
+            }
+            finally
+            {
+                transport.Dispose();
+            }
+        }
+
+        private static async Task<SshPacketTransport?> OpenAuthenticatedAsync(
+            Stream stream,
+            string pinnedHostKey,
+            string userName,
+            string privateKey,
             CancellationToken cancellationToken)
         {
             ArgumentNullException.ThrowIfNull(stream);
@@ -96,7 +203,7 @@ namespace Neotales.Ssh
             await stream.WriteAsync("SSH-2.0-Neotales\r\n"u8.ToArray(), cancellationToken).ConfigureAwait(false);
             var serverIdentification = (await SshIdentification.ReadAsync(stream, cancellationToken)
                 .ConfigureAwait(false))[..^2];
-            using var transport = new SshPacketTransport(stream);
+            SshPacketTransport? transport = new SshPacketTransport(stream);
             var clientInit = CreateInit();
             await transport.WriteAsync(clientInit, cancellationToken).ConfigureAwait(false);
             var serverInit = await transport.ReadAsync(cancellationToken).ConfigureAwait(false);
@@ -175,29 +282,16 @@ namespace Neotales.Ssh
                     userName,
                     hash,
                     cancellationToken).ConfigureAwait(false);
-                if (!authenticated || session is null)
-                    return authenticated;
+                if (!authenticated)
+                {
+                    transport.Dispose();
+                    transport = null;
+                    return null;
+                }
 
-                var channel = await SshChannelMux.OpenAsync(transport, 1 << 20, cancellationToken)
-                    .ConfigureAwait(false);
-                try
-                {
-                    await transport.WriteAsync(
-                        SshBinaryWriter.Concat(
-                            [98],
-                            SshBinaryWriter.UInt32(channel.PeerChannel),
-                            SshBinaryWriter.String("shell"),
-                            [1]),
-                        cancellationToken).ConfigureAwait(false);
-                    _ = await ReadExpectedAsync(transport, 99, cancellationToken).ConfigureAwait(false);
-                    channel.Start(cancellationToken);
-                    await session(new SshShellSession(channel), cancellationToken).ConfigureAwait(false);
-                    return true;
-                }
-                finally
-                {
-                    channel.Dispose();
-                }
+                var open = transport;
+                transport = null;
+                return open;
             }
             finally
             {
@@ -207,6 +301,7 @@ namespace Neotales.Ssh
                     CryptographicOperations.ZeroMemory(sendKey);
                 if (receiveKey is not null)
                     CryptographicOperations.ZeroMemory(receiveKey);
+                transport?.Dispose();
             }
         }
 

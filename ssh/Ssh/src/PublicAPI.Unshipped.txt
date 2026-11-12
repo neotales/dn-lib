@@ -2,6 +2,10 @@
 Neotales.Ssh.SshClient
 static Neotales.Ssh.SshClient.AuthenticateAsync(System.IO.Stream! stream, string! pinnedHostKey, string! userName, string! privateKey, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
 static Neotales.Ssh.SshClient.ExchangeSessionAsync(System.IO.Stream! stream, string! pinnedHostKey, string! userName, string! privateKey, System.Func<Neotales.Ssh.SshShellSession!, System.Threading.CancellationToken, System.Threading.Tasks.Task!>! session, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
+static Neotales.Ssh.SshClient.ForwardRemoteAsync(System.IO.Stream! stream, string! pinnedHostKey, string! userName, string! privateKey, string! bindAddress, int bindPort, System.Net.IPEndPoint! localEndPoint, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Neotales.Ssh.SshRemoteForward!>!
+Neotales.Ssh.SshRemoteForward
+Neotales.Ssh.SshRemoteForward.BoundPort.get -> int
+Neotales.Ssh.SshRemoteForward.DisposeAsync() -> System.Threading.Tasks.ValueTask
 Neotales.Ssh.SshServer
 Neotales.Ssh.SshShellSession
 Neotales.Ssh.SshShellSession.ReadAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<byte[]?>!
