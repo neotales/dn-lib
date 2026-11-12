@@ -102,13 +102,13 @@ public sealed class HclValue
         this.Boolean = boolean;
     }
 
-    /// <summary>Gets the value kind: string, number, bool, null, list, map, reference, conditional, equal, not-equal, list-for, or map-for. Expression operands remain unevaluated until evaluation.</summary>
+    /// <summary>Gets the value kind: string, number, bool, null, list, map, reference, conditional, equal, not-equal, call, list-for, or map-for. Expression operands remain unevaluated until evaluation.</summary>
     public string Kind
     {
         get;
     }
 
-    /// <summary>Gets string content, preserving interpolation as text, or the variable name for an unresolved reference or for-expression binding.</summary>
+    /// <summary>Gets string content, preserving interpolation as text, the variable name for an unresolved reference or for-expression binding, or the function name for a call.</summary>
     public string? Text
     {
         get;
@@ -126,7 +126,7 @@ public sealed class HclValue
         get;
     }
 
-    /// <summary>Gets list elements or expression operands in source order, or an empty list for other kinds. For expressions contain collection, key (null for lists), result, and filter operands.</summary>
+    /// <summary>Gets list elements, call arguments, or expression operands in source order, or an empty list for other kinds. For expressions contain collection, key (null for lists), result, and filter operands.</summary>
     public IReadOnlyList<HclValue> Items { get; private init; } = [];
 
     /// <summary>Gets map entries in source order, or an empty list for other kinds.</summary>
@@ -176,6 +176,12 @@ public sealed class HclValue
     /// <param name="name">Variable name to resolve only when evaluated.</param>
     /// <returns>An unevaluated reference.</returns>
     internal static HclValue FromReference(string name) => new("reference", name, 0, false);
+
+    /// <summary>Creates a function call with arguments retained in source order.</summary>
+    /// <param name="name">Function name.</param>
+    /// <param name="arguments">Unevaluated arguments.</param>
+    /// <returns>An unevaluated call.</returns>
+    internal static HclValue FromCall(string name, IReadOnlyList<HclValue> arguments) => new("call", name, 0, false) { Items = arguments.ToArray() };
 
     /// <summary>Creates an expression retaining its unevaluated operands.</summary>
     /// <param name="kind">Conditional or equality operation.</param>

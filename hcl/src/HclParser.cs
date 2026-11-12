@@ -3,7 +3,7 @@ using System.Text;
 
 namespace Neotales.Hcl;
 
-/// <summary>Parses the supported value, conditional, equality, for-expression, and block subset of HCL without evaluating it.</summary>
+/// <summary>Parses the supported value, conditional, equality, function-call, for-expression, and block subset of HCL without evaluating it.</summary>
 public static class HclParser
 {
     /// <summary>Parses all input or throws; unsupported expressions and malformed syntax never return partial documents.</summary>
@@ -117,7 +117,22 @@ public static class HclParser
                 this.Peek(1).Kind == TokenKind.Identifier && this.Peek(1).Text == "for")
                 return this.ForExpression();
             if (this.Current.Kind == TokenKind.Identifier && this.Peek(1).Kind == TokenKind.LeftParen)
-                Fail(this.Current, "function call");
+            {
+                var name = this.Take().Text;
+                this.Take();
+                var arguments = new List<HclValue>();
+                while (this.Current.Kind != TokenKind.RightParen)
+                {
+                    arguments.Add(this.Value());
+                    if (this.Current.Kind != TokenKind.Comma)
+                        break;
+                    this.Take();
+                }
+
+                this.Expect(TokenKind.RightParen, $"function '{name}' closing parenthesis");
+                return HclValue.FromCall(name, arguments);
+            }
+
             if (this.Current.Kind == TokenKind.LeftBracket)
             {
                 this.Take();
@@ -236,6 +251,7 @@ public static class HclParser
             Colon,
             Star,
             LeftParen,
+            RightParen,
             Dot,
             Semicolon,
             Comma,
@@ -266,8 +282,6 @@ public static class HclParser
             while (i < input.Length)
             {
                 char c = input[i];
-                if (c == '(')
-                    Error("function call or parenthesized expression", ln, col);
                 if (c == '<' && i + 1 < input.Length && input[i + 1] == '<')
                     Error("heredoc", ln, col);
                 if (char.IsWhiteSpace(c))
@@ -311,7 +325,7 @@ public static class HclParser
                             Error("newline in quoted string (heredocs are unsupported)", ln, col);
 
                         // Preserve the entire interpolation, including quoted expression
-                        // arguments, so evaluation can reject it by construct name.
+                        // arguments, so the evaluator can parse the complete expression.
                         if (c is '$' or '%' && i + 1 < input.Length && input[i + 1] == '{')
                         {
                             int end = HclTemplate.FindEnd(input, i + 2);
@@ -411,6 +425,7 @@ public static class HclParser
                     ':' => TokenKind.Colon,
                     '*' => TokenKind.Star,
                     '(' => TokenKind.LeftParen,
+                    ')' => TokenKind.RightParen,
                     '.' => TokenKind.Dot,
                     ';' => TokenKind.Semicolon,
                     ',' => TokenKind.Comma,

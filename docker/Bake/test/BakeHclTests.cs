@@ -6,6 +6,28 @@ namespace Neotales.Docker.Bake.Tests;
 public sealed class BakeHclTests
 {
     [Fact]
+    public void Pure_calls_build_a_plan_without_external_inputs()
+    {
+        var plan = BakePlanParser.Parse("""
+            target "app" {
+              context = trimspace(lower(" APP "))
+              tags = [for tag in split(",", "ONE,TWO") : "app:${lower(tag)}" if not(tag == "TWO")]
+              args = {for name in ["version"] : upper(name) => replace(join("-", [name, "one"]), "one", "1")}
+              description = "${length(split(",", "a,b"))}"
+              pull = and(true, or(false, true))
+              target = true ? upper("release") : lower(UNKNOWN)
+            }
+            """);
+        var target = Assert.Single(plan.Targets);
+        Assert.Equal("app", target.Context);
+        Assert.Equal(["app:one"], target.Tags);
+        Assert.Equal("version-1", target.Args["VERSION"]);
+        Assert.Equal("2", target.Options["description"].GetString());
+        Assert.True(target.Pull);
+        Assert.Equal("RELEASE", target.Stage);
+    }
+
+    [Fact]
     public void List_for_builds_interpolated_tags_and_filters_before_evaluating_results()
     {
         var plan = BakePlanParser.Parse("""
@@ -36,7 +58,7 @@ public sealed class BakeHclTests
     [InlineData("tags = [for name in [\"one\"] : name] context = name", "unbound variable 'name'")]
     [InlineData("tags = [for name in [] : name[*]]", "splat")]
     [InlineData("tags = [for name in [] : name.*]", "splat")]
-    [InlineData("tags = [for name in [] : upper(name)]", "function call")]
+    [InlineData("tags = [for name in [] : unsupported_function(name)]", "unsupported_function")]
     [InlineData("tags = [for name in [] : name if true && false]", "&&")]
     [InlineData("tags = [for name in [] : name if true || false]", "||")]
     [InlineData("tags = [for name in [] : name if 1 < 2]", "<")]
@@ -235,21 +257,21 @@ public sealed class BakeHclTests
     [InlineData("variable \"TAG\" {}", "default")]
     [InlineData("target \"app\" { tags = [for x in xs : x] }", "unbound variable")]
     [InlineData("target \"app\" { tags = xs[*] }", "splat")]
-    [InlineData("target \"app\" { context = upper(\"x\") }", "function call")]
+    [InlineData("target \"app\" { context = unsupported_function(\"x\") }", "unsupported_function")]
     [InlineData("target \"app\" { context = true ? UNKNOWN : \"b\" }", "unbound variable")]
     [InlineData("target \"app\" { context = false ? \"a\" : UNKNOWN }", "unbound variable")]
     [InlineData("target \"app\" { context = \"${false ? \"a\" : UNKNOWN}\" }", "unbound variable")]
     [InlineData("target \"app\" { context = 1 ? \"a\" : \"b\" }", "boolean")]
-    [InlineData("target \"app\" { context = true ? \"a\" : upper(\"b\") }", "function call")]
+    [InlineData("target \"app\" { context = true ? \"a\" : unsupported_function(\"b\") }", "unsupported_function")]
     [InlineData("target \"app\" { context = true ? \"a\" : xs[*] }", "splat")]
     [InlineData("target \"app\" { context = true ? \"a\" : \"%{ if true }b%{ endif }\" }", "directive")]
-    [InlineData("target \"app\" { context = true ? \"a\" : \"${upper(\"b\")}\" }", "function call")]
-    [InlineData("target \"app\" { context = false ? \"${UNKNOWN}\" : upper(\"b\") }", "function call")]
+    [InlineData("target \"app\" { context = true ? \"a\" : \"${unsupported_function(\"b\")}\" }", "unsupported_function")]
+    [InlineData("target \"app\" { context = false ? \"${UNKNOWN}\" : unsupported_function(\"b\") }", "unsupported_function")]
     [InlineData("target \"app\" { context = true ? \"a\" : <<EOF\nb\nEOF\n }", "heredoc")]
     [InlineData("target \"app\" { context = \"${false ? \"%{ if true }b%{ endif }\" : \"a\"}\" }", "directive")]
     [InlineData("target \"app\" { context = \"${true ? \"a\" : xs[*]}\" }", "splat")]
     [InlineData("target \"app\" { context = \"${true ? \"a\" : true && false}\" }", "&&")]
-    [InlineData("target \"app\" { context = \"${true ? \"a\" : upper(\"b\")}\" }", "function call")]
+    [InlineData("target \"app\" { context = \"${true ? \"a\" : unsupported_function(\"b\")}\" }", "unsupported_function")]
     [InlineData("target \"app\" { context = true && false ? \"a\" : \"b\" }", "&&")]
     [InlineData("target \"app\" { context = true || false ? \"a\" : \"b\" }", "||")]
     [InlineData("target \"app\" { context = 1 < 2 ? \"a\" : \"b\" }", "<")]
@@ -269,11 +291,11 @@ public sealed class BakeHclTests
     [InlineData("target \"app\" { ssh = [{ paths = [\"agent.sock\"] }] }", "ssh")]
     [InlineData("target \"app\" { attest = [{ attrs = { mode = \"max\" } }] }", "attest")]
     [InlineData("target \"app\" { output = [{ type = \"docker\", type = \"oci\" }] }", "duplicate")]
-    [InlineData("target \"app\" { context = \"${upper(TAG)}\" }", "function call")]
+    [InlineData("target \"app\" { context = \"${upper(TAG)}\" }", "unbound variable")]
     [InlineData("target \"app\" { context = \"${true ? TAG : OTHER}\" }", "unbound variable")]
     [InlineData("target \"app\" { context = \"${xs[*]}\" }", "splat")]
     [InlineData("target \"app\" { context = \"\\q\" }", "string escape")]
-    [InlineData("target \"app\" { context = \"${upper(\"x\")}\" }", "function call")]
+    [InlineData("target \"app\" { context = \"${unsupported_function(\"x\")}\" }", "unsupported_function")]
     [InlineData("target \"app\" { args = {for x in xs : x => x} }", "unbound variable")]
     [InlineData("target \"app\" { tags = [true] }", "tags")]
     [InlineData("target \"app\" { args = { VERSION = 1 } }", "args")]
@@ -281,7 +303,7 @@ public sealed class BakeHclTests
     [InlineData("target \"app\" { context = \".\" context = \"other\" }", "duplicate")]
     [InlineData("target \"app\" {} target \"app\" {}", "duplicate")]
     [InlineData("target \"app\" { args = { A = \"one\", A = \"two\" } }", "duplicate")]
-    [InlineData("variable \"TAG\" { default = \"${upper(\"x\")}\" }", "function call")]
+    [InlineData("variable \"TAG\" { default = \"${upper(\"x\")}\" }", "default template")]
     [InlineData("target \"app\" { context = \"%{ for x in [\"a\"] }${x}%{ endfor }\" }", "directive")]
     public void Unsupported_hcl_names_the_construct(string input, string construct)
     {

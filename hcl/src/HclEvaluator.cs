@@ -3,10 +3,11 @@ using System.Text;
 
 namespace Neotales.Hcl;
 
-/// <summary>Evaluates literal variable defaults, interpolation, scalar equality, lazy conditionals, and scoped for expressions in Bake-sized HCL documents.</summary>
+/// <summary>Evaluates literal variable defaults, interpolation, scalar equality, lazy conditionals, scoped for expressions, and a bounded pure function set in Bake-sized HCL documents.</summary>
 public static class HclEvaluator
 {
     /// <summary>Returns a new document with variable blocks removed and expressions evaluated. Numeric interpolation and equality preserve exact source tokens. Only selected conditional branches and included for results resolve references, but all expressions reject unsupported syntax. For bindings are local to each iteration; map results reject duplicate keys. Does not read the environment or mutate the input.</summary>
+    /// <remarks>Only lower, upper, trimspace, replace, join, split, length, and, or, and not calls are accepted. Arguments evaluate left to right, without boolean short-circuiting. Case conversion is invariant; string length counts UTF-16 code units. Calls perform no I/O and read no clock. Variable defaults must remain literals.</remarks>
     /// <param name="document">A complete document from <see cref="HclParser.Parse"/>. Only variable, target, and group blocks are accepted.</param>
     /// <returns>Target and group blocks in source order, with evaluated attributes. Inheritance is left to the consumer.</returns>
     /// <exception cref="InvalidOperationException">A variable has no literal default, an evaluated reference is unbound, or an unsupported construct occurs, even in an unselected branch or unused block.</exception>
@@ -63,7 +64,7 @@ public static class HclEvaluator
     private static void CheckLiteral(HclValue value)
     {
         ValidateValue(value);
-        if (value.Kind is "reference" or "conditional" or "equal" or "not-equal" or "list-for" or "map-for")
+        if (value.Kind is "reference" or "conditional" or "equal" or "not-equal" or "list-for" or "map-for" or "call")
             throw Unsupported("variable default expression (a literal is required)");
         if (value.Kind == "string" && value.Text!.Contains("%{", StringComparison.Ordinal))
             throw Unsupported("template directive in variable default");
@@ -86,6 +87,8 @@ public static class HclEvaluator
 
     private static HclValue EvaluateValue(HclValue value, Dictionary<string, HclValue> variables)
     {
+        if (value.Kind == "call")
+            return EvaluateCall(value, variables);
         if (value.Kind is "list-for" or "map-for")
             return EvaluateFor(value, variables);
         if (value.Kind == "reference")
@@ -129,6 +132,86 @@ public static class HclEvaluator
         return value;
     }
 
+    private static int FunctionArity(string name) => name switch
+    {
+        "lower" or "upper" or "trimspace" or "length" or "not" => 1,
+        "join" or "split" or "and" or "or" => 2,
+        "replace" => 3,
+        _ => throw Unsupported($"function '{name}'"),
+    };
+
+    private static HclValue EvaluateCall(HclValue call, Dictionary<string, HclValue> variables)
+    {
+        // Evaluate every argument in source order, including both boolean operands.
+        // Only branch/for selection is lazy; function calls never short-circuit.
+        var arguments = new HclValue[call.Items.Count];
+        for (int i = 0; i < arguments.Length; i++)
+            arguments[i] = EvaluateValue(call.Items[i], variables);
+        string name = call.Text!;
+        int arity = FunctionArity(name);
+        if (arguments.Length != arity)
+            throw Unsupported($"function '{name}' arity (expected {arity} arguments)");
+
+        string StringArgument(int index)
+        {
+            if (arguments[index].Kind != "string")
+                throw Unsupported($"function '{name}' argument {index + 1} (a string is required)");
+            return arguments[index].Text!;
+        }
+
+        bool BooleanArgument(int index)
+        {
+            if (arguments[index].Kind != "bool")
+                throw Unsupported($"function '{name}' argument {index + 1} (a boolean is required)");
+            return arguments[index].Boolean;
+        }
+
+        switch (name)
+        {
+            case "lower":
+                return HclValue.FromString(StringArgument(0).ToLowerInvariant());
+            case "upper":
+                return HclValue.FromString(StringArgument(0).ToUpperInvariant());
+            case "trimspace":
+                return HclValue.FromString(StringArgument(0).Trim());
+            case "replace":
+                var text = StringArgument(0);
+                var old = StringArgument(1);
+                var replacement = StringArgument(2);
+                if (old.Length == 0)
+                    throw Unsupported("function 'replace' empty old string");
+                return HclValue.FromString(text.Replace(old, replacement, StringComparison.Ordinal));
+            case "join":
+                var separator = StringArgument(0);
+                var list = arguments[1];
+                if (list.Kind != "list" || list.Items.Any(item => item.Kind != "string"))
+                    throw Unsupported("function 'join' argument 2 (a list of strings is required)");
+                return HclValue.FromString(string.Join(separator, list.Items.Select(item => item.Text!)));
+            case "split":
+                var delimiter = StringArgument(0);
+                var source = StringArgument(1);
+                if (delimiter.Length == 0)
+                    throw Unsupported("function 'split' empty separator");
+                return HclValue.FromList(source.Split(delimiter, StringSplitOptions.None).Select(HclValue.FromString).ToArray());
+            case "length":
+                int count = arguments[0].Kind switch
+                {
+                    "string" => arguments[0].Text!.Length,
+                    "list" => arguments[0].Items.Count,
+                    _ => throw Unsupported("function 'length' argument 1 (a string or list is required)"),
+                };
+                return HclValue.FromNumberToken(count.ToString(CultureInfo.InvariantCulture), count);
+            case "and":
+                return HclValue.FromBoolean(BooleanArgument(0) & BooleanArgument(1));
+            case "or":
+                return HclValue.FromBoolean(BooleanArgument(0) | BooleanArgument(1));
+            case "not":
+                return HclValue.FromBoolean(!BooleanArgument(0));
+            default:
+                throw Unsupported($"function '{name}'");
+        }
+    }
+
     private static HclValue EvaluateFor(HclValue expression, Dictionary<string, HclValue> variables)
     {
         // Resolve the collection before introducing the binding; a shadowed outer
@@ -170,6 +253,8 @@ public static class HclEvaluator
     {
         // Syntax validation visits both branches without resolving references. Value
         // evaluation is separate so unused references cannot defeat lazy selection.
+        if (value.Kind == "call")
+            FunctionArity(value.Text!);
         if (value.Kind == "string")
             Interpolate(value.Text!, null);
         foreach (var item in value.Items)

@@ -71,7 +71,7 @@ public sealed class HclEvaluatorTests
     [InlineData("{for x in [true] : x => x}", "map key")]
     [InlineData("[for x in [] : \"${x[*]}\"]", "splat")]
     [InlineData("[for x in [] : \"%{ if true }x%{ endif }\"]", "directive")]
-    [InlineData("[for x in [] : \"${upper(x)}\"]", "function call")]
+    [InlineData("[for x in [] : \"${unsupported_function(x)}\"]", "unsupported_function")]
     public void For_evaluation_failures_still_fail_closed(string expression, string construct)
     {
         var error = Assert.Throws<InvalidOperationException>(() => HclEvaluator.Evaluate(HclParser.Parse($$"""
@@ -120,7 +120,7 @@ public sealed class HclEvaluatorTests
     [InlineData("target \"app\" { context = \"${UNKNOWN}\" }", "unbound variable")]
     [InlineData("variable \"TAG\" { default = \"${OTHER}\" }", "default template")]
     [InlineData("variable \"TAG\" { default = \"%{ if true }x%{ endif }\" }", "template")]
-    [InlineData("target \"app\" { context = \"${upper(\"x\")}\" }", "function call")]
+    [InlineData("target \"app\" { context = \"${unsupported_function(\"x\")}\" }", "unsupported_function")]
     [InlineData("target \"app\" { context = \"${[for x in xs : x]}\" }", "unbound variable")]
     [InlineData("variable \"TAG\" { default = [] } target \"app\" { context = \"${TAG}\" }", "non-scalar")]
     [InlineData("TAG = \"override\"", "external variable overrides")]

@@ -121,15 +121,36 @@ Attributes and values inside lists or maps also accept these for expressions:
 The collection must evaluate to a list or map (including a variable holding one).
 The single binding receives each list element or map value, and is in scope only
 in the result, key, value, and filter, not outside the expression. Results may use
-the supported values, interpolation, and conditionals above; filters use the same
-boolean/equality grammar. Map result keys must be strings and duplicates fail,
-naming the duplicate. A false filter skips result evaluation; empty collections
+the supported values, interpolation, conditionals, and pure functions; filters use
+the same boolean/equality grammar and boolean-returning calls. Map result keys
+must be strings and duplicates fail, naming the duplicate. A false filter skips
+result evaluation; empty collections
 and unselected conditional branches do not resolve unused names. Unsupported
 syntax is rejected even in skipped results. For example:
 `tags = [for tag in ["release", "skip"] : "app:${tag}" if tag != "skip"]`.
 
+Attributes, `${...}`, conditional branches, and for elements, keys, values, and
+filters accept nested calls to exactly these pure functions:
+
+- `lower(string)`, `upper(string)`: invariant-case strings.
+- `trimspace(string)`: removes leading and trailing whitespace.
+- `replace(string, old, new)`: replaces every non-overlapping literal occurrence;
+  an empty `old` is refused.
+- `join(separator, list)`: joins a list of strings.
+- `split(separator, string)`: returns a list of strings, retaining empty elements;
+  an empty separator is refused.
+- `length(string)` or `length(list)`: returns a number with an exact decimal-digits
+  token (string length counts UTF-16 code units).
+- `and(bool, bool)`, `or(bool, bool)`, `not(bool)`: return booleans.
+
+Arguments evaluate left to right before the call; `and` and `or` do not
+short-circuit. A selected unbound argument fails. Wrong arities and types name
+the function. Any other function is refused by name, even in skipped branches or
+for results. These calls perform no I/O and read no clock or environment.
+Variable defaults remain literals, not function calls.
+
 Selected unbound variables and variables without literal defaults fail.
-`&&`, `||`, `<`, `>`, splats, function calls, `%{ }` directives,
+`&&`, `||`, `<`, `>`, splats, `%{ }` directives,
 heredocs, modules, and external variable overrides fail closed by construct name.
 No process environment or
 external variable overrides are read. JSON behavior is unchanged,
