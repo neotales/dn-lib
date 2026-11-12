@@ -1,0 +1,30 @@
+#nullable enable
+Neotales.Hcl.HclAttribute
+Neotales.Hcl.HclAttribute.HclAttribute(string! name, Neotales.Hcl.HclValue! value) -> void
+Neotales.Hcl.HclAttribute.Name.get -> string!
+Neotales.Hcl.HclAttribute.Value.get -> Neotales.Hcl.HclValue!
+Neotales.Hcl.HclBlock
+Neotales.Hcl.HclBlock.Attributes.get -> System.Collections.Generic.IReadOnlyList<Neotales.Hcl.HclAttribute!>!
+Neotales.Hcl.HclBlock.Blocks.get -> System.Collections.Generic.IReadOnlyList<Neotales.Hcl.HclBlock!>!
+Neotales.Hcl.HclBlock.HclBlock(string! type, System.Collections.Generic.IReadOnlyList<string!>! labels, System.Collections.Generic.IReadOnlyList<Neotales.Hcl.HclAttribute!>! attributes, System.Collections.Generic.IReadOnlyList<Neotales.Hcl.HclBlock!>! blocks) -> void
+Neotales.Hcl.HclBlock.Labels.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Neotales.Hcl.HclBlock.Type.get -> string!
+Neotales.Hcl.HclDocument
+Neotales.Hcl.HclDocument.Attributes.get -> System.Collections.Generic.IReadOnlyList<Neotales.Hcl.HclAttribute!>!
+Neotales.Hcl.HclDocument.Blocks.get -> System.Collections.Generic.IReadOnlyList<Neotales.Hcl.HclBlock!>!
+Neotales.Hcl.HclDocument.HclDocument(System.Collections.Generic.IReadOnlyList<Neotales.Hcl.HclAttribute!>! attributes, System.Collections.Generic.IReadOnlyList<Neotales.Hcl.HclBlock!>! blocks) -> void
+Neotales.Hcl.HclParseException
+Neotales.Hcl.HclParseException.Column.get -> int
+Neotales.Hcl.HclParseException.HclParseException(string! message, int line, int column) -> void
+Neotales.Hcl.HclParseException.Line.get -> int
+Neotales.Hcl.HclParser
+Neotales.Hcl.HclValue
+Neotales.Hcl.HclValue.Boolean.get -> bool
+Neotales.Hcl.HclValue.Kind.get -> string!
+Neotales.Hcl.HclValue.Number.get -> double
+Neotales.Hcl.HclValue.Text.get -> string?
+static Neotales.Hcl.HclParser.Parse(string! text) -> Neotales.Hcl.HclDocument!
+static Neotales.Hcl.HclValue.FromBoolean(bool value) -> Neotales.Hcl.HclValue!
+static Neotales.Hcl.HclValue.FromNumber(double value) -> Neotales.Hcl.HclValue!
+static Neotales.Hcl.HclValue.FromString(string! value) -> Neotales.Hcl.HclValue!
+static Neotales.Hcl.HclValue.Null.get -> Neotales.Hcl.HclValue!

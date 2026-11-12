@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <TargetFramework>$(Fx)</TargetFramework>
+    <RootNamespace>Neotales.Hcl</RootNamespace>
+    <!-- HclAttribute is the HCL domain term, not a .NET attribute type. -->
+    <NoWarn>$(NoWarn);CA1711</NoWarn>
+    <Description>A Bake-sized HCL reader. It parses the file. It does not evaluate it.</Description>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,264 @@
+using System.Globalization;
+using System.Text;
+
+namespace Neotales.Hcl;
+
+/// <summary>Parses the supported literal and block subset of HCL without evaluating it.</summary>
+public static class HclParser
+{
+    /// <summary>Parses all input or throws; unsupported expressions and malformed syntax never return partial documents.</summary>
+    /// <param name="text">Complete HCL input.</param>
+    /// <returns>The parsed document.</returns>
+    public static HclDocument Parse(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        return new Reader(text).Document();
+    }
+
+    private sealed class Reader(string text)
+    {
+        public HclDocument Document()
+        {
+            var (attributes, blocks) = this.Members(false);
+            this.Expect(TokenKind.End, "end of file");
+            return new HclDocument(attributes, blocks);
+        }
+
+        private static void Fail(Token token, string construct) => throw new HclParseException($"Unsupported or invalid {construct}", token.Line, token.Column);
+
+        private readonly List<Token> tokens = Lex(text);
+        private int index;
+
+        private (IReadOnlyList<HclAttribute>, IReadOnlyList<HclBlock>) Members(bool nested)
+        {
+            var attributes = new List<HclAttribute>();
+            var blocks = new List<HclBlock>();
+            while (this.Current.Kind != (nested ? TokenKind.RightBrace : TokenKind.End))
+            {
+                if (this.Current.Kind == TokenKind.Identifier && this.Peek(1).Kind == TokenKind.Equals)
+                {
+                    var name = this.Take().Text;
+                    this.Take();
+                    attributes.Add(new HclAttribute(name, this.Value()));
+                    if (this.Current.Kind == TokenKind.Semicolon)
+                        this.Take();
+                }
+                else if (this.Current.Kind == TokenKind.Identifier)
+                {
+                    var type = this.Take().Text;
+                    var labels = new List<string>();
+                    while (this.Current.Kind == TokenKind.String)
+                        labels.Add(this.Take().Text);
+                    this.Expect(TokenKind.LeftBrace, "block body");
+                    var children = this.Members(true);
+                    this.Expect(TokenKind.RightBrace, "closing brace");
+                    blocks.Add(new HclBlock(type, labels, children.Item1, children.Item2));
+                }
+                else if (this.Current.Kind is TokenKind.LeftBracket or TokenKind.LeftParen)
+                {
+                    var construct = this.Current.Kind == TokenKind.LeftBracket ? (this.Peek(1).Text == "for" ? "for expression" : "list expression") : "function call";
+                    Fail(this.Current, construct);
+                }
+                else
+                {
+                    Fail(this.Current, this.Current.Kind == TokenKind.Dot ? "splat expression" : "HCL construct");
+                }
+            }
+
+            if (nested && this.Current.Kind != TokenKind.RightBrace)
+                Fail(this.Current, "closing brace");
+            return (attributes, blocks);
+        }
+
+        private HclValue Value()
+        {
+            if (this.Current.Kind == TokenKind.LeftBracket && this.Peek(1).Text == "for")
+                Fail(this.Current, "for expression");
+            if (this.Current.Kind == TokenKind.Identifier && (this.Peek(1).Kind == TokenKind.Dot || this.Peek(1).Kind == TokenKind.Star))
+                Fail(this.Current, "splat expression");
+            var value = this.Take();
+            if (value.Kind == TokenKind.String)
+                return HclValue.FromString(value.Text);
+            if (value.Kind == TokenKind.Number && double.TryParse(value.Text, NumberStyles.Float, CultureInfo.InvariantCulture, out var number))
+                return HclValue.FromNumber(number);
+            if (value.Kind == TokenKind.Identifier && value.Text == "true")
+                return HclValue.FromBoolean(true);
+            if (value.Kind == TokenKind.Identifier && value.Text == "false")
+                return HclValue.FromBoolean(false);
+            if (value.Kind == TokenKind.Identifier && value.Text == "null")
+                return HclValue.Null;
+            Fail(value, value.Kind == TokenKind.Identifier ? $"expression '{value.Text}'" : "literal value");
+            throw new InvalidOperationException();
+        }
+
+        private Token Current => this.tokens[Math.Min(this.index, this.tokens.Count - 1)];
+
+        private Token Peek(int offset) => this.tokens[Math.Min(this.index + offset, this.tokens.Count - 1)];
+
+        private Token Take() => this.tokens[this.index++];
+
+        private void Expect(TokenKind kind, string expected)
+        {
+            if (this.Current.Kind != kind)
+                Fail(this.Current, expected);
+            this.Take();
+        }
+
+        private enum TokenKind
+        {
+            Identifier,
+            String,
+            Number,
+            Equals,
+            LeftBrace,
+            RightBrace,
+            LeftBracket,
+            RightBracket,
+            Colon,
+            Star,
+            LeftParen,
+            Dot,
+            Semicolon,
+            End,
+        }
+
+        private sealed record Token(TokenKind Kind, string Text, int Line, int Column);
+
+        private static List<Token> Lex(string input)
+        {
+            var result = new List<Token>();
+            int i = 0, ln = 1, col = 1;
+            void Advance()
+            {
+                if (input[i++] == '\n')
+                {
+                    ln++;
+                    col = 1;
+                }
+                else
+                {
+                    col++;
+                }
+            }
+
+            void Error(string what, int l, int c) => throw new HclParseException($"Malformed {what}", l, c);
+            while (i < input.Length)
+            {
+                char c = input[i];
+                if (char.IsWhiteSpace(c))
+                {
+                    Advance();
+                    continue;
+                }
+
+                if (c == '#' || (c == '/' && i + 1 < input.Length && input[i + 1] == '/'))
+                {
+                    while (i < input.Length && input[i] != '\n')
+                        Advance();
+                    continue;
+                }
+
+                if (c == '/' && i + 1 < input.Length && input[i + 1] == '*')
+                {
+                    var l = ln;
+                    var cc = col;
+                    Advance();
+                    Advance();
+                    while (i + 1 < input.Length && !(input[i] == '*' && input[i + 1] == '/'))
+                        Advance();
+                    if (i + 1 >= input.Length)
+                        Error("block comment", l, cc);
+                    Advance();
+                    Advance();
+                    continue;
+                }
+
+                int start = i, sl = ln, sc = col;
+                if (c == '"')
+                {
+                    Advance();
+                    var b = new StringBuilder();
+                    bool closed = false;
+                    while (i < input.Length)
+                    {
+                        c = input[i];
+                        if (c == '"')
+                        {
+                            Advance();
+                            closed = true;
+                            break;
+                        }
+
+                        if (c == '\\')
+                        {
+                            Advance();
+                            if (i == input.Length)
+                                break;
+                            char e = input[i];
+                            Advance();
+                            b.Append(e switch
+                            {
+                                'n' => '\n',
+                                'r' => '\r',
+                                't' => '\t',
+                                '"' => '"',
+                                '\\' => '\\',
+                                _ => e,
+                            });
+                        }
+                        else
+                        {
+                            b.Append(c);
+                            Advance();
+                        }
+                    }
+
+                    if (!closed)
+                        Error("string literal", sl, sc);
+                    result.Add(new(TokenKind.String, b.ToString(), sl, sc));
+                    continue;
+                }
+
+                if (char.IsLetter(c) || c == '_')
+                {
+                    Advance();
+                    while (i < input.Length && (char.IsLetterOrDigit(input[i]) || input[i] == '_' || input[i] == '-'))
+                        Advance();
+                    result.Add(new(TokenKind.Identifier, input[start..i], sl, sc));
+                    continue;
+                }
+
+                if (char.IsDigit(c) || (c == '-' && i + 1 < input.Length && char.IsDigit(input[i + 1])))
+                {
+                    Advance();
+                    while (i < input.Length && (char.IsDigit(input[i]) || input[i] == '.'))
+                        Advance();
+                    result.Add(new(TokenKind.Number, input[start..i], sl, sc));
+                    continue;
+                }
+
+                Advance();
+                var kind = c switch
+                {
+                    '=' => TokenKind.Equals,
+                    '{' => TokenKind.LeftBrace,
+                    '}' => TokenKind.RightBrace,
+                    '[' => TokenKind.LeftBracket,
+                    ']' => TokenKind.RightBracket,
+                    ':' => TokenKind.Colon,
+                    '*' => TokenKind.Star,
+                    '(' => TokenKind.LeftParen,
+                    '.' => TokenKind.Dot,
+                    ';' => TokenKind.Semicolon,
+                    _ => (TokenKind?)null,
+                };
+                if (!kind.HasValue)
+                    Error($"character '{c}'", sl, sc);
+                result.Add(new(kind.GetValueOrDefault(), c.ToString(), sl, sc));
+            }
+
+            result.Add(new(TokenKind.End, string.Empty, ln, col));
+            return result;
+        }
+    }
+}

@@ -1,0 +1,173 @@
+namespace Neotales.Hcl;
+
+/// <summary>A parsed HCL document containing top-level attributes and blocks.</summary>
+public sealed class HclDocument
+{
+    /// <summary>Initializes a new instance of the <see cref="HclDocument"/> class.Creates a document from its parsed top-level members.</summary>
+    /// <param name="attributes">Top-level attributes.</param>
+    /// <param name="blocks">Top-level blocks.</param>
+    public HclDocument(IReadOnlyList<HclAttribute> attributes, IReadOnlyList<HclBlock> blocks)
+    {
+        this.Attributes = attributes;
+        this.Blocks = blocks;
+    }
+
+    /// <summary>Gets top-level attributes in source order.</summary>
+    public IReadOnlyList<HclAttribute> Attributes
+    {
+        get;
+    }
+
+    /// <summary>Gets top-level blocks in source order.</summary>
+    public IReadOnlyList<HclBlock> Blocks
+    {
+        get;
+    }
+}
+
+/// <summary>A block with its labels, attributes, and nested blocks.</summary>
+public sealed class HclBlock
+{
+    /// <summary>Initializes a new instance of the <see cref="HclBlock"/> class.Creates a block.</summary>
+    /// <param name="type">Block type.</param>
+    /// <param name="labels">Block labels.</param>
+    /// <param name="attributes">Block attributes.</param>
+    /// <param name="blocks">Nested blocks.</param>
+    public HclBlock(string type, IReadOnlyList<string> labels, IReadOnlyList<HclAttribute> attributes, IReadOnlyList<HclBlock> blocks)
+    {
+        this.Type = type;
+        this.Labels = labels;
+        this.Attributes = attributes;
+        this.Blocks = blocks;
+    }
+
+    /// <summary>Gets the block type.</summary>
+    public string Type
+    {
+        get;
+    }
+
+    /// <summary>Gets block labels in source order.</summary>
+    public IReadOnlyList<string> Labels
+    {
+        get;
+    }
+
+    /// <summary>Gets attributes in source order.</summary>
+    public IReadOnlyList<HclAttribute> Attributes
+    {
+        get;
+    }
+
+    /// <summary>Gets nested blocks in source order.</summary>
+    public IReadOnlyList<HclBlock> Blocks
+    {
+        get;
+    }
+}
+
+/// <summary>A named attribute.</summary>
+public sealed class HclAttribute
+{
+    /// <summary>Initializes a new instance of the <see cref="HclAttribute"/> class.Creates an attribute.</summary>
+    /// <param name="name">Attribute name.</param>
+    /// <param name="value">Attribute literal value.</param>
+    public HclAttribute(string name, HclValue value)
+    {
+        this.Name = name;
+        this.Value = value;
+    }
+
+    /// <summary>Gets the attribute name.</summary>
+    public string Name
+    {
+        get;
+    }
+
+    /// <summary>Gets its literal value.</summary>
+    public HclValue Value
+    {
+        get;
+    }
+}
+
+/// <summary>A literal HCL value; expressions are deliberately not represented.</summary>
+public sealed class HclValue
+{
+    private HclValue(string kind, string? text, double number, bool boolean)
+    {
+        this.Kind = kind;
+        this.Text = text;
+        this.Number = number;
+        this.Boolean = boolean;
+    }
+
+    /// <summary>Gets the literal kind: string, number, bool, or null.</summary>
+    public string Kind
+    {
+        get;
+    }
+
+    /// <summary>Gets string content, preserving interpolation as text.</summary>
+    public string? Text
+    {
+        get;
+    }
+
+    /// <summary>Gets a numeric value when <see cref="Kind"/> is number.</summary>
+    public double Number
+    {
+        get;
+    }
+
+    /// <summary>Gets a value indicating whether gets a boolean value when <see cref="Kind"/> is bool.</summary>
+    public bool Boolean
+    {
+        get;
+    }
+
+    /// <summary>Creates a string literal.</summary>
+    /// <param name="value">Literal content.</param>
+    /// <returns>String literal.</returns>
+    public static HclValue FromString(string value) => new("string", value, 0, false);
+
+    /// <summary>Creates a numeric literal.</summary>
+    /// <param name="value">Literal content.</param>
+    /// <returns>Number literal.</returns>
+    public static HclValue FromNumber(double value) => new("number", null, value, false);
+
+    /// <summary>Creates a boolean literal.</summary>
+    /// <param name="value">Literal content.</param>
+    /// <returns>Boolean literal.</returns>
+    public static HclValue FromBoolean(bool value) => new("bool", null, 0, value);
+
+    /// <summary>Gets creates a null literal.</summary>
+    public static HclValue Null { get; } = new("null", null, 0, false);
+}
+
+/// <summary>A syntax or unsupported-construct error with source coordinates.</summary>
+public sealed class HclParseException : Exception
+{
+    /// <summary>Initializes a new instance of the <see cref="HclParseException"/> class.Creates a parse error.</summary>
+    /// <param name="message">Failure description.</param>
+    /// <param name="line">One-based line number.</param>
+    /// <param name="column">One-based column number.</param>
+    public HclParseException(string message, int line, int column)
+        : base($"{message} at line {line}, column {column}.")
+    {
+        this.Line = line;
+        this.Column = column;
+    }
+
+    /// <summary>Gets the one-based line number.</summary>
+    public int Line
+    {
+        get;
+    }
+
+    /// <summary>Gets the one-based column number.</summary>
+    public int Column
+    {
+        get;
+    }
+}

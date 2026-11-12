@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><IsTestProject>true</IsTestProject><TargetFramework>$(Fx)</TargetFramework><GenerateDocumentationFile>true</GenerateDocumentationFile><NoWarn>$(NoWarn);CA1707;CA1850;CA1859;CA1861;CS1591</NoWarn></PropertyGroup>
+  <ItemGroup><ProjectReference Include="../src/Neotales.Hcl.csproj" /></ItemGroup>
+</Project>
