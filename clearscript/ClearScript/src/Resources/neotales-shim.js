@@ -194,8 +194,8 @@
         for (var index = 0; index < arguments.length; index++) {
           parts.push(format(arguments[index]));
         }
-        var text = prefix + parts.join(" ") + system.NewLine;
-        if (stream) stream.Write(text);
+        var text = prefix + parts.join(" ") + system.newLine;
+        if (stream) stream.write(text);
       };
     };
     var shim = {
@@ -224,7 +224,7 @@
         for (var index = 1; index < arguments.length; index++) {
           message += " " + format(arguments[index]);
         }
-        if (stderrHost) stderrHost.Write("Assertion failed: " + message + system.NewLine);
+        if (stderrHost) stderrHost.write("Assertion failed: " + message + system.newLine);
       },
     };
     if (native) {
@@ -255,27 +255,27 @@
     if (typeof globalThis.crypto === "undefined") globalThis.crypto = {};
     if (typeof globalThis.crypto.getRandomValues === "undefined") {
       globalThis.crypto.getRandomValues = function (target) {
-        var bytes = base64ToBytes(cryptoHost.GetRandomValues(target.length));
+        var bytes = base64ToBytes(cryptoHost.getRandomValues(target.length));
         target.set(bytes.subarray(0, target.length));
         return target;
       };
     }
     if (typeof globalThis.crypto.randomUUID === "undefined") {
       globalThis.crypto.randomUUID = function () {
-        return cryptoHost.RandomUuid();
+        return cryptoHost.randomUuid();
       };
     }
     if (typeof globalThis.crypto.subtle === "undefined") {
       globalThis.crypto.subtle = {
         importKey: function (format, keyData, algorithm, extractable, usages) {
           return Promise.resolve(
-            cryptoHost.ImportKey(format, bytesToBase64(rawPayload(keyData)), algorithm, usages),
+            cryptoHost.importKey(format, bytesToBase64(rawPayload(keyData)), algorithm, usages),
           );
         },
         encrypt: function (parameters, key, data) {
           return Promise.resolve(
             base64ToBytes(
-              cryptoHost.Encrypt(
+              cryptoHost.encrypt(
                 parameters.name,
                 parameters.iv === undefined ? null : bytesToBase64(rawPayload(parameters.iv)),
                 parameters.additionalData === undefined
@@ -290,7 +290,7 @@
         decrypt: function (parameters, key, data) {
           return Promise.resolve(
             base64ToBytes(
-              cryptoHost.Decrypt(
+              cryptoHost.decrypt(
                 parameters.name,
                 parameters.iv === undefined ? null : bytesToBase64(rawPayload(parameters.iv)),
                 parameters.additionalData === undefined
@@ -304,7 +304,7 @@
         },
         digest: function (algorithm, data) {
           return Promise.resolve(
-            base64ToBytes(cryptoHost.Digest(algorithm, bytesToBase64(rawPayload(data)))),
+            base64ToBytes(cryptoHost.digest(algorithm, bytesToBase64(rawPayload(data)))),
           );
         },
       };
@@ -397,30 +397,30 @@
     return new Proxy({}, {
       get: function (store, key) {
         if (typeof key === "symbol") return undefined;
-        if (key === "toString") return envHost.Get("PATH") || "";
-        return envHost.Get(key);
+        if (key === "toString") return envHost.get("PATH") || "";
+        return envHost.get(key);
       },
       set: function (store, key, value) {
         if (typeof key === "symbol") return false;
-        envHost.Set(key, String(value));
+        envHost.set(key, String(value));
         return true;
       },
       deleteProperty: function (store, key) {
         if (typeof key === "symbol") return false;
-        envHost.Delete(key);
+        envHost.delete(key);
         return true;
       },
       has: function (store, key) {
         if (typeof key === "symbol") return false;
-        return envHost.Has(key);
+        return envHost.has(key);
       },
       ownKeys: function () {
-        return envHost.Keys();
+        return envHost.keys();
       },
       getOwnPropertyDescriptor: function (store, key) {
-        if (typeof key === "symbol" || !envHost.Has(key)) return undefined;
+        if (typeof key === "symbol" || !envHost.has(key)) return undefined;
         return {
-          value: envHost.Get(key),
+          value: envHost.get(key),
           writable: true,
           enumerable: true,
           configurable: true,
@@ -434,16 +434,16 @@
   // ---------------------------------------------------------------------------
 
   function fsError(result, syscall) {
-    var error = new Error(result.Message || result.Code || "fs error");
-    error.code = result.Code || "UNKNOWN";
+    var error = new Error(result.message || result.code || "fs error");
+    error.code = result.code || "UNKNOWN";
     error.errno = -1;
-    error.syscall = result.Syscall || syscall;
-    error.path = result.Path;
+    error.syscall = result.syscall || syscall;
+    error.path = result.path;
     return error;
   }
 
   function unwrap(result, syscall) {
-    if (!result.Ok) throw fsError(result, syscall);
+    if (!result.ok) throw fsError(result, syscall);
     return result;
   }
 
@@ -452,44 +452,44 @@
   // being a plausible-looking zero. Windows keeps every Unix field at -1.
   function statObject(stat) {
     return {
-      dev: stat.Dev,
-      ino: stat.Ino,
-      mode: stat.Mode,
-      nlink: stat.Nlink,
-      uid: stat.Uid,
-      gid: stat.Gid,
-      rdev: stat.Rdev,
-      size: stat.Size,
-      blksize: stat.Blksize,
-      blocks: stat.Blocks,
-      atimeMs: stat.AtimeMs,
-      mtimeMs: stat.MtimeMs,
-      ctimeMs: stat.CtimeMs,
-      birthtimeMs: stat.BirthtimeMs,
-      atime: new Date(stat.AtimeMs),
-      mtime: new Date(stat.MtimeMs),
-      ctime: new Date(stat.CtimeMs),
-      birthtime: new Date(stat.BirthtimeMs),
+      dev: stat.dev,
+      ino: stat.ino,
+      mode: stat.mode,
+      nlink: stat.nlink,
+      uid: stat.uid,
+      gid: stat.gid,
+      rdev: stat.rdev,
+      size: stat.size,
+      blksize: stat.blksize,
+      blocks: stat.blocks,
+      atimeMs: stat.atimeMs,
+      mtimeMs: stat.mtimeMs,
+      ctimeMs: stat.ctimeMs,
+      birthtimeMs: stat.birthtimeMs,
+      atime: new Date(stat.atimeMs),
+      mtime: new Date(stat.mtimeMs),
+      ctime: new Date(stat.ctimeMs),
+      birthtime: new Date(stat.birthtimeMs),
       isFile: function () {
-        return stat.IsFile;
+        return stat.isFile;
       },
       isDirectory: function () {
-        return stat.IsDirectory;
+        return stat.isDirectory;
       },
       isSymbolicLink: function () {
-        return stat.IsSymlink;
+        return stat.isSymlink;
       },
       isBlockDevice: function () {
-        return stat.IsBlockDevice;
+        return stat.isBlockDevice;
       },
       isCharacterDevice: function () {
-        return stat.IsCharacterDevice;
+        return stat.isCharacterDevice;
       },
       isFIFO: function () {
-        return stat.IsFifo;
+        return stat.isFifo;
       },
       isSocket: function () {
-        return stat.IsSocket;
+        return stat.isSocket;
       },
     };
   }
@@ -571,27 +571,27 @@
     var fs = {
       constants: constants,
       existsSync: function (path) {
-        return fsHost.Exists(path);
+        return fsHost.exists(path);
       },
       accessSync: function (path, mode) {
-        unwrap(fsHost.Access(path, (mode | 0) === constants.W_OK), "access");
+        unwrap(fsHost.access(path, (mode | 0) === constants.W_OK), "access");
       },
       exists: function (path, callback) {
-        var value = fsHost.Exists(path);
+        var value = fsHost.exists(path);
         defer(callback, null, value);
       },
       access: function (path, mode, callback) {
-        var result = fsHost.Access(path, (mode | 0) === constants.W_OK);
+        var result = fsHost.access(path, (mode | 0) === constants.W_OK);
         var error = null;
-        if (!result.Ok) error = fsError(result, "access");
+        if (!result.ok) error = fsError(result, "access");
         defer(callback, error, null);
       },
       readFileSync: function (path, options) {
         var encoding = typeof options === "string" ? options : options && options.encoding;
         if (encoding === null || encoding === "buffer" || encoding === undefined) {
-          return base64ToBytes(unwrap(fsHost.ReadBytes(path), "readFile").Base64);
+          return base64ToBytes(unwrap(fsHost.readBytes(path), "readFile").base64);
         }
-        return unwrap(fsHost.ReadText(path), "readFile").Text;
+        return unwrap(fsHost.readText(path), "readFile").text;
       },
       readFile: function (path, options, callback) {
         if (typeof options === "function") {
@@ -614,10 +614,10 @@
         if (
           typeof data === "string" || settings.encoding === "utf-8" || settings.encoding === "utf8"
         ) {
-          unwrap(fsHost.WriteText(path, encodePayload(data), false), "writeFile");
+          unwrap(fsHost.writeText(path, encodePayload(data), false), "writeFile");
           return;
         }
-        unwrap(fsHost.WriteBytes(path, bytesToBase64(rawPayload(data)), false), "writeFile");
+        unwrap(fsHost.writeBytes(path, bytesToBase64(rawPayload(data)), false), "writeFile");
       },
       writeFile: function (path, data, options, callback) {
         if (typeof options === "function") {
@@ -636,10 +636,10 @@
         if (
           typeof data === "string" || settings.encoding === "utf-8" || settings.encoding === "utf8"
         ) {
-          unwrap(fsHost.WriteText(path, encodePayload(data), true), "appendFile");
+          unwrap(fsHost.writeText(path, encodePayload(data), true), "appendFile");
           return;
         }
-        unwrap(fsHost.WriteBytes(path, bytesToBase64(rawPayload(data)), true), "appendFile");
+        unwrap(fsHost.writeBytes(path, bytesToBase64(rawPayload(data)), true), "appendFile");
       },
       appendFile: function (path, data, options, callback) {
         if (typeof options === "function") {
@@ -657,19 +657,19 @@
         var withTypes = options === "string"
           ? options === "withFileTypes"
           : !!(options && options.withFileTypes);
-        var result = unwrap(fsHost.ReadDirectory(path), "scandir");
-        if (!withTypes) return toArray(result.Names);
-        return toArray(result.Entries).map(function (entry) {
+        var result = unwrap(fsHost.readDirectory(path), "scandir");
+        if (!withTypes) return toArray(result.names);
+        return toArray(result.entries).map(function (entry) {
           return {
-            name: entry.Name,
+            name: entry.name,
             isFile: function () {
-              return entry.IsFile;
+              return entry.isFile;
             },
             isDirectory: function () {
-              return entry.IsDirectory;
+              return entry.isDirectory;
             },
             isSymbolicLink: function () {
-              return entry.IsSymlink;
+              return entry.isSymlink;
             },
           };
         });
@@ -678,8 +678,8 @@
         var recursive = typeof options === "string"
           ? options === "recursive"
           : !!(options && options.recursive);
-        var result = unwrap(fsHost.MakeDirectory(path, true), "mkdir");
-        if (!recursive && result.Existed) {
+        var result = unwrap(fsHost.makeDirectory(path, true), "mkdir");
+        if (!recursive && result.existed) {
           var error = new Error("EEXIST: file already exists, mkdir '" + path + "'");
           error.code = "EEXIST";
           error.syscall = "mkdir";
@@ -688,7 +688,7 @@
         }
       },
       mkdtempSync: function (prefix) {
-        return unwrap(fsHost.MakeTempDirectory(prefix), "mkdtemp").Text;
+        return unwrap(fsHost.makeTempDirectory(prefix), "mkdtemp").text;
       },
       readdir: function (path, options, callback) {
         if (typeof options === "function") {
@@ -703,7 +703,7 @@
       },
       truncateSync: function (path, length) {
         unwrap(
-          fsHost.TruncateFile(path, length === undefined || length === null ? 0 : length | 0),
+          fsHost.truncateFile(path, length === undefined || length === null ? 0 : length | 0),
           "truncate",
         );
       },
@@ -720,7 +720,7 @@
         }
       },
       chmodSync: function (path, mode) {
-        unwrap(fsHost.ChangeMode(path, mode | 0), "chmod");
+        unwrap(fsHost.changeMode(path, mode | 0), "chmod");
       },
       chmod: function (path, mode, callback) {
         try {
@@ -732,7 +732,7 @@
       },
       chownSync: function (path, uid, gid) {
         unwrap(
-          fsHost.ChangeOwner(
+          fsHost.changeOwner(
             path,
             uid === undefined ? -1 : uid | 0,
             gid === undefined ? -1 : gid | 0,
@@ -749,7 +749,7 @@
         }
       },
       linkSync: function (from, to) {
-        unwrap(fsHost.CreateHardLink(from, to), "link");
+        unwrap(fsHost.createHardLink(from, to), "link");
       },
       link: function (from, to, callback) {
         try {
@@ -760,7 +760,7 @@
         }
       },
       utimesSync: function (path, atime, mtime) {
-        unwrap(fsHost.SetTimes(path, toMilliseconds(atime), toMilliseconds(mtime)), "utimes");
+        unwrap(fsHost.setTimes(path, toMilliseconds(atime), toMilliseconds(mtime)), "utimes");
       },
       utimes: function (path, atime, mtime, callback) {
         try {
@@ -772,7 +772,7 @@
       },
       rmSync: function (path, options) {
         var settings = options || {};
-        unwrap(fsHost.Remove(path, !!settings.recursive, !!settings.force), "rm");
+        unwrap(fsHost.remove(path, !!settings.recursive, !!settings.force), "rm");
       },
       rm: function (path, options, callback) {
         if (typeof options === "function") {
@@ -802,7 +802,7 @@
         }
       },
       unlinkSync: function (path) {
-        unwrap(fsHost.RemoveFile(path), "unlink");
+        unwrap(fsHost.removeFile(path), "unlink");
       },
       unlink: function (path, callback) {
         try {
@@ -813,7 +813,7 @@
         }
       },
       renameSync: function (from, to) {
-        unwrap(fsHost.Rename(from, to), "rename");
+        unwrap(fsHost.rename(from, to), "rename");
       },
       rename: function (from, to, callback) {
         try {
@@ -824,7 +824,7 @@
         }
       },
       copyFileSync: function (from, to, mode) {
-        unwrap(fsHost.CopyFile(from, to, (mode | 0) === 1), "copyFile");
+        unwrap(fsHost.copyFile(from, to, (mode | 0) === 1), "copyFile");
       },
       copyFile: function (from, to, mode, callback) {
         if (typeof mode === "function") {
@@ -840,7 +840,7 @@
       },
       statSync: function (path, options) {
         var follow = !options || options.throwIfNoEntry === false;
-        return statObject(unwrap(fsHost.Stat(path, follow), "stat").Stat);
+        return statObject(unwrap(fsHost.stat(path, follow), "stat").stat);
       },
       stat: function (path, options, callback) {
         if (typeof options === "function") {
@@ -854,7 +854,7 @@
         }
       },
       lstatSync: function (path) {
-        return statObject(unwrap(fsHost.Stat(path, false), "lstat").Stat);
+        return statObject(unwrap(fsHost.stat(path, false), "lstat").stat);
       },
       lstat: function (path, callback) {
         try {
@@ -864,7 +864,7 @@
         }
       },
       fstatSync: function (handle) {
-        return statObject(unwrap(fsHost.StatHandle(handle), "fstat").Stat);
+        return statObject(unwrap(fsHost.statHandle(handle), "fstat").stat);
       },
       opendirSync: function (path) {
         return dirEntries(path);
@@ -882,7 +882,7 @@
         }
       },
       realpathSync: function (path) {
-        return unwrap(fsHost.RealPath(path), "realpath").Text;
+        return unwrap(fsHost.realPath(path), "realpath").text;
       },
       realpath: function (path, callback) {
         try {
@@ -892,17 +892,17 @@
         }
       },
       readlinkSync: function (path) {
-        return unwrap(fsHost.ReadLink(path), "readlink").Text;
+        return unwrap(fsHost.readLink(path), "readlink").text;
       },
       symlinkSync: function (target, path) {
-        unwrap(fsHost.CreateSymlink(target, path), "symlink");
+        unwrap(fsHost.createSymlink(target, path), "symlink");
       },
       readSync: function (handle, buffer, offset, length, position) {
         var start = offset === undefined || offset === null ? 0 : offset;
         var size = length === undefined || length === null ? buffer.length - start : length;
         var at = position === undefined || position === null ? -1 : position;
-        var result = unwrap(fsHost.Read(handle, size, at), "read");
-        var bytes = base64ToBytes(result.Base64);
+        var result = unwrap(fsHost.read(handle, size, at), "read");
+        var bytes = base64ToBytes(result.base64);
         var target = buffer instanceof Uint8Array ? buffer : new Uint8Array(buffer.buffer);
         target.set(bytes, start);
         return bytes.length;
@@ -921,7 +921,7 @@
         var size = length === undefined || length === null ? source.length - start : length;
         var at = position === undefined || position === null ? -1 : position;
         var slice = source.subarray(start, start + size);
-        return unwrap(fsHost.Write(handle, bytesToBase64(slice), at), "write").Count;
+        return unwrap(fsHost.write(handle, bytesToBase64(slice), at), "write").count;
       },
       write: function (handle, data, offset, length, position, callback) {
         try {
@@ -932,7 +932,7 @@
         }
       },
       openSync: function (path, flags, mode) {
-        return unwrap(fsHost.Open(path, flags | 0), "open").Handle;
+        return unwrap(fsHost.open(path, flags | 0), "open").handle;
       },
       open: function (path, flags, mode, callback) {
         try {
@@ -942,7 +942,7 @@
         }
       },
       closeSync: function (handle) {
-        unwrap(fsHost.Close(handle), "close");
+        unwrap(fsHost.close(handle), "close");
       },
       close: function (handle, callback) {
         try {
@@ -953,7 +953,7 @@
         }
       },
       ftruncateSync: function (handle, length) {
-        unwrap(fsHost.Truncate(handle, length | 0), "ftruncate");
+        unwrap(fsHost.truncate(handle, length | 0), "ftruncate");
       },
       ftruncate: function (handle, length, callback) {
         try {
@@ -964,7 +964,7 @@
         }
       },
       fsyncSync: function (handle) {
-        unwrap(fsHost.Sync(handle), "fsync");
+        unwrap(fsHost.sync(handle), "fsync");
       },
       fsync: function (handle, callback) {
         try {
@@ -1147,7 +1147,7 @@
   }
 
   function createPathModule() {
-    var windows = system.Platform === "win32";
+    var windows = system.platform === "win32";
     var separator = windows ? "\\" : "/";
     var delimiter = windows ? ";" : ":";
     var posix = {
@@ -1156,7 +1156,7 @@
       posix: true,
       win32: false,
       resolve: function () {
-        var resolved = system.CurrentDirectory;
+        var resolved = system.currentDirectory;
         for (var index = 0; index < arguments.length; index++) {
           var part = arguments[index];
           if (!part) continue;
@@ -1258,24 +1258,24 @@
 
   function createOsModule() {
     return {
-      EOL: system.NewLine,
+      EOL: system.newLine,
       arch: function () {
-        return system.Arch;
+        return system.arch;
       },
       platform: function () {
-        return system.Platform;
+        return system.platform;
       },
       hostname: function () {
-        return system.HostName;
+        return system.hostName;
       },
       tmpdir: function () {
-        return system.TempDirectory;
+        return system.tempDirectory;
       },
       homedir: function () {
-        return system.HomeDirectory;
+        return system.homeDirectory;
       },
       userInfo: function () {
-        return { username: system.UserName, homedir: system.HomeDirectory };
+        return { username: system.userName, homedir: system.homeDirectory };
       },
       cpus: function () {
         return [];
@@ -1287,16 +1287,16 @@
         return 0;
       },
       uptime: function () {
-        return system.Uptime;
+        return system.uptime;
       },
       release: function () {
-        return system.Description;
+        return system.description;
       },
       networkInterfaces: function () {
         return {};
       },
       tmpdirSync: function () {
-        return system.TempDirectory;
+        return system.tempDirectory;
       },
     };
   }
@@ -1339,7 +1339,7 @@
   function createCryptoModule() {
     var nodeCrypto = {
       randomBytes: function (size) {
-        var bytes = base64ToBytes(cryptoHost.GetRandomValues(size));
+        var bytes = base64ToBytes(cryptoHost.getRandomValues(size));
         return {
           length: bytes.length,
           buffer: bytes.buffer,
@@ -1350,10 +1350,10 @@
         };
       },
       randomUUID: function () {
-        return cryptoHost.RandomUuid();
+        return cryptoHost.randomUuid();
       },
       randomFillSync: function (buffer) {
-        var bytes = base64ToBytes(cryptoHost.GetRandomValues(buffer.length));
+        var bytes = base64ToBytes(cryptoHost.getRandomValues(buffer.length));
         if (buffer instanceof Uint8Array) buffer.set(bytes);
         return buffer;
       },
@@ -1395,15 +1395,15 @@
         error.code = "ENOSYS";
         throw error;
       }
-      var result = childHost.RunSync(
+      var result = childHost.runSync(
         normalized.fileName,
         normalized.args,
         options.input === undefined ? null : String(options.input),
         options.env === undefined,
         options.timeout === undefined ? 0 : options.timeout | 0,
       );
-      if (result.Error) {
-        var failure = new Error(result.Error);
+      if (result.error) {
+        var failure = new Error(result.error);
         failure.code = "ENOENT";
         throw failure;
       }
@@ -1415,10 +1415,10 @@
         return run(arguments);
       },
       execSync: function (command, options) {
-        return run([command]).Stdout;
+        return run([command]).stdout;
       },
       execFileSync: function () {
-        return run(arguments).Stdout;
+        return run(arguments).stdout;
       },
       exec: function (command, options, callback) {
         if (typeof options === "function") {
@@ -1427,7 +1427,7 @@
         }
         try {
           var result = run([command]);
-          defer(callback, null, result.Stdout, result.Stderr);
+          defer(callback, null, result.stdout, result.stderr);
         } catch (error) {
           defer(callback, error, null, null);
         }
@@ -1435,7 +1435,7 @@
       execFile: function (file, args, options, callback) {
         try {
           var result = run([file].concat(args || [], options || {}));
-          defer(callback, null, result.Stdout, result.Stderr);
+          defer(callback, null, result.stdout, result.stderr);
         } catch (error) {
           defer(callback, error, null, null);
         }
@@ -1481,22 +1481,22 @@
     var env = installEnvironment() || {};
     var process = {
       env: env,
-      platform: system.Platform,
-      arch: system.Arch,
-      pid: system.Pid,
-      ppid: system.Ppid,
+      platform: system.platform,
+      arch: system.arch,
+      pid: system.pid,
+      ppid: system.ppid,
       title: "neotales-clearscript",
       version: "v22.0.0-neotales",
       versions: {
         neotales: "1.0.0",
-        v8: system.Description,
+        v8: system.description,
         clearscript: "7.5.1.1",
       },
       execArgv: [],
-      argv: [system.ExecPath || "neotales-clearscript"].concat(
+      argv: [system.execPath || "neotales-clearscript"].concat(
         Array.prototype.slice.call(hostArgs),
       ),
-      execPath: system.ExecPath || "neotales-clearscript",
+      execPath: system.execPath || "neotales-clearscript",
       exitCode: 0,
       stdout: streamFor(stdoutHost, "stdout"),
       stderr: streamFor(stderrHost, "stderr"),
@@ -1511,13 +1511,13 @@
         setRawMode: function () {},
       },
       cwd: function () {
-        return system.CurrentDirectory;
+        return system.currentDirectory;
       },
       chdir: function (path) {
-        system.ChangeDirectory(path);
+        system.changeDirectory(path);
       },
       uptime: function () {
-        return system.Uptime;
+        return system.uptime;
       },
       hrtime: function () {
         var nanoseconds = Date.now() * 1000000;
@@ -1528,16 +1528,16 @@
         return { rss: 0, heapTotal: 0, heapUsed: 0, external: 0 };
       },
       getuid: function () {
-        return system.Uid;
+        return system.uid;
       },
       geteuid: function () {
-        return system.Euid;
+        return system.eUid;
       },
       getgid: function () {
-        return system.Gid;
+        return system.gid;
       },
       getegid: function () {
-        return system.Egid;
+        return system.eGid;
       },
       nextTick: function (handler) {
         var args = Array.prototype.slice.call(arguments, 1);
@@ -1548,7 +1548,7 @@
         }
       },
       emitWarning: function (message) {
-        if (stderrHost) stderrHost.Write("Warning: " + message + system.NewLine);
+        if (stderrHost) stderrHost.write("Warning: " + message + system.newLine);
       },
       kill: function () {
         return false;
@@ -1587,15 +1587,15 @@
   function streamFor(host, name) {
     var stream = {
       name: name,
-      isTTY: host ? host.IsTerm : false,
-      columns: host ? host.Columns : 0,
-      rows: host ? host.Rows : 0,
+      isTTY: host ? host.isTerm : false,
+      columns: host ? host.columns : 0,
+      rows: host ? host.rows : 0,
       write: function (text) {
-        if (host) host.Write(typeof text === "string" ? text : decodeUtf8(text));
+        if (host) host.write(typeof text === "string" ? text : decodeUtf8(text));
         return true;
       },
       writeSync: function (text) {
-        if (host) host.Write(typeof text === "string" ? text : decodeUtf8(text));
+        if (host) host.write(typeof text === "string" ? text : decodeUtf8(text));
         return true;
       },
       end: function () {},
@@ -1625,7 +1625,7 @@
   installTimers();
 
   if (typeof globalThis.navigator === "undefined") {
-    globalThis.navigator = { platform: system.Platform === "win32" ? "Win32" : system.Platform };
+    globalThis.navigator = { platform: system.platform === "win32" ? "Win32" : system.platform };
   }
 
   var registry = {};

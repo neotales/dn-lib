@@ -35,8 +35,8 @@ This package references the natives for the four identifiers its CI proves:
 Referencing all four keeps the published package usable on every platform in the
 matrix without a line of consumer setup, at the cost of package size. The
 alternative, which a consumer may prefer, is for this package to reference none of
-them and to document the one line a consumer adds for their platform. Which way
-this goes is a decision, recorded in the compatibility table.
+them and to document the one line a consumer adds for their platform. This package
+takes the first option.
 
 ## Use
 
@@ -67,22 +67,76 @@ top-level `await`. The layer handles that without a module loader:
 5. Cooperative timers are drained, so a `setTimeout` callback a bundle
    scheduled has run by the time the report is read.
 
+## Host objects, and the names they expose
+
+The engine adds seven host objects to the script global. There is one per area, and
+they are the layer the shim is built from:
+
+| Global | .NET type | What it carries |
+| --- | --- | --- |
+| `__neotalesSystem` | `NeotalesSystem` | Platform metadata, paths, and process identity |
+| `__neotalesEnvironment` | `NeotalesEnvironment` | The real process environment |
+| `__neotalesFileSystem` | `NeotalesFileSystem` | Filesystem operations and their results |
+| `__neotalesChildProcess` | `NeotalesChildProcess` | Synchronous child process launches |
+| `__neotalesCrypto` | `NeotalesCrypto` | Random bytes, UUIDs, AES-GCM, and digests |
+| `__neotalesStdout` | `NeotalesStandardStream` | Standard output |
+| `__neotalesStderr` | `NeotalesStandardStream` | Standard error |
+
+Every member of these objects, and of the result objects they return, is exposed to
+JavaScript in camelCase: the .NET name with its first character lowercased and the
+rest unchanged. `GetRandomValues` is `getRandomValues`, `NewLine` is `newLine`, and
+`EUid` is `eUid`. The .NET surface is not renamed, so C# keeps its PascalCase names
+and only the script-facing name changes.
+
+There is one working name per member. The camelCase spelling is the only name the
+engine answers to; the PascalCase spelling is not a second name for the same member.
+The rule is applied once, in `ScriptMemberNames`, through ClearScript's
+`CustomAttributeLoader`, rather than member by member, so a member added later
+follows the same rule without a second decision.
+
+A bundle is expected to use the shimmed surfaces — `process`, `process.env`, `fs`,
+`fs/promises`, `crypto`, and `console` — rather than these host objects directly. The
+objects are the layer underneath the shim, and their member names are this package's
+business rather than a promise a bundle should build on.
+
 ## What is supported, and what is not
 
-This is a subset, not a node implementation. The
-[compatibility table](../../docs/compatibility.md) is measured against a dated
-baseline, and every `Supported` row names the test that proves it. The short
-version:
+This is a subset, not a node implementation. What a bundle can rely on:
+
+- `process`: `env`, `argv`, `platform`, `arch`, `pid`, `ppid`, `execPath`, `cwd`,
+  `chdir`, `uptime`, `hrtime`, `getuid`, `geteuid`, `getgid`, `getegid`, `exit`
+  with `exitCode`, `nextTick`, and the listener methods as no-ops. Standard input is
+  not readable.
+- `fs` and `fs/promises`: file and directory content and metadata, directory
+  iteration, links, permissions, ownership, timestamps, open handles, and the
+  `constants` table.
+- `node:path` and `node:os`: the parts a bundle actually uses — joining,
+  normalising, resolving and parsing paths, plus platform, architecture, host name,
+  home and temporary directories, end of line, and uptime.
+- `node:crypto`: `getRandomValues`, `randomUUID`, `randomBytes`, `randomFillSync`,
+  and a `subtle` subset of `importKey`, `encrypt`, `decrypt` and `digest` for
+  AES-GCM and SHA-1, SHA-256, SHA-384 and SHA-512.
+- `node:child_process`: synchronous launches only — `spawnSync`, `execSync`,
+  `execFileSync`, and the callback forms of `exec` and `execFile` — when the host
+  supplies the object.
+- `node:buffer`, `node:module`, `node:tty`, `console`, `TextEncoder`, `TextDecoder`,
+  `btoa`, `atob`, and the cooperative timer functions.
+
+What a bundle cannot rely on:
 
 - the `node:*` modules are subsets, and anything missing fails loudly rather than
-  silently
+  silently. The number of names each measured module exposes is recorded and
+  asserted in `ModuleExportCountTests`.
 - there is no foreign function interface, so the modules that need one report
   themselves unavailable, which is what their availability predicates promise
 - timers are cooperative, not wall-clock: `setTimeout` callbacks run in
   registration order as the promise queue drains, and `setInterval` fires once
+- `util.inspect` is not provided, and the node stream adapters throw rather than
+  returning something that looks close enough
 - `stat` on Unix is a real `stat(2)` call, so `uid`, `gid`, `ino`, `dev` and the
   nanosecond timestamps are real values, and `ino` is what makes hard link
-  identity work. On Windows the Unix fields stay `-1`.
+  identity work. On Windows the Unix fields stay `-1`. `nlink`, `rdev`, `blksize`
+  and `blocks` are `-1` on every platform, because the host does not read them.
 
 ## Known considerations for a long running host
 
@@ -95,5 +149,5 @@ about it.
 ## Licence
 
 MIT, with the ClearScript and V8 licences applying to the engine this package
-depends on. See [LICENSE.md](../../../../LICENSE.md) for this package and
+depends on. See [LICENSE.md](../../../LICENSE.md) for this package and
 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) for the engine.

@@ -123,9 +123,8 @@ and a failure that lands in production rather than in a build.
 So the published package references all four supported identifiers and carries them
 itself. The trade-off is package size: the natives are tens of mebibytes each, and a
 consumer who only needs one platform downloads the other three as well. That is a
-deliberate choice, and it is recorded in the compatibility table at
-[`clearscript/clearscript/docs/compatibility.md`](../../docs/compatibility.md) with the
-identifiers this package claims to support.
+deliberate choice, and the [README](README.md) records the identifiers this package
+claims to support.
 
 ## Nothing else
 

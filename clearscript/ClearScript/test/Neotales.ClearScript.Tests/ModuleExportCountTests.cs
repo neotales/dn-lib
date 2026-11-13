@@ -8,19 +8,18 @@ namespace Neotales.ClearScript.Tests
     /// </summary>
     /// <remarks>
     /// <para>
-    /// These counts are the evidence behind every <c>Supported</c> row in the compatibility
-    /// table at <c>clearscript/clearscript/docs/compatibility.md</c>. Without them, "limited
-    /// node compatibility" is a claim a consumer cannot check, and the only way to find out
-    /// what is missing is to run the bundle that needs it and read the failure three layers
-    /// from the cause.
+    /// These counts are the evidence behind the supported subset stated in the package
+    /// README. Without them, "limited node compatibility" is a claim a consumer cannot check,
+    /// and the only way to find out what is missing is to run the bundle that needs it and
+    /// read the failure three layers from the cause.
     /// </para>
     /// <para>
     /// The reference column is a constant, not a measurement: it records what a real node
     /// runtime exposed when the numbers were taken, and it cannot be recomputed here because
     /// node is not a dependency of a .NET package. That is exactly why it is written down
     /// rather than assumed. Changing the shim side without changing this file fails the
-    /// first assertion; a claim in the table drifting away from the code fails nothing, which
-    /// is why the table cites this test by name.
+    /// first assertion; a claim in the README drifting away from the code fails nothing,
+    /// which is why the README cites this test by name.
     /// </para>
     /// <para>
     /// The TypeScript module scenarios need the sibling JavaScript modules and a bundler, so
@@ -41,7 +40,7 @@ namespace Neotales.ClearScript.Tests
 
         /// <summary>
         /// The measured baseline. Change a number here only with a measurement behind it, and
-        /// change the compatibility table in the same commit.
+        /// update the README in the same commit.
         /// </summary>
         internal static readonly ModuleCount[] Baseline =
         [

@@ -19,6 +19,13 @@ namespace Neotales.ClearScript
     /// is left untouched.
     /// </para>
     /// <para>
+    /// Members of the host objects are exposed to script code in camelCase: the .NET name with its
+    /// first character lowercased, so <c>GetRandomValues</c> is <c>getRandomValues</c> and
+    /// <c>NewLine</c> is <c>newLine</c>. The PascalCase spelling is not a second working name.
+    /// A bundle is expected to use the shimmed <c>process</c>, <c>fs</c>, and <c>crypto</c>
+    /// surfaces rather than these objects directly.
+    /// </para>
+    /// <para>
     /// Bundles are executed as classic scripts. A bundle that produces asynchronous work assigns a
     /// promise to <c>globalThis.__neotalesPromise</c>; the host awaits it before reading the report,
     /// which is how top-level-await style bundles are supported without a module loader.
@@ -233,6 +240,11 @@ namespace Neotales.ClearScript
             Justification = "Args is the engine options value serialized into the script config, and this call site knows the type.")]
         private void Install()
         {
+            // Script code sees every member of these host objects in camelCase, and only in
+            // camelCase. The rule and the reason are in ScriptMemberNames; the loader is set
+            // before the first host object is added so no member is bound under its .NET name.
+            this.Engine.CustomAttributeLoader = ScriptMemberNames.Loader;
+
             this.System = new NeotalesSystem();
             var environment = new NeotalesEnvironment();
             var fileSystem = new NeotalesFileSystem(this.options.WorkingDirectory);
