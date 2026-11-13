@@ -51,7 +51,7 @@ HCL supports literal variable defaults, simple variable interpolation, targets, 
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="../../../hcl/src/Neotales.Hcl.csproj" />
+    <ProjectReference Include="../../../hcl/Hcl/src/Neotales.Hcl.csproj" />
     <!--
       Module expansion is separate so Neotales.Hcl stays free of file and network
       I/O. The dependency points one way: Hcl does not reference Modules.

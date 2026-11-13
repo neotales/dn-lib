@@ -14,7 +14,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="../../src/Neotales.Hcl.csproj" />
+    <ProjectReference Include="../../Hcl/src/Neotales.Hcl.csproj" />
   </ItemGroup>
 
 </Project>
